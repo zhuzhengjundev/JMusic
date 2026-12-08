@@ -16,7 +16,7 @@ English | [简体中文](README.md)
 
 JMusic is a music player for Android phones. It ships with no online music service: it plays local music out of the box, and online catalogs, playlists, lyrics and comments come from plugins. Plugins run in a QuickJS sandbox built into the app; their manifests declare which websites, local channels and programs they may access.
 
-This repository targets Android only. The macOS, Windows and Linux folders are kept from upstream but are not adapted.
+This repository only supports Android.
 
 ## Features
 
