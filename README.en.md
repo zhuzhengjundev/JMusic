@@ -1,0 +1,66 @@
+<div align="center">
+
+# JMusic
+
+**All your music, in one app.**
+
+An Android music player: a local library plus plugin-powered online sources, forked from the Flutter rewrite of [YesPlayMusic](https://github.com/qier222/YesPlayMusic).
+
+[![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
+
+English | [简体中文](README.md)
+
+</div>
+
+## What is this
+
+JMusic is a music player for Android phones. It ships with no online music service: it plays local music out of the box, and online catalogs, playlists, lyrics and comments come from plugins. Plugins run in a QuickJS sandbox built into the app; their manifests declare which websites, local channels and programs they may access.
+
+This repository targets Android only. The macOS, Windows and Linux folders are kept from upstream but are not adapted.
+
+## Features
+
+- **Local music**: scanned through MediaStore, with a directory walk as fallback; reads tags, folder cover art (`cover.jpg` / `folder.jpg` / `front.jpg` and friends) and sidecar `.lrc` / `.trans.lrc` lyrics. Supports MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, AIFF and APE.
+- **Background playback**: a foreground service and MediaSession keep the music going, with controls on the notification and the lock screen.
+- **Phone-first UI**: bottom navigation, menus that slide up from the bottom edge, immersive status bar, tap once to play.
+- **Playback**: gapless playback, ReplayGain normalization, a 10-band equalizer and a sleep timer.
+- **Multiple sources**: local music and plugin-provided sources are separate; Home, Search and playlists follow the current source.
+- **Looks**: album and Now Playing backgrounds take the cover's dominant color, with 6 accent colors to choose from.
+
+## Install
+
+Download the latest APK from [Releases](https://github.com/zhuzhengjundev/JMusic/releases), or build it from source (below). The current package is arm64 only and signed with a debug certificate.
+
+The local library asks for `READ_MEDIA_AUDIO`, and for notification permission to show the media controls. On Android 11 and later, also grant "All files access" so folder covers and sidecar lyrics next to the audio files can be read.
+
+## Building from source
+
+Requires Flutter 3.50.1 or later (Dart 3.14, with Build Hooks compiling the bundled QuickJS), JDK 17 and the Android SDK.
+
+```sh
+git clone https://github.com/zhuzhengjundev/JMusic.git
+cd JMusic
+flutter pub get
+flutter build apk --release --target-platform android-arm64
+```
+
+The APK lands in `build/app/outputs/flutter-apk/app-release.apk`. Or drive Gradle directly:
+
+```sh
+cd android
+./gradlew assembleRelease -Ptarget-platform=android-arm64
+```
+
+## Plugins
+
+Plugins add online sources (Emby, Jellyfin, Plex, Subsonic and WebDAV servers, plus Last.fm / ListenBrainz scrobbling). Install them in Settings → Plugins: official ones are one click, third-party ones take a GitHub repository, Release or .zip link, or a local file.
+
+Installing a plugin means running someone else's code on your device, so only install what you trust; see [SECURITY.md](SECURITY.md) for what plugins may reach. The plugin development API is documented in the [plugin guide](docs/plugins.md).
+
+## Relationship to upstream
+
+JMusic is a modified version of [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic) (the Flutter rewrite). The main changes reshape the interface for phones (bottom navigation, bottom-sheet menus, immersive status bar, MediaStore scanning) and rename the app and its icon. The design and most of the code come from the upstream author and contributors.
+
+## License
+
+[GPL-3.0](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Names of third-party music services mentioned in this repository or in plugins are trademarks of their respective owners, used only to describe compatibility.
