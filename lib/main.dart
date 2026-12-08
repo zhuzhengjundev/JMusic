@@ -61,6 +61,9 @@ Future<void> main() async {
   runApp(const YesPlayMusic());
 }
 
+/// Keeps the process alive when the back gesture reaches the root page.
+const _window = MethodChannel('yesplaymusic/window');
+
 class _AppHttpOverrides extends HttpOverrides {
   _AppHttpOverrides(this.proxy);
   final HttpProxy? proxy;
@@ -82,7 +85,8 @@ class YesPlayMusic extends StatefulWidget {
   State<YesPlayMusic> createState() => _YesPlayMusicState();
 }
 
-class _YesPlayMusicState extends State<YesPlayMusic> {
+class _YesPlayMusicState extends State<YesPlayMusic>
+    with WidgetsBindingObserver {
   final state = AppState();
   late int _swatch = state.swatch;
   late String _lang = state.lang;
@@ -95,6 +99,7 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     state.addListener(_onState);
     _keys.attach();
     _globalKeys.attach();
@@ -145,6 +150,7 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     state.removeListener(_onState);
     _keys.detach();
     _globalKeys.detach();
@@ -153,6 +159,27 @@ class _YesPlayMusicState extends State<YesPlayMusic> {
     _lifecycle.dispose();
     state.dispose();
     super.dispose();
+  }
+
+  /// The app keeps its own page stack instead of Navigator routes, so PopScope
+  /// never sees the system back gesture: route it here. Close Now Playing, walk
+  /// the stack, and at the root send the task to the background so playback
+  /// keeps running instead of the activity finishing.
+  @override
+  Future<bool> didPopRoute() async {
+    if (state.npOpen) {
+      state.closeNowPlaying();
+      return true;
+    }
+    if (state.canBack) {
+      state.back();
+      return true;
+    }
+    if (mobileLayout) {
+      await _window.invokeMethod<void>('moveToBack');
+      return true;
+    }
+    return false;
   }
 
   @override

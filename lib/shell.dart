@@ -334,73 +334,57 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     const navH = MobileNavBar.height;
     final barH = app.hasQueue ? MobileMiniPlayer.height : 0.0;
     final chrome = navH + insets.bottom + barH;
-    return PopScope(
-      // Never leave the app on the back gesture: close Now Playing, walk the
-      // page stack, and at the root just send the task to the background so
-      // playback keeps running. Only the user can kill the process.
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (app.npOpen) {
-          app.closeNowPlaying();
-        } else if (app.canBack) {
-          app.back();
-        } else {
-          _window.invokeMethod('moveToBack').catchError((_) => null);
-        }
-      },
-      child: Container(
-        color: P.ground,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                // Below the status bar, above the bars - or above the keyboard,
-                // which covers them while typing.
-                padding: EdgeInsets.only(
-                  top: insets.top,
-                  bottom: ime > chrome ? ime : chrome,
-                ),
-                child: NotificationListener<ScrollStartNotification>(
-                  // Dragging the page while typing puts the keyboard away, like a phone app
-                  onNotification: (n) {
-                    if (n.dragDetails != null) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    }
-                    return false;
-                  },
-                  child: const RepaintBoundary(child: PageHost()),
-                ),
+    return Container(
+      color: P.ground,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Padding(
+              // Below the status bar, above the bars - or above the keyboard,
+              // which covers them while typing.
+              padding: EdgeInsets.only(
+                top: insets.top,
+                bottom: ime > chrome ? ime : chrome,
+              ),
+              child: NotificationListener<ScrollStartNotification>(
+                // Dragging the page while typing puts the keyboard away, like a phone app
+                onNotification: (n) {
+                  if (n.dragDetails != null) {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                  }
+                  return false;
+                },
+                child: const RepaintBoundary(child: PageHost()),
               ),
             ),
-            if (app.hasQueue)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: navH + insets.bottom,
-                child: const TipScope(
-                  child: RepaintBoundary(child: MobileMiniPlayer()),
-                ),
-              ),
-            // Bars stay at the bottom, so the keyboard covers them while typing
+          ),
+          if (app.hasQueue)
             Positioned(
               left: 0,
               right: 0,
-              bottom: 0,
-              child: MobileNavBar(bottomInset: insets.bottom),
+              bottom: navH + insets.bottom,
+              child: const TipScope(
+                child: RepaintBoundary(child: MobileMiniPlayer()),
+              ),
             ),
-            Positioned.fill(child: NowPlayingHost(controller: _npController)),
-            const Positioned.fill(child: PluginDialogLayer()),
-            const Positioned.fill(child: SignInPromptLayer()),
-            Positioned(
-              left: 0,
-              right: 0,
-              // Above the player bar, or above Now Playing's controls when it is open
-              bottom: app.npOpen ? 176 : chrome + 12,
-              child: const ToastView(),
-            ),
-          ],
-        ),
+          // Bars stay at the bottom, so the keyboard covers them while typing
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: MobileNavBar(bottomInset: insets.bottom),
+          ),
+          Positioned.fill(child: NowPlayingHost(controller: _npController)),
+          const Positioned.fill(child: PluginDialogLayer()),
+          const Positioned.fill(child: SignInPromptLayer()),
+          Positioned(
+            left: 0,
+            right: 0,
+            // Above the player bar, or above Now Playing's controls when it is open
+            bottom: app.npOpen ? 176 : chrome + 12,
+            child: const ToastView(),
+          ),
+        ],
       ),
     );
   }
