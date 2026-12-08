@@ -25,8 +25,8 @@ export default {
   shots: {
     label: 'SCREENSHOTS',
     title: 'What it looks like',
-    lead: 'Five screens, from the library to now playing.',
-    items: ['Library', 'Album', 'Now playing (lyrics)', 'Search', 'Settings (plugins)'],
+    lead: 'Five screens, from the home feed to now playing.',
+    items: ['Home', 'Album', 'Now playing (lyrics)', 'Search', 'Settings (plugins)'],
   },
   install: {
     label: 'INSTALL',

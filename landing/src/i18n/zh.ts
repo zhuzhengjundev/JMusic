@@ -25,8 +25,8 @@ export default {
   shots: {
     label: 'SCREENSHOTS',
     title: '在手机上长这样',
-    lead: '从音乐库到正在播放，五个主要界面。',
-    items: ['音乐库', '专辑', '正在播放（歌词）', '搜索', '设置（插件）'],
+    lead: '从首页到正在播放，五个主要界面。',
+    items: ['首页', '专辑', '正在播放（歌词）', '搜索', '设置（插件）'],
   },
   install: {
     label: 'INSTALL',

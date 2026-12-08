@@ -1,13 +1,13 @@
 // Screenshot slots, in the order the page renders them.
 // To update the screenshots, overwrite these five files with the real phone captures,
 // keeping the file names — no markup or copy changes are needed.
-import library from '../assets/shots/library.webp';
-import album from '../assets/shots/album.webp';
-import nowPlaying from '../assets/shots/now-playing.webp';
-import search from '../assets/shots/search.webp';
-import settings from '../assets/shots/settings.webp';
+import home from '../assets/shots/home.jpg';
+import album from '../assets/shots/album.jpg';
+import nowPlaying from '../assets/shots/now-playing.jpg';
+import search from '../assets/shots/search.jpg';
+import settings from '../assets/shots/settings.jpg';
 
-export const shots = [library, album, nowPlaying, search, settings].map(({ src, width, height }) => ({
+export const shots = [home, album, nowPlaying, search, settings].map(({ src, width, height }) => ({
   src,
   width,
   height,
