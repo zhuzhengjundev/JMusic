@@ -1,13 +1,12 @@
 {
-  "name": "yesplaymusic-landing",
+  "name": "jmusic-landing",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "test": "node --test",
-    "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
@@ -18,7 +17,6 @@
   },
   "devDependencies": {
     "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "wrangler": "4.162.0"
+    "@types/react-dom": "19.3.0"
   }
 }

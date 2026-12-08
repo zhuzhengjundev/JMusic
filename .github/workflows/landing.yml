@@ -1,5 +1,5 @@
-# Builds and deploys the landing page to Cloudflare Workers.
-# Triggered when landing/ changes on main, or manually.
+# Builds the landing page and publishes it to GitHub Pages.
+# Live at https://zhuzhengjundev.github.io/JMusic/ — rebuilds when landing/ changes on main, or manually.
 name: Deploy Landing
 
 on:
@@ -7,29 +7,28 @@ on:
     branches: [main]
     paths:
       - "landing/**"
+      - ".github/workflows/landing.yml"
   workflow_dispatch:
 
+# Allow one concurrent deployment, but never cancel one that is already running
 concurrency:
-  group: deploy-landing
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: landing
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: npm
@@ -38,6 +37,17 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
-      - name: Deploy to Cloudflare Workers
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        run: npx wrangler deploy
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: landing/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

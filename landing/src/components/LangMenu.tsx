@@ -38,8 +38,14 @@ export default function LangMenu({ current, items, up = false }: { current: stri
               href={i.href}
               hrefLang={i.hreflang}
               className={i.code === current ? 'on' : undefined}
-              // Remember the manual choice so the worker redirects / to it next time
-              onClick={() => (document.cookie = `lang=${i.code}; path=/; max-age=31536000; samesite=lax`)}
+              // Remember the manual choice so the root page picks it up next time
+              onClick={() => {
+                try {
+                  localStorage.setItem('lang', i.code);
+                } catch {
+                  /* storage can be blocked; the link still works */
+                }
+              }}
             >
               {i.label}
               {i.code === current && <Icon name="check" size={18} />}

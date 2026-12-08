@@ -1,45 +1,42 @@
 ---
-// Root path. In production worker/index.js 302-redirects it on the server; this page is only a
-// fallback for dev / preview. Same rule as the worker: cookie, then browser language, then English.
+// GitHub Pages only serves static files, so "/" cannot redirect on the server: pick a locale in the
+// browser instead. Visitors who saved a language get it back, everyone else follows the browser
+// language (English when it starts with "en"), and no-JS visitors fall back to Chinese.
+import { base } from '../i18n';
+const fallback = `${base}zh/`;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>YesPlayMusic</title>
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <script is:inline>
+    <title>JMusic</title>
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <script is:inline define:vars={{ base }}>
       (function () {
-        var supported = ['zh', 'zh-hant', 'en', 'ja', 'ko', 'fr', 'de', 'es', 'ru', 'pt', 'id', 'it', 'tr', 'vi', 'th', 'pl', 'nl'];
-        // Same rule as worker/index.js: zh-Hant / zh-TW / zh-HK / zh-MO go to zh-hant, other zh* to zh
-        function resolve(tag) {
-          var subtags = String(tag).toLowerCase().split('-');
-          var base = subtags[0];
-          if (base === 'zh') {
-            var hant = false;
-            for (var j = 1; j < subtags.length; j++) {
-              if (['hant', 'tw', 'hk', 'mo'].indexOf(subtags[j]) !== -1) hant = true;
-            }
-            return hant ? 'zh-hant' : 'zh';
-          }
-          return supported.indexOf(base) !== -1 ? base : null;
+        var lang = null;
+        try {
+          var saved = localStorage.getItem('lang');
+          if (saved === 'zh' || saved === 'en') lang = saved;
+        } catch (e) {
+          /* storage can be blocked, fall back to the browser language */
         }
-        var m = document.cookie.match(/(?:^|;\s*)lang=([a-z-]+)/);
-        var lang = m && supported.indexOf(m[1]) !== -1 ? m[1] : null;
         if (!lang) {
-          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-          for (var i = 0; i < list.length && !lang; i++) {
-            lang = resolve(list[i]);
-          }
+          var tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          lang = /^en/i.test(tags[0] || '') ? 'en' : 'zh';
         }
-        location.replace('/' + (lang || 'en') + '/' + location.search + location.hash);
+        location.replace(base + lang + '/' + location.search + location.hash);
       })();
     </script>
-    <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
+    <noscript><meta http-equiv="refresh" content={`0; url=${fallback}`} /></noscript>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0a0808; color: #fff; font: 400 16px/1.6 system-ui, sans-serif; }
+      a { color: #f97e5d; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+    </style>
   </head>
-  <body style="background:#000">
-    <noscript><a href="/zh/">简体中文</a> · <a href="/zh-hant/">繁體中文</a> · <a href="/en/">English</a> · <a href="/ja/">日本語</a> · <a href="/ko/">한국어</a> · <a href="/fr/">Français</a> · <a href="/de/">Deutsch</a> · <a href="/es/">Español</a> · <a href="/ru/">Русский</a> · <a href="/pt/">Português</a> · <a href="/id/">Bahasa Indonesia</a> · <a href="/it/">Italiano</a> · <a href="/tr/">Türkçe</a> · <a href="/vi/">Tiếng Việt</a> · <a href="/th/">ไทย</a> · <a href="/pl/">Polski</a> · <a href="/nl/">Nederlands</a></noscript>
+  <body>
+    <p>JMusic · <a href={`${base}zh/`}>简体中文</a> · <a href={`${base}en/`}>English</a></p>
   </body>
 </html>

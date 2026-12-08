@@ -1,7 +1,7 @@
-// Hand-written per-locale sitemap. Each URL lists hreflang alternates, matching the <head> links.
+// Per-locale sitemap. Each URL lists hreflang alternates, matching the <head> links.
 import { execFileSync } from 'node:child_process';
 import type { APIRoute } from 'astro';
-import { hreflangOf, languages, pathOf, type Lang } from '../i18n';
+import { base, hreflangOf, languages, pathOf, type Lang } from '../i18n';
 // <lastmod>: commit date of the latest commit touching landing/, or the build date outside a git checkout.
 export function lastmod(): string {
   try {
@@ -18,7 +18,7 @@ export const GET: APIRoute = ({ site }) => {
   const href = (p: string) => new URL(p, site).href;
   const alternates = [
     ...langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${hreflangOf(l)}" href="${href(pathOf(l))}"/>`),
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${href('/')}"/>`,
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${href(base)}"/>`,
   ].join('\n');
   const mod = lastmod();
   const urls = langs.map((l) => `  <url>\n    <loc>${href(pathOf(l))}</loc>\n    <lastmod>${mod}</lastmod>\n${alternates}\n  </url>`).join('\n');
