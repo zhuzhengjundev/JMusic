@@ -64,6 +64,9 @@ Future<void> main() async {
 /// Keeps the process alive when the back gesture reaches the root page.
 const _window = MethodChannel('yesplaymusic/window');
 
+/// Android sends the back gesture here because the app has no Navigator routes.
+const _back = MethodChannel('yesplaymusic/back');
+
 class _AppHttpOverrides extends HttpOverrides {
   _AppHttpOverrides(this.proxy);
   final HttpProxy? proxy;
@@ -105,6 +108,11 @@ class _YesPlayMusicState extends State<YesPlayMusic>
     _globalKeys.attach();
     _media.attach();
     _notifications.attach();
+    // The back gesture arrives from MainActivity and is answered by handleBack()
+    _back.setMethodCallHandler((call) async {
+      if (call.method != 'back') return null;
+      return handleBack();
+    });
     // Android 13+ hides the playback notification until notifications are allowed
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ensureNotificationPermission(),
@@ -161,12 +169,10 @@ class _YesPlayMusicState extends State<YesPlayMusic>
     super.dispose();
   }
 
-  /// The app keeps its own page stack instead of Navigator routes, so PopScope
-  /// never sees the system back gesture: route it here. Close Now Playing, walk
-  /// the stack, and at the root send the task to the background so playback
-  /// keeps running instead of the activity finishing.
-  @override
-  Future<bool> didPopRoute() async {
+  /// The app keeps its own page stack instead of Navigator routes: close Now
+  /// Playing, then walk the stack. Returns false when already at the root, which
+  /// lets Android send the task to the background instead of finishing it.
+  Future<bool> handleBack() async {
     if (state.npOpen) {
       state.closeNowPlaying();
       return true;
@@ -175,6 +181,12 @@ class _YesPlayMusicState extends State<YesPlayMusic>
       state.back();
       return true;
     }
+    return false;
+  }
+
+  @override
+  Future<bool> didPopRoute() async {
+    if (await handleBack()) return true;
     if (mobileLayout) {
       await _window.invokeMethod<void>('moveToBack');
       return true;

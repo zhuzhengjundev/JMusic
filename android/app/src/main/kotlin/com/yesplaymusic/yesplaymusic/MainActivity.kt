@@ -19,6 +19,8 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
     private var pendingNotification: MethodChannel.Result? = null
+    private var backChannel: MethodChannel? = null
+    private var handlingBack = false
     private var pendingAllFiles: MethodChannel.Result? = null
 
     private val audioPermission: String
@@ -99,6 +101,10 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        // The app keeps its own page stack instead of Flutter routes, so the back
+        // gesture is decided in Dart; see handleBack() in lib/main.dart.
+        backChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yesplaymusic/back")
+
         val media = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yesplaymusic/media")
         PlaybackService.channel = media
         media.setMethodCallHandler { call, result ->
@@ -132,6 +138,37 @@ class MainActivity : FlutterActivity() {
             out.add(Manifest.permission.POST_NOTIFICATIONS)
         }
         return out.toTypedArray()
+    }
+
+    /**
+     * Never finish the activity on the back gesture: ask Dart to close Now Playing or
+     * walk its page stack, and background the task when the stack is already at the root.
+     */
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        val channel = backChannel
+        if (channel == null) {
+            moveTaskToBack(true)
+            return
+        }
+        if (handlingBack) return
+        handlingBack = true
+        channel.invokeMethod("back", null, object : MethodChannel.Result {
+            override fun success(result: Any?) {
+                handlingBack = false
+                if (result != true) moveTaskToBack(true)
+            }
+
+            override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
+                handlingBack = false
+                moveTaskToBack(true)
+            }
+
+            override fun notImplemented() {
+                handlingBack = false
+                moveTaskToBack(true)
+            }
+        })
     }
 
     private fun ensureService() {
