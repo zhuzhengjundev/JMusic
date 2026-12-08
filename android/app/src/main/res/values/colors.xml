@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- White, matching the launcher artwork's background -->
+    <color name="ic_launcher_background">#FFF8C8A1</color>
+    <!-- Launch screen background, matching the splash artwork -->
+    <color name="splash_background">#FFFFFFFF</color>
+</resources>

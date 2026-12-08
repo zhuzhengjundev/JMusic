@@ -1,0 +1,25 @@
+// Local build helper: route settings/plugin/script-classpath resolution through
+// China mirrors. repo.maven.apache.org runs at ~20-80 KB/s here, which makes the
+// first build stall for tens of minutes.
+beforeSettings { settings ->
+    settings.buildscript.repositories {
+        maven { url = uri('https://maven.aliyun.com/repository/public') }
+        maven { url = uri('https://maven.aliyun.com/repository/google') }
+    }
+    settings.pluginManagement.repositories {
+        maven { url = uri('https://maven.aliyun.com/repository/public') }
+        maven { url = uri('https://maven.aliyun.com/repository/google') }
+        maven { url = uri('https://maven.aliyun.com/repository/gradle-plugin') }
+    }
+}
+
+settingsEvaluated { settings ->
+    try {
+        def drm = settings.dependencyResolutionManagement
+        drm.repositories {
+            maven { url = uri('https://maven.aliyun.com/repository/public') }
+            maven { url = uri('https://maven.aliyun.com/repository/google') }
+        }
+    } catch (ignored) {
+    }
+}
