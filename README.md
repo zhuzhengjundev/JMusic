@@ -1,153 +1,66 @@
 <div align="center">
 
-# YesPlayMusic
+# JMusic
 
-**All your music, in one refined player.**
+**All your music, in one app.**
 
-An open-source desktop music player for macOS, Windows, and Linux — with plugin support.
+An Android music player: a local library plus plugin-powered online sources, forked from the Flutter rewrite of [YesPlayMusic](https://github.com/qier222/YesPlayMusic).
 
-[![Release](https://img.shields.io/github/v/release/qier222/YesPlayMusic?style=flat-square&color=D6B0FA)](https://github.com/qier222/YesPlayMusic/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/qier222/YesPlayMusic/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/qier222/YesPlayMusic/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
 
-English | [简体中文](README.zh-CN.md) | [繁體中文](docs/i18n/README.zh-Hant.md) | [日本語](docs/i18n/README.ja.md) | [한국어](docs/i18n/README.ko.md) | [Français](docs/i18n/README.fr.md) | [Deutsch](docs/i18n/README.de.md) | [Español](docs/i18n/README.es.md) | [Русский](docs/i18n/README.ru.md) | [Português](docs/i18n/README.pt.md) | [Bahasa Indonesia](docs/i18n/README.id.md) | [Italiano](docs/i18n/README.it.md) | [Türkçe](docs/i18n/README.tr.md) | [Tiếng Việt](docs/i18n/README.vi.md) | [ไทย](docs/i18n/README.th.md) | [Polski](docs/i18n/README.pl.md) | [Nederlands](docs/i18n/README.nl.md)
-
-[Download](#download) · [Features](#features) · [Screenshots](#screenshots) · [Installing plugins](#installing-plugins) · [Writing plugins](#writing-plugins) · [AI assistants (MCP)](#ai-assistants-mcp) · [Building from source](#building-from-source)
+English | [简体中文](README.zh-CN.md)
 
 </div>
 
 ## What is this
 
-YesPlayMusic is an open-source, cross-platform desktop music player for macOS, Windows, and Linux. Designed with a clean, carefully crafted interface, it brings your local library and plugin-powered sources together in one place — without the clutter. Whether you're playing personal collections or extending your setup with plugins, YesPlayMusic keeps the focus on your music.
+JMusic is a music player for Android phones. It ships with no online music service: it plays local music out of the box, and online catalogs, playlists, lyrics and comments come from plugins. Plugins run in a QuickJS sandbox built into the app; their manifests declare which websites, local channels and programs they may access.
 
-Rewritten from scratch in Flutter (the old Electron version is on the [`1.x` branch](https://github.com/qier222/YesPlayMusic/tree/1.x)), it **ships with no online music service**: it plays local music out of the box, and online catalogs, playlists, lyrics, comments and so on all come from plugins. Plugins run in a sandbox built into the app; their manifests declare which websites, local app channels and programs they can access.
-
-## Download
-
-Download the package for your system from [Releases](https://github.com/qier222/YesPlayMusic/releases/latest):
-
-| System            | File                                          | Notes                                                                                      |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| macOS 12+ (Apple Silicon) | `YesPlayMusic-<version>-macos.dmg` | M-series chips |
-| macOS 12+ (Intel) | `YesPlayMusic-<version>-macos-x64.dmg` | Separate Intel build |
-| Windows 10/11 x64 | `-windows-x64-setup.exe` or `-portable.zip`   | The installer is not code-signed; if SmartScreen warns, click "More info → Run anyway"     |
-| Linux x64 / arm64 | `-linux-x64.tar.gz` or `-linux-arm64.tar.gz`  | Requires libmpv: `sudo apt install libmpv2` (`libmpv1` on older distributions). Plugin `host.webSignIn` also needs `libwebkit2gtk-4.1-0`; the app runs without it, but web sign-in is unavailable. |
-
-The official macOS and Windows builds use Sparkle and WinSparkle for updates. On Linux and in source builds without these updaters, new versions are shown in Settings → About.
+This repository targets Android only. The macOS, Windows and Linux folders are kept from upstream but are not adapted.
 
 ## Features
 
-- **A record-shelf library**: albums stand on a shelf like book spines, sorted by title or release date; songs are grouped by the month they were added, and artists are shown as bubbles.
-- **3D Coverflow**: flip through albums, playlists, songs and artists by dragging, scrolling or using the arrow keys, and click to play. Open it at the right end of the Library tab row.
-- **Colors from cover art**: the album and Now Playing pages take their background from the cover's dominant color; choose from 6 accent colors (Lilac, Sky, Mint, Sun, Rose, Flame).
-- **Now Playing**: lyrics with translations, the play queue, similar songs and song comments, all on one page.
-- **Playback**: gapless playback, ReplayGain volume normalization, a 10-band equalizer with presets, and a sleep timer with fade-out.
-- **Local music**: scans your music folders — with progress and a cancel option — and reads tags, embedded cover art and `.lrc` lyrics; supports FLAC, MP3, M4A, WAV, AIFF, OGG, OPUS, APE and more.
-- **Multiple music sources**: local music and plugins that provide search or a library are separate music sources; click or right-click the avatar in the bottom-left corner to switch. Home, Explore, Search, albums, artists and playlists all come from the current source.
-- **System integration**: media controls and Now Playing in the macOS Control Center, lock screen and Dynamic Island mini player, Windows system media controls with taskbar thumbnail buttons and a tray icon, and Linux MPRIS; follows the system proxy.
-- **Keyboard control**: common actions have shortcuts, which won't fire while you're typing.
+- **Local music**: scanned through MediaStore, with a directory walk as fallback; reads tags, folder cover art (`cover.jpg` / `folder.jpg` / `front.jpg` and friends) and sidecar `.lrc` / `.trans.lrc` lyrics. Supports MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, AIFF and APE.
+- **Background playback**: a foreground service and MediaSession keep the music going, with controls on the notification and the lock screen.
+- **Phone-first UI**: bottom navigation, menus that slide up from the bottom edge, immersive status bar, tap once to play.
+- **Playback**: gapless playback, ReplayGain normalization, a 10-band equalizer and a sleep timer.
+- **Multiple sources**: local music and plugin-provided sources are separate; Home, Search and playlists follow the current source.
+- **Looks**: album and Now Playing backgrounds take the cover's dominant color, with 6 accent colors to choose from.
 
-### Screenshots
+## Install
 
-<table>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/screenshots/en/library_bcb62.webp" alt="Library" width="100%" /><br /><sub>Library: albums on a record shelf, with a release-date timeline below</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/en/coverflow_1d44c.webp" alt="Coverflow" width="100%" /><br /><sub>3D Coverflow</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/en/album_e416f.webp" alt="Album" width="100%" /><br /><sub>Album: background follows the cover's dominant color</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/en/now-playing_5f60c.webp" alt="Now Playing" width="100%" /><br /><sub>Now Playing: lyrics and translations</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/en/comments_d4007.webp" alt="Comments" width="100%" /><br /><sub>Now Playing: song comments</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/en/home_1ae93.webp" alt="Home" width="100%" /><br /><sub>Home: provided by the current music source</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/en/search_85da5.webp" alt="Search" width="100%" /><br /><sub>Search</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/en/playlist_9b24c.webp" alt="Playlist" width="100%" /><br /><sub>Playlist</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/en/artist_b34af.webp" alt="Artist" width="100%" /><br /><sub>Artist</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/en/settings-general_93a1e.webp" alt="Settings" width="100%" /><br /><sub>Settings: 6 accent colors</sub></td>
-    <td width="50%" align="center"><img src="docs/screenshots/en/settings-plugins_db41c.webp" alt="Plugins" width="100%" /><br /><sub>Settings: plugins</sub></td>
-  </tr>
-</table>
+There are no published builds yet — build the APK from source (see below).
 
-## Installing plugins
-
-**Official plugins**
-
-| Plugin   | For                                                                  |
-| -------- | -------------------------------------------------------------------- |
-| [Emby](https://github.com/qier222/ypm-plugin-emby) | Emby servers                                                         |
-| [Jellyfin](https://github.com/qier222/ypm-plugin-jellyfin) | Jellyfin servers                                                     |
-| [Plex](https://github.com/qier222/ypm-plugin-plex) | Plex servers                                                         |
-| [Subsonic](https://github.com/qier222/ypm-plugin-subsonic) | Navidrome, Gonic, Airsonic, Ampache and other Subsonic-compatible servers |
-| [WebDAV](https://github.com/qier222/ypm-plugin-webdav)   | WebDAV servers: a NAS, Nextcloud, OpenList / AList and more |
-| [Last.fm](https://github.com/qier222/ypm-plugin-lastfm) | Scrobbling to Last.fm with your own API key |
-| [ListenBrainz](https://github.com/qier222/ypm-plugin-listenbrainz) | Scrobbling to ListenBrainz and compatible servers |
-| [Discord](https://github.com/qier222/ypm-plugin-discord) | Show what you're listening to on your Discord profile |
-
-**Third-party plugins**: search GitHub for the [`yesplaymusic-plugin`](https://github.com/topics/yesplaymusic-plugin) topic. Please add this topic to your repository when you publish a plugin.
-
-**How to install**: Settings → Plugins → Install Plugin. Official plugins install with one click; for third-party plugins, paste a GitHub repository, Release or .zip link, or install from a local folder. If the plugin provides a music source, click or right-click the avatar in the bottom-left corner to switch to it.
-
-**Security**: installing a plugin means running someone else's code on your computer, so only install plugins you trust. The restrictions the app places on plugins are described in [SECURITY.md](SECURITY.md); the main ones are:
-
-- each plugin runs in its own QuickJS sandbox, cannot read or write files or start processes directly, and has memory and time limits;
-- it can only access the websites declared in `permissions.network`;
-- it can only connect to local app channels declared in `permissions.ipc`;
-- launching a program on your computer (such as `yt-dlp`) must be declared in the manifest and separately allowed by you in Settings.
-
-## Writing plugins
-
-A plugin is a `plugin.json` plus a JavaScript module; the app shows whatever features the exported functions provide.
-
-Plugins lay out their own Home and Explore pages: the app has several built-in components (special-mode cards, horizontal card shelves, paged song grids, charts, card grids) that plugins can combine freely. If you need a different kind of component, please [open an issue](https://github.com/qier222/YesPlayMusic/issues/new/choose).
-
-See the [plugin development guide](docs/plugins.md) for the full API.
-
-## AI assistants (MCP)
-
-The app has a built-in MCP server that lets AI agents such as Claude and Cursor search for songs, play music, and manage the queue and playlists for you. Turn it on in Settings → MCP. By default it only listens on `127.0.0.1:18888`, and you can enable token authentication and read-only mode.
-
-```json
-{
-  "mcpServers": {
-    "yesplaymusic": { "url": "http://127.0.0.1:18888/mcp" }
-  }
-}
-```
-
-Clients that only support stdio can use the `bin/ypm_mcp_bridge.dart` bridge in this repository; the settings page can copy the configuration for you.
+The local library asks for `READ_MEDIA_AUDIO`, and for notification permission to show the media controls. On Android 11 and later, also grant "All files access" so folder covers and sidecar lyrics next to the audio files can be read.
 
 ## Building from source
 
-Requires Flutter 3.50.1 or later (Dart 3.14, which uses Build Hooks to compile the bundled QuickJS).
+Requires Flutter 3.50.1 or later (Dart 3.14, with Build Hooks compiling the bundled QuickJS), JDK 17 and the Android SDK.
 
 ```sh
-git clone https://github.com/qier222/YesPlayMusic.git
-cd YesPlayMusic
+git clone https://github.com/zhuzhengjundev/JMusic.git
+cd JMusic
 flutter pub get
-flutter run -d macos      # or windows / linux
-flutter test
+flutter build apk --release --target-platform android-arm64
 ```
 
-Additional requirements per platform:
+The APK lands in `build/app/outputs/flutter-apk/app-release.apk`. Or drive Gradle directly:
 
-- **macOS**: Xcode and CocoaPods. See [Releasing](docs/releasing.md#build-packages-locally) to build a package for a specific architecture.
-- **Windows**: Visual Studio 2022 with the "Desktop development with C++" workload
-- **Linux**: `sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev liblzma-dev libmpv-dev`
+```sh
+cd android
+./gradlew assembleRelease -Ptarget-platform=android-arm64
+```
 
-On Linux arm64, install Flutter from its Git tag as [CI does](.github/workflows/ci.yml).
+## Plugins
 
-## Feedback
+Plugins add online sources (Emby, Jellyfin, Plex, Subsonic and WebDAV servers, plus Last.fm / ListenBrainz scrobbling). Install them in Settings → Plugins: official ones are one click, third-party ones take a GitHub repository, Release or .zip link, or a local file.
 
-- Report problems and suggestions in [Issues](https://github.com/qier222/YesPlayMusic/issues/new/choose).
-- Report security issues privately; see [SECURITY.md](SECURITY.md).
+Installing a plugin means running someone else's code on your device, so only install what you trust; see [SECURITY.md](SECURITY.md) for what plugins may reach. The plugin development API is documented in the [plugin guide](docs/plugins.md).
+
+## Relationship to upstream
+
+JMusic is a modified version of [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic) (the Flutter rewrite). The main changes reshape the interface for phones (bottom navigation, bottom-sheet menus, immersive status bar, MediaStore scanning) and rename the app and its icon. The design and most of the code come from the upstream author and contributors.
 
 ## License
 
-[GPL-3.0](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); see [CHANGELOG.md](CHANGELOG.md) for version history (in Chinese).
+[GPL-3.0](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Names of third-party music services mentioned in this repository or in plugins are trademarks of their respective owners, used only to describe compatibility.
