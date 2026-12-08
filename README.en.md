@@ -57,6 +57,15 @@ Plugins add online sources (Emby, Jellyfin, Plex, Subsonic and WebDAV servers, p
 
 Installing a plugin means running someone else's code on your device, so only install what you trust; see [SECURITY.md](SECURITY.md) for what plugins may reach. The plugin development API is documented in the [plugin guide](docs/plugins.md).
 
+## Support 🍺
+
+If JMusic is useful to you, you can buy the author a coffee.
+
+| WeChat | Alipay |
+| :---: | :---: |
+| <img src="docs/donate/wechat.png" width="280" alt="WeChat tip QR code"> | <img src="docs/donate/alipay.png" width="280" alt="Alipay tip QR code"> |
+| Keep the coffee flowing | Grab a bag of chips for me |
+
 ## Relationship to upstream
 
 JMusic is a modified version of [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic) (the Flutter rewrite). The main changes reshape the interface for phones (bottom navigation, bottom-sheet menus, immersive status bar, MediaStore scanning) and rename the app and its icon. The design and most of the code come from the upstream author and contributors.

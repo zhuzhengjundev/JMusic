@@ -57,6 +57,15 @@ cd android
 
 安装插件的本质是在设备上运行别人的代码，请只装你信任的来源；插件能访问什么，见 [SECURITY.md](SECURITY.md)。插件开发接口见[插件开发指南](docs/plugins.md)。
 
+## 赞赏 🍺
+
+如果 JMusic 对你有帮助，欢迎请作者喝杯咖啡。
+
+| 微信赞赏 | 支付宝赞赏 |
+| :---: | :---: |
+| <img src="docs/donate/wechat.png" width="280" alt="微信赞赏码"> | <img src="docs/donate/alipay.png" width="280" alt="支付宝赞赏码"> |
+| 喝点咖啡继续干 | 来包辣条吧~ |
+
 ## 与上游的关系
 
 JMusic 是 [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic)（Flutter 版）的修改版本，主要改动是把界面和交互改成手机形态（底部导航、底部弹出菜单、沉浸式状态栏、MediaStore 扫描等），并更换了名称与图标。上游的设计和绝大部分代码来自原作者及贡献者。
