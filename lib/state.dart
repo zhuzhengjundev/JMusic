@@ -5,7 +5,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart'
     show kDebugMode, kProfileMode, listEquals;
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, SystemChrome, SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 
@@ -5078,9 +5079,12 @@ class AppState extends ChangeNotifier {
   Future<bool> resetCacheDir({bool? caseInsensitive}) =>
       setCacheDir(defaultCacheRoot(), caseInsensitive: caseInsensitive);
 
-  /// Dark by default; the light theme is picked in Settings → Appearance.
-  bool _isDark = _prefs()['theme'] != 'light';
+  /// Light by default; the dark theme is picked in Settings → Appearance.
+  bool _isDark = _prefs()['theme'] == 'dark';
   bool get isDark => _isDark;
+
+  /// Last theme pushed to the system bars, so the overlay style is set once.
+  bool? _styledDark;
 
   void setDark(bool v) {
     if (_isDark == v) return;
@@ -5092,6 +5096,19 @@ class AppState extends ChangeNotifier {
   void applyTheme() {
     P = isDark ? Palette.darkPalette : Palette.lightPalette;
     accent = (isDark ? swatchesDark : swatchesLight)[swatch];
+    if (_styledDark == isDark) return;
+    _styledDark = isDark;
+    // The window is edge to edge, so the status bar icons have to follow the theme
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: const Color(0x00000000),
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: const Color(0x00000000),
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
+      ),
+    );
   }
 
   void update(void Function() f) {

@@ -19,7 +19,6 @@ import '../storage_permission.dart';
 import 'shortcuts_tab.dart';
 import '../state.dart';
 import '../system.dart';
-import '../updater.dart';
 import '../version.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -1012,7 +1011,7 @@ class _About extends StatelessWidget {
               label: l.aboutOpen,
               size: BtnSize.m,
               kind: BtnKind.secondary,
-              onTap: () => openExternal(Updater.repoPage),
+              onTap: () => openExternal(_githubUrl),
             ),
             hint: l.aboutSourceAndFeedback,
           ),
@@ -1445,6 +1444,7 @@ const _docsUrl =
 const _findPluginsUrl =
     'https://github.com/search?q=topic%3Ayesplaymusic-plugin&type=repositories';
 const _websiteUrl = 'https://zhuzhengjundev.github.io/JMusic/zh/';
+const _githubUrl = 'https://github.com/zhuzhengjundev/JMusic';
 
 void _openPluginsDir() {
   final dir = AppState.pluginsDir();
