@@ -271,7 +271,7 @@ void main() {
 
         // Failed extraction was not persisted to disk
         final raw = jsonDecode(File(cachePath).readAsStringSync()) as Map;
-        expect(raw['v'], 1);
+        expect(raw['v'], 2);
         expect((raw['entries'] as Map).containsKey('broken'), isFalse);
       },
     );
@@ -335,7 +335,7 @@ void main() {
         CoverColors.instance.initDiskCache(cachePath);
         expect(CoverColors.instance.peek('old'), isNull);
 
-        // Subsequent writes still overwrite cleanly with valid v1 schema
+        // Subsequent writes still overwrite cleanly with valid v2 schema
         CoverColors.instance.debugPut(
           'fresh',
           CoverPalette.fromColor(const Color(0xFF10B981)),
@@ -343,7 +343,7 @@ void main() {
         await CoverColors.instance.flush();
 
         final raw = jsonDecode(File(cachePath).readAsStringSync()) as Map;
-        expect(raw['v'], 1);
+        expect(raw['v'], 2);
         expect((raw['entries'] as Map).containsKey('fresh'), isTrue);
       },
     );

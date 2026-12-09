@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cache/image_cache.dart';
+import 'music/images.dart';
 
 /// A set of colors extracted from a cover.
 ///
@@ -174,7 +175,9 @@ class CoverColors extends ChangeNotifier {
   CoverColors._();
   static final instance = CoverColors._();
 
-  static const _schemaVersion = 1;
+  // 2: colors are sampled from the small size variant instead of `imageUrl`, so
+  // colors cached by an older build may not describe the image the UI shows.
+  static const _schemaVersion = 2;
   static const _maxConcurrentExtractions = 6;
   static const _notifyBatchWindow = Duration(milliseconds: 100);
   static const defaultMaxEntries = 2000;
@@ -475,7 +478,22 @@ class CoverColors extends ChangeNotifier {
     return File(path).readAsBytes();
   }
 
+  /// Reads the cover color from the small size variant the UI draws in lists when
+  /// the source provides one: a 48×48 thumbnail needs no more, it is the same
+  /// picture the user sees, and it is a fraction of the bytes of the original
+  /// `imageUrl` (usually already in the image disk cache, since the cards that led
+  /// here were drawn from it). The original stays as the fallback, so covers
+  /// without variants behave exactly as before.
   static Future<CoverPalette?> _extract(String coverId) async {
+    final small = ImageVariants.resolve(coverId, ImageSet.smallPx);
+    for (final id in {small, coverId}) {
+      final palette = await _extractFrom(id);
+      if (palette != null) return palette;
+    }
+    return null;
+  }
+
+  static Future<CoverPalette?> _extractFrom(String coverId) async {
     try {
       final codec = await ui.instantiateImageCodec(
         await _bytes(coverId),
