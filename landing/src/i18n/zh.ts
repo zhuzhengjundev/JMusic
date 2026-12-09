@@ -58,6 +58,11 @@ export default {
       '插件',
       '关于',
     ],
+    viewer: {
+      close: '关闭',
+      prev: '上一张',
+      next: '下一张',
+    },
   },
   install: {
     label: 'INSTALL',

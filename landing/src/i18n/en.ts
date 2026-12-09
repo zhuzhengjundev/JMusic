@@ -57,6 +57,11 @@ export default {
       'Plugins',
       'About',
     ],
+    viewer: {
+      close: 'Close',
+      prev: 'Previous screenshot',
+      next: 'Next screenshot',
+    },
   },
   install: {
     label: 'INSTALL',

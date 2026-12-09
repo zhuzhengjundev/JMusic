@@ -69,16 +69,33 @@ const featureIcons = ['library', 'broadcast', 'grid', 'volume', 'plugin', 'moon'
       <ul class="shots">
         {shots.map((s, k) => (
           <li class="shot">
-            <div class="frame">
+            <button class="frame" type="button" data-shot data-src={s.src} data-label={d.shots.items[k]} aria-label={d.shots.items[k]}>
               {/* Blurred backdrop keeps the phone frame filled whatever the screenshot's aspect ratio is */}
               <img class="frame-bg" src={s.src} alt="" aria-hidden="true" loading="lazy" />
               <img class="frame-shot" src={s.src} width={s.width} height={s.height} alt={d.shots.items[k]} loading="lazy" />
-            </div>
+            </button>
             <p>{d.shots.items[k]}</p>
           </li>
         ))}
       </ul>
     </section>
+
+    {/* Clicking a screenshot opens it enlarged; the arrows and keyboard step through the gallery */}
+    <div class="viewer" role="dialog" aria-modal="true" aria-label={d.shots.title} data-viewer hidden>
+      <button class="viewer-btn viewer-prev" type="button" data-viewer-prev aria-label={d.shots.viewer.prev} title={d.shots.viewer.prev}>
+        <span aria-hidden="true">‹</span>
+      </button>
+      <div class="viewer-body">
+        <img class="viewer-shot" alt="" data-viewer-img />
+        <p class="viewer-caption" data-viewer-caption></p>
+      </div>
+      <button class="viewer-btn viewer-next" type="button" data-viewer-next aria-label={d.shots.viewer.next} title={d.shots.viewer.next}>
+        <span aria-hidden="true">›</span>
+      </button>
+      <button class="viewer-btn viewer-close" type="button" data-viewer-close aria-label={d.shots.viewer.close} title={d.shots.viewer.close}>
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
 
     <section class="section" id="install">
       <div class="install">
@@ -104,3 +121,48 @@ const featureIcons = ['library', 'broadcast', 'grid', 'volume', 'plugin', 'moon'
     </nav>
   </footer>
 </Base>
+
+<script>
+  const viewer = document.querySelector<HTMLElement>('[data-viewer]');
+  const viewerImg = viewer?.querySelector<HTMLImageElement>('[data-viewer-img]');
+  const viewerCaption = viewer?.querySelector<HTMLElement>('[data-viewer-caption]');
+  const frames = [...document.querySelectorAll<HTMLButtonElement>('[data-shot]')];
+  let index = 0;
+  let lastFocus: HTMLElement | null = null;
+
+  function open(k: number) {
+    if (!viewer || !viewerImg || frames.length === 0) return;
+    index = (k + frames.length) % frames.length;
+    const frame = frames[index];
+    viewerImg.src = frame.dataset.src ?? '';
+    viewerImg.alt = frame.dataset.label ?? '';
+    if (viewerCaption) viewerCaption.textContent = frame.dataset.label ?? '';
+    lastFocus = frame;
+    viewer.hidden = false;
+    document.body.style.overflow = 'hidden';
+    viewer.querySelector<HTMLButtonElement>('[data-viewer-close]')?.focus();
+  }
+
+  function close() {
+    if (!viewer || viewer.hidden) return;
+    viewer.hidden = true;
+    document.body.style.overflow = '';
+    lastFocus?.focus();
+  }
+
+  frames.forEach((frame, k) => frame.addEventListener('click', () => open(k)));
+  viewer?.querySelector('[data-viewer-prev]')?.addEventListener('click', () => open(index - 1));
+  viewer?.querySelector('[data-viewer-next]')?.addEventListener('click', () => open(index + 1));
+  viewer?.querySelector('[data-viewer-close]')?.addEventListener('click', close);
+  // Clicking the dimmed backdrop closes; clicks on the image or buttons do not
+  viewer?.addEventListener('click', (e) => {
+    if (e.target === viewer) close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (viewer?.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') open(index - 1);
+    else if (e.key === 'ArrowRight') open(index + 1);
+  });
+</script>
