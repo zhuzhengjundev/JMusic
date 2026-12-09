@@ -443,6 +443,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeLight => '亮色';
 
   @override
+  String get themeSystem => '跟随系统';
+
+  @override
   String get themeDark => '暗色';
 
   @override
@@ -2596,6 +2599,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get themeLight => '淺色';
+
+  @override
+  String get themeSystem => '跟隨系統';
 
   @override
   String get themeDark => '深色';

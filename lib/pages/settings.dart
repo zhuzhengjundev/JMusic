@@ -466,19 +466,29 @@ class _Appearance extends StatelessWidget {
           64,
           l.settingsTheme,
           _Pick(
-            label: app.isDark ? l.themeDark : l.themeLight,
+            label: switch (app.themeMode) {
+              'light' => l.themeLight,
+              'dark' => l.themeDark,
+              _ => l.themeSystem,
+            },
             items: [
               MenuItem(
                 '',
+                l.themeSystem,
+                checked: app.themeMode == 'system',
+                onTap: () => app.setThemeMode('system'),
+              ),
+              MenuItem(
+                '',
                 l.themeLight,
-                checked: !app.isDark,
-                onTap: () => app.setDark(false),
+                checked: app.themeMode == 'light',
+                onTap: () => app.setThemeMode('light'),
               ),
               MenuItem(
                 '',
                 l.themeDark,
-                checked: app.isDark,
-                onTap: () => app.setDark(true),
+                checked: app.themeMode == 'dark',
+                onTap: () => app.setThemeMode('dark'),
               ),
             ],
           ),

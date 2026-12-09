@@ -197,6 +197,14 @@ class _YesPlayMusicState extends State<YesPlayMusic>
   }
 
   @override
+  void didChangePlatformBrightness() {
+    state.setSystemDark(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return WidgetsApp(
       title: 'JMusic',

@@ -151,6 +151,7 @@
   "settingsAccentColor": "Color de acento",
   "settingsTheme": "Tema",
   "themeLight": "Claro",
+  "themeSystem": "Seguir al sistema",
   "themeDark": "Oscuro",
   "settingsLanguage": "Idioma",
   "settingsLibraryDefaultPage": "Página inicial de biblioteca",

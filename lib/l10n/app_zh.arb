@@ -191,6 +191,10 @@
   "@themeLight": {
     "description": "Light color scheme"
   },
+  "themeSystem": "跟随系统",
+  "@themeSystem": {
+    "description": "Theme option that follows the phone light or dark setting"
+  },
   "themeDark": "暗色",
   "@themeDark": {
     "description": "Dark color scheme"

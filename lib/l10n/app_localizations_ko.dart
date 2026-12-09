@@ -443,6 +443,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get themeLight => '라이트';
 
   @override
+  String get themeSystem => '시스템 설정 따르기';
+
+  @override
   String get themeDark => '다크';
 
   @override

@@ -446,6 +446,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get themeLight => 'Terang';
 
   @override
+  String get themeSystem => 'Ikuti sistem';
+
+  @override
   String get themeDark => 'Gelap';
 
   @override

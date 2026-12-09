@@ -982,6 +982,12 @@ abstract class AppLocalizations {
   /// **'亮色'**
   String get themeLight;
 
+  /// Theme option that follows the phone light or dark setting
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随系统'**
+  String get themeSystem;
+
   /// Dark color scheme
   ///
   /// In zh, this message translates to:

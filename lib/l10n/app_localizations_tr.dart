@@ -445,6 +445,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themeLight => 'Açık';
 
   @override
+  String get themeSystem => 'Sistemi izle';
+
+  @override
   String get themeDark => 'Koyu';
 
   @override

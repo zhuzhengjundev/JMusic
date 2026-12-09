@@ -446,6 +446,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get themeLight => 'Sáng';
 
   @override
+  String get themeSystem => 'Theo hệ thống';
+
+  @override
   String get themeDark => 'Tối';
 
   @override

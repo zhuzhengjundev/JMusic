@@ -443,6 +443,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeLight => 'ライト';
 
   @override
+  String get themeSystem => 'システムに従う';
+
+  @override
   String get themeDark => 'ダーク';
 
   @override

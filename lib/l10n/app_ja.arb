@@ -151,6 +151,7 @@
   "settingsAccentColor": "アクセントカラー",
   "settingsTheme": "テーマ",
   "themeLight": "ライト",
+  "themeSystem": "システムに従う",
   "themeDark": "ダーク",
   "settingsLanguage": "言語",
   "settingsLibraryDefaultPage": "ライブラリのデフォルトページ",

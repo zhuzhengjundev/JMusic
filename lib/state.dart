@@ -5079,18 +5079,33 @@ class AppState extends ChangeNotifier {
   Future<bool> resetCacheDir({bool? caseInsensitive}) =>
       setCacheDir(defaultCacheRoot(), caseInsensitive: caseInsensitive);
 
-  /// Light by default; the dark theme is picked in Settings → Appearance.
-  bool _isDark = _prefs()['theme'] == 'dark';
-  bool get isDark => _isDark;
+  /// 'system' (default), 'light' or 'dark'; picked in Settings → Appearance.
+  String _themeMode = (_prefs()['theme'] as String?) ?? 'system';
+  String get themeMode => _themeMode;
+
+  /// The OS light or dark setting, so "system" can follow it.
+  bool _systemDark =
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+      Brightness.dark;
+
+  bool get isDark =>
+      _themeMode == 'dark' || (_themeMode == 'system' && _systemDark);
 
   /// Last system bar style pushed, so it is only set when the look changes.
   String? _styledKey;
 
-  void setDark(bool v) {
-    if (_isDark == v) return;
-    _isDark = v;
-    _savePrefs({'theme': v ? 'dark' : 'light'});
+  void setThemeMode(String mode) {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    _savePrefs({'theme': mode});
     notifyListeners();
+  }
+
+  /// Called when the phone switches between light and dark.
+  void setSystemDark(bool v) {
+    if (_systemDark == v) return;
+    _systemDark = v;
+    if (_themeMode == 'system') notifyListeners();
   }
 
   void applyTheme() {
