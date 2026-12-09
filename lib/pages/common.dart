@@ -338,6 +338,7 @@ class LineTabs extends StatelessWidget {
     required this.onChanged,
     this.gap = 28,
     this.showLine = true,
+    this.spread = false,
   });
 
   final List<(String label, String? count)> items;
@@ -346,67 +347,84 @@ class LineTabs extends StatelessWidget {
   final double gap;
   final bool showLine;
 
+  /// Spread the tabs evenly across the full width (phones), ignoring [gap].
+  final bool spread;
+
   @override
   Widget build(BuildContext context) {
+    Widget tabAt(int i, (String, String?) it) => Tap(
+      onTap: () => onChanged(i),
+      builder: (_, h, _) {
+        final active = i == selected;
+        final content = SizedBox(
+          height: 28,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              AnimatedDefaultTextStyle(
+                duration: fast,
+                style: ts(
+                  20,
+                  w: w700,
+                  f: F.semi,
+                  c: active ? P.ink : (h ? P.muted : P.faint),
+                ),
+                child: CjkText(it.$1),
+              ),
+              if (it.$2 != null) ...[
+                const SizedBox(width: 6),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: tx(
+                    it.$2!,
+                    13,
+                    w: w700,
+                    c: active ? P.muted : P.faint,
+                    tnum: true,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+        if (!showLine) return content;
+        return IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              content,
+              const SizedBox(height: 6),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 150),
+                opacity: active ? 1 : 0,
+                child: Container(height: 2, color: P.ink),
+              ),
+            ],
+          ),
+        );
+      },
+    );
     final row = Row(
-      mainAxisSize: showLine ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisSize: showLine || spread ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisAlignment: spread
+          ? MainAxisAlignment.spaceBetween
+          : MainAxisAlignment.start,
       children: [
         for (final (i, it) in items.indexed) ...[
-          if (i > 0) SizedBox(width: gap),
-          Tap(
-            onTap: () => onChanged(i),
-            builder: (_, h, _) {
-              final active = i == selected;
-              final content = SizedBox(
-                height: 28,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: fast,
-                      style: ts(
-                        20,
-                        w: w700,
-                        f: F.semi,
-                        c: active ? P.ink : (h ? P.muted : P.faint),
-                      ),
-                      child: CjkText(it.$1),
-                    ),
-                    if (it.$2 != null) ...[
-                      const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
-                        child: tx(
-                          it.$2!,
-                          13,
-                          w: w700,
-                          c: active ? P.muted : P.faint,
-                          tnum: true,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              );
-              if (!showLine) return content;
-              return IntrinsicWidth(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    content,
-                    const SizedBox(height: 6),
-                    AnimatedOpacity(
-                      duration: const Duration(milliseconds: 150),
-                      opacity: active ? 1 : 0,
-                      child: Container(height: 2, color: P.ink),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+          if (i > 0 && !spread) SizedBox(width: gap),
+          // A spread row still has to survive long translations (German, Russian): shrink instead of overflowing
+          if (spread)
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: tabAt(i, it),
+              ),
+            )
+          else
+            tabAt(i, it),
         ],
       ],
     );
@@ -691,7 +709,9 @@ void _openActionDialog(
     Widget ok(bool enabled) => Btn(
       label: action,
       size: BtnSize.l,
-      kind: danger ? BtnKind.danger : BtnKind.primary,
+      // The confirm action carries the theme color, even for destructive ones:
+      // the red icon above already marks them
+      kind: BtnKind.accent,
       expand: true,
       enabled: enabled,
       onTap: submitNow,
@@ -766,17 +786,18 @@ void _openActionDialog(
                     padding: const EdgeInsets.all(32),
                     decoration: squircle(
                       28,
-                      color: const Color(0xFF1C1C1F),
-                      side: BorderSide(color: wa(0.08)),
+                      // Follows the theme: the dark card is only for the dark theme
+                      color: P.dark ? const Color(0xFF1C1C1F) : P.floating,
+                      side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
                       shadows: [
                         BoxShadow(
-                          color: ba(0.6),
+                          color: ba(P.dark ? 0.6 : 0.2),
                           blurRadius: 64,
                           spreadRadius: -8,
                           offset: const Offset(0, 24),
                         ),
                         BoxShadow(
-                          color: ba(0.4),
+                          color: ba(P.dark ? 0.4 : 0.12),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -795,7 +816,7 @@ void _openActionDialog(
                               shape: BoxShape.circle,
                               color: danger
                                   ? const Color(0x29E5484D)
-                                  : wa(0.08),
+                                  : (P.dark ? wa(0.08) : ba(0.06)),
                             ),
                             child: Ico(icon, size: 24),
                           ),
@@ -811,7 +832,12 @@ void _openActionDialog(
                           CjkText(
                             message,
                             textAlign: TextAlign.center,
-                            style: ts(14, w: w500, c: wa(0.6), h: 22 / 14),
+                            style: ts(
+                              14,
+                              w: w500,
+                              c: P.dark ? wa(0.6) : P.muted,
+                              h: 22 / 14,
+                            ),
                           ),
                         ],
                         if (content != null) ...[
@@ -910,7 +936,7 @@ Future<String?> askName(
         Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: squircle(24, color: wa(0.08)),
+          decoration: squircle(24, color: P.dark ? wa(0.08) : ba(0.06)),
           child: Row(
             children: [
               Expanded(
@@ -933,7 +959,7 @@ Future<String?> askName(
                   '${ctrl.text.characters.length} / $maxLength',
                   12,
                   w: w600,
-                  c: wa(0.35),
+                  c: P.dark ? wa(0.35) : P.faint,
                   tnum: true,
                 ),
               ),
@@ -942,7 +968,7 @@ Future<String?> askName(
         ),
         if (hint != null) ...[
           const SizedBox(height: 10),
-          tx(hint, 12, w: w500, c: wa(0.4)),
+          tx(hint, 12, w: w500, c: P.dark ? wa(0.4) : P.faint),
         ],
       ],
     ),

@@ -155,6 +155,8 @@ class _LibraryHeader extends StatelessWidget {
     final mobile = mobileLayout;
     final tabRow = LineTabs(
       showLine: false,
+      // Phones spread the tabs over the full width instead of packing them left
+      spread: mobile,
       gap: mobile ? 20 : 28,
       items: [for (final t in tabs) (t.$1, t.$2)],
       selected: selected,
@@ -184,12 +186,7 @@ class _LibraryHeader extends StatelessWidget {
             right: mobile ? 16 : null,
             // Right below the 72-high title bar drag area, level with the Settings title
             top: mobile ? 6 : 72,
-            child: mobile
-                ? SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: tabRow,
-                  )
-                : tabRow,
+            child: tabRow,
           ),
           // Sort control sits left of the Coverflow button (40 wide + 24 gap)
           if (right != null)
@@ -2843,7 +2840,13 @@ class _ArtistsBodyState extends State<_ArtistsBody> {
     return ScrollEdgeFade(
       child: ListView.builder(
         controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(32, 16, 122, 200),
+        // Right padding clears the floating player bar on desktop; phones have none
+        padding: EdgeInsets.fromLTRB(
+          mobileLayout ? 16 : 32,
+          16,
+          mobileLayout ? 16 : 122,
+          200,
+        ),
         itemCount: artists.length,
         itemExtent: 56,
         itemBuilder: (context, i) {
