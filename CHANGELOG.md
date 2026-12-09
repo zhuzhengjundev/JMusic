@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-09
+
+- 手机播放页：封面和歌词左右滑动切换，封面页预览三行歌词，标题居中，控制栏上移并新增音量条。 / Phone player: swipe between cover and lyrics, a three-line lyric preview on the cover page, a centered header, and lifted controls with a volume bar.
+- 默认使用浅色主题，设置里可切换浅色 / 深色 / 跟随系统，并补充项目链接。 / Light theme by default, a light / dark / system switch in Settings, and project links.
+- 插件设置在手机上重新分组，插件操作集中到「安装」标签。 / Plugin settings regrouped on phones, with plugin actions in the Install tab.
+- 音乐库列表撑满屏宽，确认弹窗跟随浅色主题。 / The library fills the screen width and the confirm dialog follows the light theme.
+- 写评论改为居中弹窗：输入框左下角显示字数，取消和发布两个按钮等宽并排。 / The comment composer is now the app's common dialog, with the character count inside the input's bottom left and two equal-width buttons.
+- 返回手势按页面栈返回，不再直接退出应用。 / The back gesture walks the page stack instead of leaving the app.
+- 官网重建为 GitHub Pages 站点；README 默认中文，另有英文版。 / The website was rebuilt for GitHub Pages; the README is Chinese by default with an English edition.
+
 ## [3.1.1] - 2026-12-01
 
 - macOS 播放时 Dock 图标显示当前封面，裁成和应用图标一致的圆角形状；暂停或没有封面时恢复应用图标，可在设置里关闭。 / macOS: the Dock icon shows the current cover while playing, cut into the app-icon shape; pausing or missing artwork restores the app icon, and it can be turned off in Settings.
