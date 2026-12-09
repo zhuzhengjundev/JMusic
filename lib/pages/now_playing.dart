@@ -1749,9 +1749,11 @@ class _PhoneControls extends StatelessWidget {
     final app = context.app;
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
       child: Column(
         children: [
+          const _PhoneVolume(),
+          const SizedBox(height: 4),
           const _PhoneProgress(),
           const SizedBox(height: 2),
           Row(
@@ -1805,6 +1807,69 @@ class _PhoneControls extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Output volume: a slim bar above the progress bar, with a speaker showing the state.
+class _PhoneVolume extends StatelessWidget {
+  const _PhoneVolume();
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final silent = app.muted || app.volume == 0;
+    return Row(
+      children: [
+        Ico(silent ? 'mute' : 'volume', size: 16, color: wa(0.6)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: SizedBox(
+            height: 24,
+            child: Scrubber(
+              onChanged: app.setVolume,
+              onCommit: app.setVolume,
+              builder: (_, at, dragging) {
+                final v = (dragging && at != null ? at : app.volume).clamp(
+                  0.0,
+                  1.0,
+                );
+                final fill = app.muted ? 0.0 : v;
+                return LayoutBuilder(
+                  builder: (context, box) {
+                    final w = box.maxWidth;
+                    return Stack(
+                      alignment: Alignment.centerLeft,
+                      children: [
+                        Container(
+                          height: 3,
+                          decoration: squircle(1.5, color: wa(0.25)),
+                        ),
+                        Container(
+                          height: 3,
+                          width: w * fill,
+                          decoration: squircle(1.5, color: wa(0.7)),
+                        ),
+                        Positioned(
+                          left: (w * fill - 5).clamp(0.0, math.max(0.0, w - 10)),
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: wa(0.85),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
