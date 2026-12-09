@@ -1502,7 +1502,13 @@ class _PhoneNowPlayingState extends State<_PhoneNowPlaying> {
     final mv = t.mv;
     final similar = app.similarTo(t);
     final pages = <Widget>[
-      const _PhoneBigInfo(),
+      const Column(
+        children: [
+          Expanded(child: _PhoneBigInfo()),
+          _PhoneLyricPeek(),
+          SizedBox(height: 12),
+        ],
+      ),
       // Songs without lyrics (and MVs) keep the single cover page
       if (!mv && (app.hasLyrics || app.lyricsLoading)) const _PhoneLyrics(),
       if (app.canComments)
@@ -1569,36 +1575,52 @@ class _PhoneHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
       child: Column(
         children: [
-          Row(
-            children: [
-              _PhoneIcon('chevron-down', l.actionCollapse, app.closeNowPlaying),
-              Expanded(
-                child: Center(
+          // The queue name is centered on screen, not in the space left between
+          // the buttons: the two sides don't have the same number of them.
+          SizedBox(
+            height: 44,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 96),
                   child: tx(
                     app.queueName.isEmpty ? l.npTitle : app.queueName,
                     12,
                     w: w600,
                     c: wa(0.6),
+                    lines: 1,
+                    align: TextAlign.center,
                   ),
                 ),
-              ),
-              _PhoneIcon(
-                app.isLiked ? 'heart-filled' : 'heart',
-                app.isLiked ? l.actionUnlike : l.actionLike,
-                app.toggleLike,
-                color: app.isLiked ? heart : wa(0.85),
-              ),
-              Builder(
-                builder: (ctx) => _PhoneIcon('more', l.actionMore, () {
-                  final box = ctx.findRenderObject() as RenderBox;
-                  showMenu(
-                    ctx,
-                    box.localToGlobal(Offset(0, box.size.height + 4)),
-                    npMoreMenu(ctx),
-                  );
-                }, color: wa(0.85)),
-              ),
-            ],
+                Row(
+                  children: [
+                    _PhoneIcon(
+                      'chevron-down',
+                      l.actionCollapse,
+                      app.closeNowPlaying,
+                    ),
+                    const Spacer(),
+                    _PhoneIcon(
+                      app.isLiked ? 'heart-filled' : 'heart',
+                      app.isLiked ? l.actionUnlike : l.actionLike,
+                      app.toggleLike,
+                      color: app.isLiked ? heart : wa(0.85),
+                    ),
+                    Builder(
+                      builder: (ctx) => _PhoneIcon('more', l.actionMore, () {
+                        final box = ctx.findRenderObject() as RenderBox;
+                        showMenu(
+                          ctx,
+                          box.localToGlobal(Offset(0, box.size.height + 4)),
+                          npMoreMenu(ctx),
+                        );
+                      }, color: wa(0.85)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 4),
           Row(
@@ -1707,6 +1729,84 @@ class _PhoneBigInfo extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The line being sung, with the one before and the one after it, under the cover.
+class _PhoneLyricPeek extends StatefulWidget {
+  const _PhoneLyricPeek();
+
+  @override
+  State<_PhoneLyricPeek> createState() => _PhoneLyricPeekState();
+}
+
+class _PhoneLyricPeekState extends State<_PhoneLyricPeek> {
+  // The position updates about 10 times per second; rebuild only when the
+  // sung line changes (same trick as _Lyrics).
+  AppState? _app;
+  int? _index;
+  List<LyricLine>? _lines;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = context.app;
+    if (identical(app, _app)) return;
+    _app?.pos.removeListener(_onPosition);
+    _app = app;
+    app.pos.addListener(_onPosition);
+  }
+
+  void _onPosition() {
+    final app = _app;
+    if (app == null || !mounted) return;
+    final index = app.lyricIndex;
+    final lines = app.lyricLines;
+    if (index == _index && identical(lines, _lines)) return;
+    setState(() {
+      _index = index;
+      _lines = lines;
+    });
+  }
+
+  @override
+  void dispose() {
+    _app?.pos.removeListener(_onPosition);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final lines = app.lyricLines;
+    if (lines.isEmpty) return const SizedBox.shrink();
+    final i = app.lyricIndex;
+    String at(int k) => k >= 0 && k < lines.length ? lines[k].text : '';
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Column(
+        children: [
+          for (final (text, current) in [
+            (at(i - 1), false),
+            (at(i), true),
+            (at(i + 1), false),
+          ])
+            SizedBox(
+              height: 30,
+              child: Center(
+                child: tx(
+                  text,
+                  current ? 16 : 13,
+                  w: current ? w700 : w500,
+                  c: current ? white : wa(0.55),
+                  lines: 1,
+                  align: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
