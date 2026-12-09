@@ -1,8 +1,10 @@
 export default {
   htmlLang: 'en',
-  title: 'JMusic — an Android music player',
+  title: 'JMusic — an open-source Android music player with plugin sources',
   description:
     'JMusic is an open-source Android music player: a MediaStore-built local library and plugin-powered online sources, with background playback, gapless playback, ReplayGain, a 10-band equalizer and a sleep timer. Swipe between cover and lyrics, switch light and dark themes, and let the interface take its colors from the album art.',
+  keywords:
+    'JMusic,Android music player,open-source music player,local music player,online music source,plugin source,APK download,YesPlayMusic',
   nav: { download: 'Download APK' },
   theme: { toDark: 'Switch to the dark theme', toLight: 'Switch to the light theme' },
   hero: {

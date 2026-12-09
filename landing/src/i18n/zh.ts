@@ -1,8 +1,11 @@
 export default {
   htmlLang: 'zh-CN',
-  title: 'JMusic — Android 音乐播放器',
+  title: 'JMusic 音乐播放器 — 开源的安卓（Android）音乐播放器，支持插件音源',
   description:
-    'JMusic 是一款开源的 Android 音乐播放器：MediaStore 扫描本地曲库、插件沙箱接入在线音源，支持后台播放、无缝播放、ReplayGain、10 段均衡器与睡眠定时；左右滑动切换封面与歌词，亮色与暗色主题一键切换，界面跟随封面取色。',
+    'JMusic 是一款开源的安卓（Android）音乐播放器：MediaStore 扫描本地曲库、插件沙箱接入在线音源，支持后台播放、无缝播放、ReplayGain、10 段均衡器与睡眠定时；左右滑动切换封面与歌词，亮色与暗色主题一键切换，界面跟随封面取色。',
+  // Kept for Baidu, which still reads the keywords tag; the engines that matter rank on the copy itself
+  keywords:
+    'JMusic,安卓音乐播放器,Android 音乐播放器,开源音乐播放器,本地音乐播放器,在线音源,插件音源,APK 下载,YesPlayMusic',
   nav: { download: '下载 APK' },
   theme: { toDark: '切换到暗色主题', toLight: '切换到亮色主题' },
   hero: {

@@ -32,6 +32,10 @@ const ldJson = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{d.title}</title>
     <meta name="description" content={d.description} />
+    <meta name="keywords" content={d.keywords} />
+    {/* Baidu: states the page works on phones, which it prefers over a separate mobile URL */}
+    <meta name="applicable-device" content="pc,mobile" />
+    <link rel="sitemap" type="application/xml" href={new URL(`${base}sitemap.xml`, site).href} />
     <meta name="theme-color" content="#ffffff" />
     {/* Light is the default; a saved choice is applied before the first paint */}
     <script is:inline>
@@ -48,6 +52,7 @@ const ldJson = JSON.stringify({
     <script type="application/ld+json" set:html={ldJson} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="JMusic" />
+    <meta property="og:locale" content={d.htmlLang.replace('-', '_')} />
     <meta property="og:url" content={url} />
     <meta property="og:title" content={d.title} />
     <meta property="og:description" content={d.description} />
