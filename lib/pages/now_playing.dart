@@ -1759,11 +1759,11 @@ class _PhoneLyricPeekState extends State<_PhoneLyricPeek>
   /// swapping the three rows instantly.
   late final AnimationController _move = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 320),
+    duration: const Duration(milliseconds: 380),
     value: 1,
   );
   late final Animation<double> _ease = _move.drive(
-    CurveTween(curve: Curves.easeOutCubic),
+    CurveTween(curve: Curves.easeInOutCubic),
   );
   double _from = 0, _to = 0;
 
@@ -1810,44 +1810,61 @@ class _PhoneLyricPeekState extends State<_PhoneLyricPeek>
     super.dispose();
   }
 
+  /// One preview row; the middle row is the loudest and grows the most.
+  Widget _row(String text, double scroll, int k) {
+    final near = (1 - (k - scroll).abs()).clamp(0.0, 1.0);
+    final e = near * near * (3 - 2 * near);
+    return Opacity(
+      opacity: 0.55 + 0.45 * e,
+      child: Transform.scale(
+        scale: 0.94 + 0.29 * e,
+        child: tx(
+          text,
+          13,
+          w: w600,
+          c: white,
+          lines: 1,
+          align: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     final lines = app.lyricLines;
     if (lines.isEmpty) return const SizedBox.shrink();
-    return SizedBox(
-      height: _rowHeight * 3,
-      child: ClipRect(
-        child: AnimatedBuilder(
-          animation: _ease,
-          builder: (context, _) {
-            final scroll = _scroll;
-            final active = scroll.round();
-            // One row above the window so it slides in from the top edge
-            final first = scroll.floor() - 1;
-            return Stack(
-              children: [
-                for (var k = first; k <= first + 4; k++)
-                  if (k >= 0 && k < lines.length)
-                    Positioned(
-                      left: 32,
-                      right: 32,
-                      top: (k - scroll + 1) * _rowHeight,
-                      height: _rowHeight,
-                      child: Center(
-                        child: tx(
-                          lines[k].text,
-                          k == active ? 16 : 13,
-                          w: k == active ? w700 : w500,
-                          c: k == active ? white : wa(0.55),
-                          lines: 1,
-                          align: TextAlign.center,
+    return RepaintBoundary(
+      child: SizedBox(
+        height: _rowHeight * 3,
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: _ease,
+            builder: (context, _) {
+              final scroll = _scroll;
+              // One row above the window so it slides in from the top edge
+              final first = scroll.floor() - 1;
+              return Stack(
+                children: [
+                  for (var k = first; k <= first + 4; k++)
+                    if (k >= 0 && k < lines.length)
+                      Positioned(
+                        left: 32,
+                        right: 32,
+                        top: (k - scroll + 1) * _rowHeight,
+                        height: _rowHeight,
+                        child: Center(
+                          // The emphasis follows the distance from the middle
+                          // row continuously, so the line grows and lights up
+                          // as it slides in instead of snapping when it arrives
+                          child: _row(lines[k].text, scroll, k),
                         ),
                       ),
-                    ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
