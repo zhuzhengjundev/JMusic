@@ -199,6 +199,24 @@ class LyricsGeometry {
   double height(int row, {required int activeRow}) =>
       row == activeRow ? _activeHeights[row] : _browseHeights[row];
 
+  /// Row covering the content coordinate [y], clamped to the first and last row.
+  ///
+  /// Used to tell which line sits at the middle of the viewport, e.g. for the
+  /// seek pill shown while the user scrolls the lyrics.
+  int rowAt(double y, {required int activeRow}) {
+    var lo = 0, hi = lineCount - 1, ans = 0;
+    while (lo <= hi) {
+      final mid = (lo + hi) >> 1;
+      if (top(mid, activeRow: activeRow) <= y) {
+        ans = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    return ans;
+  }
+
   /// Binary-search the rows intersecting the viewport plus [overscan].
   ///
   /// [offset] is subtracted from row tops when painting, so content in

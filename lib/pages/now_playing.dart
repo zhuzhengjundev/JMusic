@@ -619,6 +619,13 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
   double _abs = 0;
   Timer? _back;
 
+  /// The seek pill shown while scrolling: it stays for a moment after the last input, then fades out.
+  bool _pill = false;
+  Timer? _pillOff;
+
+  /// Row under the middle of the viewport, the one the pill would seek to.
+  int _pillRow = 0;
+
   /// When browsing started: for the first 520ms the current line is shrinking, and line positions follow with the same duration so they don't overlap.
   DateTime _since = DateTime(0);
   bool get _settling =>
@@ -668,6 +675,7 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
   void dispose() {
     _posApp?.pos.removeListener(_onPosition);
     _back?.cancel();
+    _pillOff?.cancel();
     _fling.dispose();
     super.dispose();
   }
@@ -681,7 +689,20 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
     setState(() => _abs = x);
     _back?.cancel();
     _back = Timer(const Duration(seconds: 3), _resume);
+    _keepPill();
     if (done) _stopFling();
+  }
+
+  /// Show the seek pill and keep it up; called again on every scroll input (including momentum).
+  void _keepPill() {
+    _pillOff?.cancel();
+    _pillOff = Timer(const Duration(seconds: 1), _hidePill);
+    if (!_pill) setState(() => _pill = true);
+  }
+
+  void _hidePill() {
+    _pillOff?.cancel();
+    if (mounted && _pill) setState(() => _pill = false);
   }
 
   void _stopFling() {
@@ -727,8 +748,10 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
       }
       _scrolling = true;
       _abs = (_abs + dy).clamp(min, max).toDouble();
+      _pill = true;
     });
     _back = Timer(const Duration(seconds: 3), _resume);
+    _keepPill();
   }
 
   void _resume() {
@@ -773,6 +796,14 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
           geometry.top(geometry.lineCount - 1, activeRow: -1) - anchor,
         );
         final offset = _scrolling ? _abs : follow;
+        // The seek pill targets whatever line sits at the middle of the viewport.
+        if (_pill) {
+          _pillRow = geometry.rowAt(
+            offset + box.maxHeight / 2,
+            activeRow: activeRow,
+          );
+        }
+        final pillRow = math.min(_pillRow, ls.length - 1);
         // When scrolling starts the current line shrinks but stays in place, and the lines below move up
         void scroll(double dy) => _scrollBy(
           dy,
@@ -868,12 +899,59 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
                         small: spec.small,
                         subSmall: spec.subSmall,
                         mainHeight: geometry.mainHeight(i),
-                        onTap: () {
-                          _resume();
-                          app.seekLyric(i);
-                        },
                       ),
                     ),
+                  // Seek pill: the only way to jump to a line. Appears while scrolling,
+                  // follows the line at the middle of the viewport, fades out after the last input.
+                  Positioned(
+                    right: math.max(0, box.maxWidth - maxW),
+                    top: box.maxHeight / 2 - 18,
+                    child: IgnorePointer(
+                      ignoring: !_pill,
+                      child: AnimatedOpacity(
+                        duration: fast,
+                        opacity: _pill ? 1 : 0,
+                        child: Tap(
+                          key: const ValueKey('lyric-seek-pill'),
+                          onTap: () {
+                            _resume();
+                            _hidePill();
+                            app.seekLyric(pillRow);
+                          },
+                          builder: (_, h, p) => AnimatedContainer(
+                            duration: fast,
+                            height: 36,
+                            padding: const EdgeInsets.only(left: 10, right: 12),
+                            decoration: squircle(
+                              18,
+                              color: h ? ba(0.5) : ba(0.3),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PressScale(
+                                  pressed: p,
+                                  down: 0.86,
+                                  child: const Ico('play', size: 16),
+                                ),
+                                const SizedBox(width: 6),
+                                tx(
+                                  // mm:ss of the targeted line
+                                  formatSleepLeft(
+                                    Duration(milliseconds: ls[pillRow].start),
+                                  ),
+                                  13,
+                                  w: w700,
+                                  c: white,
+                                  tnum: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -896,7 +974,6 @@ class _LyricRow extends StatelessWidget {
     required this.small,
     required this.subSmall,
     required this.mainHeight,
-    required this.onTap,
   });
 
   final String main;
@@ -912,7 +989,6 @@ class _LyricRow extends StatelessWidget {
 
   /// Height of the lyrics laid out at [size], used to put the translation right below the scaled-down lyrics.
   final double mainHeight;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -924,51 +1000,49 @@ class _LyricRow extends StatelessWidget {
             2 => 0.3,
             _ => 0.18,
           };
-    return Tap(
-      onTap: onTap,
-      builder: (_, h, _) => AnimatedOpacity(
-        duration: const Duration(milliseconds: 260),
-        opacity: h && distance != 0 ? math.max(base, 0.75) : base,
-        child: TweenAnimationBuilder<double>(
-          // 0 = other lines, 1 = current line
-          tween: Tween(end: current ? 1 : 0),
-          duration: const Duration(milliseconds: 520),
-          curve: Curves.easeOutCubic,
-          builder: (_, k, _) {
-            // Scale only the painting, not the layout: line breaks always match the current line
-            final km = small + (1 - small) * k;
-            final ks = subSmall + (1 - subSmall) * k;
-            final lyric = Transform.scale(
-              scale: km,
-              alignment: Alignment.topLeft,
-              child: CjkText(
-                main,
-                style: ts(size, w: w900, f: F.wide, c: white, h: 1.1),
-              ),
-            );
-            final s = sub;
-            if (s == null) return lyric;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                lyric,
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: mainHeight * km + 8,
-                  child: Transform.scale(
-                    scale: ks,
-                    alignment: Alignment.topLeft,
-                    child: CjkText(
-                      s,
-                      style: ts(subSize, w: w700, c: wa(0.85), h: 1.3),
-                    ),
+    // Lines aren't tappable: seeking happens through the pill shown while scrolling.
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 260),
+      opacity: base,
+      child: TweenAnimationBuilder<double>(
+        // 0 = other lines, 1 = current line
+        tween: Tween(end: current ? 1 : 0),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeOutCubic,
+        builder: (_, k, _) {
+          // Scale only the painting, not the layout: line breaks always match the current line
+          final km = small + (1 - small) * k;
+          final ks = subSmall + (1 - subSmall) * k;
+          final lyric = Transform.scale(
+            scale: km,
+            alignment: Alignment.topLeft,
+            child: CjkText(
+              main,
+              style: ts(size, w: w900, f: F.wide, c: white, h: 1.1),
+            ),
+          );
+          final s = sub;
+          if (s == null) return lyric;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              lyric,
+              Positioned(
+                left: 0,
+                right: 0,
+                top: mainHeight * km + 8,
+                child: Transform.scale(
+                  scale: ks,
+                  alignment: Alignment.topLeft,
+                  child: CjkText(
+                    s,
+                    style: ts(subSize, w: w700, c: wa(0.85), h: 1.3),
                   ),
                 ),
-              ],
-            );
-          },
-        ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -2025,9 +2099,11 @@ class _QueueSheet extends StatelessWidget {
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * 0.62,
               ),
-              decoration: const BoxDecoration(
-                color: Color(0xFF17171A),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: P.floating,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -2036,21 +2112,21 @@ class _QueueSheet extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 4,
-                    decoration: squircle(2, color: wa(0.25)),
+                    decoration: squircle(2, color: P.line),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 10, 8, 4),
                     child: Row(
                       children: [
                         Expanded(
-                          child: tx(l.miniQueue, 16, w: w800, c: white),
+                          child: tx(l.miniQueue, 16, w: w800, c: P.ink),
                         ),
                         _PhoneIcon(
                           'close',
                           l.actionClose,
                           onClose,
                           size: 20,
-                          color: wa(0.7),
+                          color: P.muted,
                         ),
                       ],
                     ),
@@ -2058,7 +2134,7 @@ class _QueueSheet extends StatelessWidget {
                   if (app.queue.isEmpty)
                     Padding(
                       padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottom),
-                      child: tx(l.npQueueEmpty, 14, w: w600, c: wa(0.5)),
+                      child: tx(l.npQueueEmpty, 14, w: w600, c: P.faint),
                     )
                   else
                     Flexible(
@@ -2104,7 +2180,7 @@ class _QueueRow extends StatelessWidget {
         height: 56,
         margin: const EdgeInsets.symmetric(horizontal: 8),
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: squircle(12, color: hover ? wa(0.06) : null),
+        decoration: squircle(12, color: hover ? P.raised : null),
         child: Row(
           children: [
             Cover(track.cover, w: 40, h: 40, r: 8),
@@ -2118,11 +2194,11 @@ class _QueueRow extends StatelessWidget {
                     track.title,
                     14,
                     w: current ? w700 : w600,
-                    c: current ? accent : white,
+                    c: current ? accent : P.ink,
                     lines: 1,
                   ),
                   const SizedBox(height: 2),
-                  tx(track.artist, 12, w: w500, c: wa(0.6), lines: 1),
+                  tx(track.artist, 12, w: w500, c: P.muted, lines: 1),
                 ],
               ),
             ),
