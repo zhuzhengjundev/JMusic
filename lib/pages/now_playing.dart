@@ -924,7 +924,7 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
                             padding: const EdgeInsets.only(left: 10, right: 12),
                             decoration: squircle(
                               18,
-                              color: h ? ba(0.5) : ba(0.3),
+                              color: h ? ba(0.34) : ba(0.22),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -932,7 +932,11 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
                                 PressScale(
                                   pressed: p,
                                   down: 0.86,
-                                  child: const Ico('play', size: 16),
+                                  child: const Ico(
+                                    'play',
+                                    size: 16,
+                                    color: white,
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 tx(

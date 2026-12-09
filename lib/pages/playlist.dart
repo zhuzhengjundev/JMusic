@@ -958,22 +958,6 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 delegate: _PhoneToolsHeader(
                   tools: _toolsH,
                   toolsKey: _toolsKey,
-                  // The page's wash painted again, at the page's own position
-                  // and size, so the pinned strip hides the rows behind it
-                  // while looking exactly like the background
-                  mask: Positioned(
-                    left: 0,
-                    right: 0,
-                    top: -topInset - _barH,
-                    // Same box as the page's wash ([_washH], anchored at the page
-                    // top), so the strip shows exactly the gradient behind it
-                    height: _washH,
-                    // The rows behind the strip are hidden, so they must not be
-                    // tapped through it either
-                    child: AbsorbPointer(
-                      child: CoverWash(coverId: d.cover, height: _washH),
-                    ),
-                  ),
                   child: _phoneTools(context, l),
                 ),
               ),
@@ -1005,41 +989,8 @@ class _PlaylistPageState extends State<PlaylistPage> {
           ),
         ),
         // Pinned bar: the back button always stays, and the header's cover,
-        // title and description shrink into it as they scroll up. It covers the
-        // status bar and uses the page's washed colour so there is no seam,
-        // then fades out.
-        Positioned(
-          left: 0,
-          right: 0,
-          top: -topInset,
-          height: topInset + _barH + 16,
-          child: IgnorePointer(
-            child: CoverTone(
-              coverId: d.cover,
-              builder: (context, pal) {
-                final solid = Color.alphaBlend(pal.deep, P.ground);
-                final edge = Color.alphaBlend(
-                  pal.deep.withValues(alpha: 0.88),
-                  P.ground,
-                );
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [solid, edge, edge.withValues(alpha: 0)],
-                      stops: [
-                        0,
-                        (topInset + _barH) / (topInset + _barH + 16),
-                        1,
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
+        // title and description shrink into it as they scroll up. It has no
+        // background of its own, so the page wash shows through.
         Positioned.fill(child: IgnorePointer(child: _phoneMorph(d, width))),
         Positioned(top: 8, left: 16, child: BackBtn(onTap: app.back)),
       ],
@@ -1254,19 +1205,12 @@ const _stripFade = 10.0;
 class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
   const _PhoneToolsHeader({
     required this.tools,
-    required this.mask,
     required this.toolsKey,
     required this.child,
   });
 
-  /// Height of the strip: the tools plus [_stripFade]. It stays transparent, so
-  /// the page's wash shows through.
+  /// Height of the strip: the tools plus [_stripFade].
   final double tools;
-
-  /// Painted under the strip while it is pinned, in the strip's own coordinates:
-  /// it repeats the page's background, so it can hide the rows sliding under the
-  /// strip while staying invisible.
-  final Widget mask;
 
   /// Reads the strip's laid-out height, which sets [minExtent] and [maxExtent].
   final GlobalKey toolsKey;
@@ -1287,9 +1231,14 @@ class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
   ) {
     return Stack(
       children: [
-        // Only once the strip is pinned: while it scrolls with the card the rows
-        // are below it, and the page's background already shows through
-        if (shrinkOffset > 0) mask,
+        // White strip behind the tools: hides the rows that scroll under it
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+          child: const ColoredBox(color: Color(0x00FFFFFF)),
+        ),
         Positioned(
           left: 0,
           right: 0,
@@ -1302,7 +1251,7 @@ class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_PhoneToolsHeader old) =>
-      old.tools != tools || old.mask != mask || old.child != child;
+      old.tools != tools || old.child != child;
 }
 
 class _Panel extends StatelessWidget {
