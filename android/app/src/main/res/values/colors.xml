@@ -2,6 +2,6 @@
 <resources>
     <!-- White, matching the launcher artwork's background -->
     <color name="ic_launcher_background">#FFF8C8A1</color>
-    <!-- Launch screen background, matching the splash artwork -->
-    <color name="splash_background">#FFFFFFFF</color>
+    <!-- Launch screen background, matching the icon artwork's peach base -->
+    <color name="splash_background">#FFF8C8A1</color>
 </resources>
