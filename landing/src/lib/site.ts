@@ -3,8 +3,10 @@ export const repo = `https://github.com/${repository}`;
 
 export const links = {
   repo,
-  // Always resolves to the newest published APK, so the page never pins a version
-  latestRelease: `${repo}/releases/latest`,
+  // Direct download of the newest APK: GitHub redirects /releases/latest/download/<asset>
+  // to the asset of the latest release, so the button never pins a version.
+  latestRelease: `${repo}/releases/latest/download/app-release.apk`,
+  releases: `${repo}/releases`,
   license: `${repo}/blob/main/LICENSE`,
 };
 

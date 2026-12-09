@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+interface Props { toDark: string; toLight: string }
+const { toDark, toLight } = Astro.props;
+---
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  data-to-dark={toDark}
+  data-to-light={toLight}
+  aria-label={toDark}
+  title={toDark}
+>
+  <span class="theme-icon moon"><Icon name="moon" size={20} /></span>
+  <span class="theme-icon sun"><Icon name="sun" size={20} /></span>
+</button>
+
+<script>
+  const KEY = 'theme';
+  const root = document.documentElement;
+
+  function apply(theme: 'light' | 'dark') {
+    root.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'dark' ? '#0a0808' : '#ffffff');
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+      const label = theme === 'dark' ? btn.dataset.toLight : btn.dataset.toDark;
+      if (label) {
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
+    }
+  }
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+    btn.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {
+        // Private mode: the choice just won't survive a reload
+      }
+    });
+  }
+</script>

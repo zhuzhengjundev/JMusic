@@ -4,13 +4,27 @@
 
 **你的音乐，一个 App 装下。**
 
-Android 音乐播放器：本地曲库 + 插件接入的在线音源，基于 [YesPlayMusic](https://github.com/qier222/YesPlayMusic) 的 Flutter 实现改造。
+为手机重写的 Android 音乐播放器：本地曲库即开即用，在线音源通过插件接入。基于 [YesPlayMusic](https://github.com/qier222/YesPlayMusic) 的 Flutter 实现改造。
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square)](https://github.com/zhuzhengjundev/JMusic/releases/latest)
+[![Download](https://img.shields.io/badge/download-latest%20APK-F97E5D?style=flat-square)](https://github.com/zhuzhengjundev/JMusic/releases/latest/download/app-release.apk)
 
 简体中文 | [English](README.en.md)
 
 </div>
+
+## 界面预览
+
+| 首页 | 专辑 | 正在播放（封面） | 正在播放（歌词） |
+| :---: | :---: | :---: | :---: |
+| <img src="landing/src/assets/shots/home.jpg" width="180" alt="首页"> | <img src="landing/src/assets/shots/album.jpg" width="180" alt="专辑"> | <img src="landing/src/assets/shots/now-playing.jpg" width="180" alt="正在播放（封面）"> | <img src="landing/src/assets/shots/lyrics.jpg" width="180" alt="正在播放（歌词）"> |
+| 每日推荐、推荐歌单 | 曲目列表、播放全部 | 大封面 + 三行歌词预览 | 逐行滚动、当前句高亮 |
+
+| 搜索 | 设置 | 关于 |
+| :---: | :---: | :---: |
+| <img src="landing/src/assets/shots/search.jpg" width="180" alt="搜索"> | <img src="landing/src/assets/shots/settings.jpg" width="180" alt="设置"> | <img src="landing/src/assets/shots/about.jpg" width="180" alt="关于"> |
+| 本地与插件音源同列 | 主题、语言、存储、均衡器 | 版本、GitHub、官网 |
 
 ## 这是什么
 
@@ -18,20 +32,20 @@ JMusic 是一个面向 Android 手机的音乐播放器。它不内置任何在�
 
 当前仓库只支持 Android。
 
-## 功能
+## 为什么要用它
 
-- **本地音乐**：通过 MediaStore 扫描（目录遍历兜底），读取标签、文件夹封面（`cover.jpg` / `folder.jpg` / `front.jpg` 等）和同名 `.lrc` / `.trans.lrc` 歌词；支持 MP3、FLAC、M4A、AAC、OGG、OPUS、WAV、AIFF、APE。
-- **后台播放**：前台服务 + MediaSession，通知栏和锁屏都能控制，切到后台继续播。
-- **手机交互**：底部导航、底部弹出的操作菜单、沉浸式状态栏、单击即播放。
-- **播放能力**：无缝播放、ReplayGain 音量归一、10 段均衡器、睡眠定时。
-- **多个音源**：本地音乐和插件提供的音源各自独立，首页 / 搜索 / 歌单都跟随当前音源。
-- **外观**：专辑和正在播放页的背景取自封面主色，另有 6 种强调色可选。
+- **本地曲库，拿来就能播**：MediaStore 建索引、目录遍历兜底；读取标签、文件夹封面（`cover` / `folder` / `front`）与同名 `.lrc`、`.trans.lrc` 歌词；MP3、FLAC、M4A、AAC、OGG、OPUS、WAV、AIFF、APE 全都能放。
+- **后台不断播**：前台服务 + MediaSession，通知栏、锁屏、蓝牙耳机都能控制；切后台、锁屏甚至划掉界面都会继续播放，回来时进度和队列原地恢复。
+- **为拇指重做的交互**：底部导航、底部弹出菜单；播放队列点开就是整张列表，选歌即切并自动收起；播放页左右滑动切换封面与歌词，封面页常驻上一句 / 当前句 / 下一句，跟着节奏滚动。
+- **桌面级的播放内核**：mpv 后台渲染，无缝衔接、ReplayGain 音量归一、10 段均衡器、睡眠定时；拖动进度条先预览，松手才真正跳转。
+- **插件即音源**：在线音源全部来自插件，跑在 QuickJS 沙箱中，权限写在 manifest 里；官方插件一键安装，第三方插件粘链接或装本地包；多音源逐条校验直链并自动切换。
+- **亮暗双主题**：亮色 / 暗色一键切换，系统栏图标同步翻转；页面背景取自封面主色，6 种强调色、17 种界面语言。
 
 ## 安装
 
-从 [Releases](https://github.com/zhuzhengjundev/JMusic/releases) 下载最新 APK，或从源码构建（见下一节）。安装包只含 arm64，签名是调试证书。
+直接下载最新安装包：[**app-release.apk**](https://github.com/zhuzhengjundev/JMusic/releases/latest/download/app-release.apk)，或到 [Releases](https://github.com/zhuzhengjundev/JMusic/releases) 页面查看历史版本。安装包只含 arm64，签名是调试证书。
 
-首次使用本地音乐需要授权：`READ_MEDIA_AUDIO`（读取音频）；通知权限（媒体通知）；Android 11 以上建议额外开启「所有文件访问」，用于读取音频文件旁边的文件夹封面和同名歌词。
+首次使用本地音乐需要授权：`READ_MEDIA_AUDIO`（读取音频）、通知权限（媒体通知）；Android 11 以上建议额外开启「所有文件访问」，用于读取音频文件旁边的文件夹封面和同名歌词。
 
 ## 从源码构建
 
@@ -44,7 +58,7 @@ flutter pub get
 flutter build apk --release --target-platform android-arm64
 ```
 
-产物在 `build/app/outputs/flutter-apk/app-release.apk`。也可以直接走 Gradle：
+产物在 `build/app/outputs/flutter-apk/app-release.apk`。在 Windows 上如果遇到符号链接报错，可以直接走 Gradle：
 
 ```sh
 cd android
@@ -55,7 +69,11 @@ cd android
 
 插件用来接入在线音源（Emby、Jellyfin、Plex、Subsonic、WebDAV 等服务器，以及 Last.fm / ListenBrainz 记录播放）。在「设置 → 插件」里安装：官方插件一键安装，第三方插件可以粘贴 GitHub 仓库、Release 或 .zip 链接，也可以从本地文件安装。
 
-安装插件的本质是在设备上运行别人的代码，请只装你信任的来源；插件能访问什么，见 [SECURITY.md](SECURITY.md)。插件开发接口见[插件开发指南](docs/plugins.md)。
+安装插件的本质是在设备上运行别人的代码，请只装你信任的来源；插件能访问什么，见 [SECURITY.md](SECURITY.md)。插件开发接口见[插件开发指南](docs/plugins.zh-CN.md)。
+
+## 官网
+
+主题、截图和下载入口都在官网：<https://zhuzhengjundev.github.io/JMusic/>（支持亮色 / 暗色切换）。
 
 ## 赞赏 🍺
 
@@ -68,7 +86,7 @@ cd android
 
 ## 与上游的关系
 
-JMusic 是 [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic)（Flutter 版）的修改版本，主要改动是把界面和交互改成手机形态（底部导航、底部弹出菜单、沉浸式状态栏、MediaStore 扫描等），并更换了名称与图标。上游的设计和绝大部分代码来自原作者及贡献者。
+JMusic 是 [qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic)（Flutter 版）的修改版本，主要改动是把界面和交互改成手机形态（底部导航、底部弹出菜单、队列弹窗、封面 / 歌词滑动切换、沉浸式状态栏、MediaStore 扫描等），补齐亮暗双主题与系统栏适配，并更换了名称与图标。上游的设计和绝大部分代码来自原作者及贡献者。
 
 ## 许可证
 
