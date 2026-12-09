@@ -1,5 +1,8 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/widgets.dart';
 
+import '../cover_color.dart';
 import '../data.dart';
 import '../cache/requests.dart';
 import '../l10n/l10n.dart';
@@ -31,6 +34,189 @@ class AlbumPage extends StatefulWidget {
 class _AlbumPageState extends State<AlbumPage> {
   late final ScrollController _tracksScroll;
 
+  /// Height of the pinned phone bar, the size the cover shrinks to in it, and
+  /// the font sizes its title and artist end at.
+  static const _barH = 56.0;
+  static const _barArt = 34.0;
+  static const _barTitle = 15.0;
+  static const _barArtist = 11.0;
+  static const _barArtRect = Rect.fromLTWH(66, 11, _barArt, _barArt);
+  static const _barTextLeft = 110.0;
+
+  final _pageKey = GlobalKey();
+  final _coverKey = GlobalKey();
+  final _titleKey = GlobalKey();
+  final _artistKey = GlobalKey();
+
+  /// Cover, title and artist as laid out in the header, in scroll-content
+  /// coordinates. Cached because they are unmounted once scrolled far away,
+  /// while the shrink still needs to know where it started.
+  Rect? _coverRect, _titleRect, _artistRect;
+
+  /// Reads [key]'s box in this page's coordinates (page position plus the
+  /// current scroll offset), so it stays valid at any scroll offset.
+  Rect? _measure(GlobalKey key, double off) {
+    final box = key.currentContext?.findRenderObject();
+    final page = _pageKey.currentContext?.findRenderObject();
+    if (box is! RenderBox ||
+        page is! RenderBox ||
+        !box.attached ||
+        !page.attached ||
+        !box.hasSize) {
+      return null;
+    }
+    final topLeft = page.globalToLocal(box.localToGlobal(Offset.zero));
+    return Rect.fromLTWH(
+      topLeft.dx,
+      topLeft.dy + off,
+      box.size.width,
+      box.size.height,
+    );
+  }
+
+  /// Re-measures the header once layout settles; only rebuilds when the header
+  /// geometry actually changed.
+  void _measureHeader() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final off = _tracksScroll.hasClients ? _tracksScroll.offset : 0.0;
+      final cover = _measure(_coverKey, off) ?? _coverRect;
+      final title = _measure(_titleKey, off) ?? _titleRect;
+      final artist = _measure(_artistKey, off) ?? _artistRect;
+      if (cover == null || title == null || artist == null) return;
+      if (_sameRect(cover, _coverRect) &&
+          _sameRect(title, _titleRect) &&
+          _sameRect(artist, _artistRect)) {
+        return;
+      }
+      setState(() {
+        _coverRect = cover;
+        _titleRect = title;
+        _artistRect = artist;
+      });
+    });
+  }
+
+  static bool _sameRect(Rect a, Rect? b) =>
+      b != null &&
+      (a.left - b.left).abs() < 0.5 &&
+      (a.top - b.top).abs() < 0.5 &&
+      (a.width - b.width).abs() < 0.5 &&
+      (a.height - b.height).abs() < 0.5;
+
+  /// Shrinks the header's cover and names into the bar as the page scrolls up,
+  /// and back out again when scrolling down: a scroll-driven scale, no fading.
+  Widget _morph(Album al) {
+    final titleSize = al.title.length > 9 ? 26.0 : 32.0;
+    return ListenableBuilder(
+      listenable: _tracksScroll,
+      builder: (context, _) {
+        final cover = _coverRect;
+        final title = _titleRect;
+        final artist = _artistRect;
+        if (cover == null || title == null || artist == null) {
+          return const SizedBox.shrink();
+        }
+        final off = _tracksScroll.hasClients ? _tracksScroll.offset : 0.0;
+        final from = cover.translate(0, -off);
+        // Starts as the cover reaches the bar's edge, and ends once the artist
+        // line below it has scrolled past too.
+        final start = cover.top - _barH;
+        final span = (artist.top + artist.height - cover.top).clamp(
+          120.0,
+          double.infinity,
+        );
+        final p = Curves.easeOutCubic.transform(
+          ((off - start) / span).clamp(0.0, 1.0),
+        );
+        final art = Rect.lerp(from, _barArtRect, p)!;
+        final artScale = art.width / cover.width;
+        final titleScale = lerpDouble(1, _barTitle / titleSize, p)!;
+        final artistScale = lerpDouble(1, _barArtist / 14, p)!;
+        final titleH = title.height * (_barTitle / titleSize);
+        final artistH = artist.height * (_barArtist / 14);
+        final top = (_barH - titleH - 2 - artistH) / 2;
+        final titlePos = Offset.lerp(
+          Offset(title.left, title.top - off),
+          Offset(_barTextLeft, top),
+          p,
+        )!;
+        final artistPos = Offset.lerp(
+          Offset(artist.left, artist.top - off),
+          Offset(_barTextLeft, top + titleH + 2),
+          p,
+        )!;
+        final radius = 20 * cover.width / 400;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: art.left,
+              top: art.top,
+              child: Transform.scale(
+                scale: artScale,
+                alignment: Alignment.topLeft,
+                child: Container(
+                  decoration: squircle(
+                    radius,
+                    shadows: [
+                      BoxShadow(
+                        color: ba(0.67),
+                        blurRadius: 60 * cover.width / 400,
+                        offset: Offset(0, 24 * cover.width / 400),
+                        spreadRadius: -10 * cover.width / 400,
+                      ),
+                    ],
+                  ),
+                  child: Cover(
+                    al.cover,
+                    w: cover.width,
+                    h: cover.height,
+                    r: radius,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: titlePos.dx,
+              top: titlePos.dy,
+              child: Transform.scale(
+                scale: titleScale,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: title.width,
+                  child: CjkText(
+                    al.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(titleSize, w: w900, f: F.wide, h: 1.05),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: artistPos.dx,
+              top: artistPos.dy,
+              child: Transform.scale(
+                scale: artistScale,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: artist.width,
+                  child: CjkText(
+                    al.artist,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(14, w: w700, f: F.semi),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   static (String, String) _identity(String id) {
     if (id.startsWith('@')) {
       final separator = id.indexOf('/');
@@ -58,6 +244,11 @@ class _AlbumPageState extends State<AlbumPage> {
   @override
   void didUpdateWidget(AlbumPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id) {
+      _coverRect = null;
+      _titleRect = null;
+      _artistRect = null;
+    }
     (_tracksScroll as RestoredScrollController).retune(
       _restorationKey(widget.id),
     );
@@ -97,7 +288,13 @@ class _AlbumPageState extends State<AlbumPage> {
     if (mobileLayout) {
       // The wash runs up under the status bar, so the top edge isn't a strip of page background
       final topInset = MediaQuery.paddingOf(context).top;
+      // Once the header geometry is known the page draws the cover, title and
+      // artist itself, so they can shrink into the bar while the page scrolls
+      final morphing =
+          _coverRect != null && _titleRect != null && _artistRect != null;
+      _measureHeader();
       return Stack(
+        key: _pageKey,
         clipBehavior: Clip.none,
         children: [
           Positioned(
@@ -110,27 +307,29 @@ class _AlbumPageState extends State<AlbumPage> {
           Positioned.fill(
             child: ListView(
               controller: _tracksScroll,
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 160),
+              padding: const EdgeInsets.fromLTRB(20, 64, 20, 160),
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: BackBtn(onTap: app.back),
-                ),
-                const SizedBox(height: 16),
                 Center(
                   child: FractionallySizedBox(
                     widthFactor: 0.62,
-                    child: _AlbumCover(id: al.cover),
+                    child: Opacity(
+                      opacity: morphing ? 0 : 1,
+                      child: _AlbumCover(key: _coverKey, id: al.cover),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
-                tx(
-                  al.title,
-                  al.title.length > 9 ? 26 : 32,
-                  w: w900,
-                  f: F.wide,
-                  lines: 2,
-                  h: 1.05,
+                Opacity(
+                  opacity: morphing ? 0 : 1,
+                  child: tx(
+                    al.title,
+                    al.title.length > 9 ? 26 : 32,
+                    key: _titleKey,
+                    w: w900,
+                    f: F.wide,
+                    lines: 2,
+                    h: 1.05,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 tx(
@@ -162,10 +361,14 @@ class _AlbumPageState extends State<AlbumPage> {
                             f: F.semi,
                             c: h ? accent : P.ink,
                           ),
-                          child: CjkText(
-                            al.artist,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                          child: Opacity(
+                            opacity: morphing ? 0 : 1,
+                            child: CjkText(
+                              al.artist,
+                              key: _artistKey,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ),
@@ -240,6 +443,43 @@ class _AlbumPageState extends State<AlbumPage> {
               ],
             ),
           ),
+          // Pinned bar: the back button always stays, and the header's cover and
+          // names shrink into it as they scroll up. It covers the status bar and
+          // uses the page's washed colour so there is no seam, then fades out.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: -topInset,
+            height: topInset + _barH + 16,
+            child: IgnorePointer(
+              child: CoverTone(
+                coverId: al.cover,
+                builder: (context, pal) {
+                  final solid = Color.alphaBlend(pal.deep, P.ground);
+                  final edge = Color.alphaBlend(
+                    pal.deep.withValues(alpha: 0.88),
+                    P.ground,
+                  );
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [solid, edge, edge.withValues(alpha: 0)],
+                        stops: [
+                          0,
+                          (topInset + _barH) / (topInset + _barH + 16),
+                          1,
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          Positioned.fill(child: IgnorePointer(child: _morph(al))),
+          Positioned(top: 8, left: 16, child: BackBtn(onTap: app.back)),
         ],
       );
     }
@@ -437,7 +677,7 @@ class _AlbumPageState extends State<AlbumPage> {
 }
 
 class _AlbumCover extends StatelessWidget {
-  const _AlbumCover({required this.id});
+  const _AlbumCover({super.key, required this.id});
 
   final String id;
 

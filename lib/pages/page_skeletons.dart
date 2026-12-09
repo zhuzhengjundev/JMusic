@@ -209,6 +209,7 @@ class PlaylistSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.appRead;
+    if (mobileLayout) return _phone(context, app);
     return Stack(
       children: [
         Positioned(left: 40, top: 20, child: BackBtn(onTap: app.back)),
@@ -296,10 +297,78 @@ class PlaylistSkeleton extends StatelessWidget {
       ],
     );
   }
+
+  /// Phones: same stack as the loaded page — cover, title, meta, description,
+  /// buttons, section head, search box, sort tabs, rows — on the page wash.
+  Widget _phone(BuildContext context, AppState app) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, top + 64, 20, 0),
+            child: _Shine(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final side = c.maxWidth * 0.62;
+                      return Center(
+                        child: _box(w: side, h: side, r: 12),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  _text(232, 26),
+                  const SizedBox(height: 10),
+                  _text(120, 12),
+                  const SizedBox(height: 16),
+                  _text(280, 12),
+                  const SizedBox(height: 8),
+                  _text(216, 12),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      _box(w: 112, h: 48, r: 24),
+                      for (var i = 0; i < 3; i++) ...[
+                        const SizedBox(width: 10),
+                        _dot(48),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+                  Row(children: [_text(56, 20), const Spacer(), _text(88, 13)]),
+                  const SizedBox(height: 18),
+                  _box(w: double.infinity, h: 44, r: 22),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      _text(40, 13),
+                      const SizedBox(width: 18),
+                      _text(56, 13),
+                      const SizedBox(width: 18),
+                      _text(56, 13),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(child: _rows(h: 56, gap: 2, cover: 40)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 16,
+          top: top + 8,
+          child: BackBtn(onTap: app.back),
+        ),
+      ],
+    );
+  }
 }
 
 // ───── Artist ─────
-
 /// Final · artist page: avatar and name, latest release + top songs, a row of albums below.
 class ArtistSkeleton extends StatelessWidget {
   const ArtistSkeleton({super.key});
