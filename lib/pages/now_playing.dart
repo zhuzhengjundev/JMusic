@@ -14,6 +14,7 @@ import '../shell.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../ui.dart';
+import '../ui/modal_depth.dart';
 import 'comments.dart';
 import 'links.dart';
 import 'lyrics_geometry.dart';
@@ -1480,56 +1481,48 @@ class _Progress extends StatelessWidget {
 
 // ───────────── Phone layout ─────────────
 
-/// Phone Now Playing: a compact track header, the tab pills, the tab content
-/// and the transport controls, stacked from top to bottom.
-class _PhoneNowPlaying extends StatelessWidget {
+/// Phone Now Playing: a compact track header, the cover / lyrics / comments /
+/// similar pages that swipe left and right, and the transport controls.
+class _PhoneNowPlaying extends StatefulWidget {
   const _PhoneNowPlaying();
+
+  @override
+  State<_PhoneNowPlaying> createState() => _PhoneNowPlayingState();
+}
+
+class _PhoneNowPlayingState extends State<_PhoneNowPlaying> {
+  /// Page on screen; 0 is the cover, the others follow the list in [build].
+  int _page = 0;
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final l = context.l10n;
     final t = app.track;
     final mv = t.mv;
-    // Tabs the current source can't fill fall back to the queue, as on desktop
-    var tab = app.npTab;
-    if (tab == NpTab.similar && !app.canSimilar) tab = NpTab.queue;
-    if (tab == NpTab.comments && !app.canComments) tab = NpTab.queue;
-    if (mv && tab == NpTab.lyrics) tab = NpTab.queue;
-
-    final Widget body;
-    if (tab == NpTab.lyrics) {
-      body = const _PhoneLyrics();
-    } else if (tab == NpTab.comments) {
-      body = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: CommentsPanel(track: t),
-      );
-    } else if (tab == NpTab.similar) {
-      final list = app.similarTo(t);
-      body = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: _NpList(
-          label: context.l10n.npSimilarTo(t.title),
-          items: list ?? const [],
-          empty: list == null
-              ? context.l10n.stateLoading
-              : context.l10n.npNoSimilar,
-          showDur: true,
-          onTap: (i) => app.playTrack(list![i]),
+    final similar = app.similarTo(t);
+    final pages = <Widget>[
+      const _PhoneBigInfo(),
+      // Songs without lyrics (and MVs) keep the single cover page
+      if (!mv && (app.hasLyrics || app.lyricsLoading)) const _PhoneLyrics(),
+      if (app.canComments)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: CommentsPanel(track: t),
         ),
-      );
-    } else {
-      body = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: _NpList(
-          label: context.l10n.npUpNext,
-          items: app.upNext,
-          empty: context.l10n.npQueueEmpty,
-          showDur: !mv,
-          onTap: (i) => app.playQueueAt(app.index + 1 + i),
+      if (app.canSimilar)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _NpList(
+            label: l.npSimilarTo(t.title),
+            items: similar ?? const [],
+            empty: similar == null ? l.stateLoading : l.npNoSimilar,
+            showDur: true,
+            onTap: (i) => app.playTrack(similar![i]),
+          ),
         ),
-      );
-    }
+    ];
+    final page = _page.clamp(0, pages.length - 1);
 
     // The background uses the current song cover's dominant color, like desktop
     return CoverTone(
@@ -1541,15 +1534,15 @@ class _PhoneNowPlaying extends StatelessWidget {
         child: SafeArea(
           child: Column(
             children: [
-              const _PhoneHeader(),
+              _PhoneHeader(page: page, count: pages.length),
               Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 240),
-                  transitionBuilder: (c, a) =>
-                      FadeTransition(opacity: a, child: c),
-                  layoutBuilder: (cur, prev) =>
-                      Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-                  child: KeyedSubtree(key: ValueKey(tab), child: body),
+                child: PageView(
+                  // The page count changes when lyrics arrive (or the next song
+                  // has none), so rebuild the view instead of keeping a
+                  // controller that may point past the end.
+                  key: ValueKey('np-pages-${pages.length}'),
+                  onPageChanged: (i) => setState(() => _page = i),
+                  children: pages,
                 ),
               ),
               const _PhoneControls(),
@@ -1562,14 +1555,16 @@ class _PhoneNowPlaying extends StatelessWidget {
 }
 
 class _PhoneHeader extends StatelessWidget {
-  const _PhoneHeader();
+  const _PhoneHeader({required this.page, required this.count});
+
+  /// Page on screen and the number of pages, shown as dots under the title.
+  final int page, count;
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     final l = context.l10n;
     final t = app.track;
-    final mv = t.mv;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
       child: Column(
@@ -1626,45 +1621,20 @@ class _PhoneHeader extends StatelessWidget {
               const SizedBox(width: 12),
             ],
           ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                CoverPill(
-                  label: l.npTitle,
-                  active: app.npTab == NpTab.lyrics && !mv,
-                  enabled: !mv,
-                  onTap: () => app.setNpTab(NpTab.lyrics),
+          const SizedBox(height: 8),
+          // Swipe pages: a dot per page, the current one widened
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < count; i++)
+                AnimatedContainer(
+                  duration: fast,
+                  width: i == page ? 16 : 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: squircle(3, color: i == page ? white : wa(0.3)),
                 ),
-                if (app.canComments) ...[
-                  const SizedBox(width: 8),
-                  CoverPill(
-                    label: l.npComments,
-                    active: app.npTab == NpTab.comments,
-                    onTap: () => app.setNpTab(NpTab.comments),
-                  ),
-                ],
-                const SizedBox(width: 8),
-                CoverPill(
-                  label: l.miniQueue,
-                  active:
-                      mv ||
-                      app.npTab == NpTab.queue ||
-                      (app.npTab == NpTab.similar && !app.canSimilar) ||
-                      (app.npTab == NpTab.comments && !app.canComments),
-                  onTap: () => app.setNpTab(NpTab.queue),
-                ),
-                if (app.canSimilar) ...[
-                  const SizedBox(width: 8),
-                  CoverPill(
-                    label: l.npSimilar,
-                    active: app.npTab == NpTab.similar && !mv,
-                    onTap: () => app.setNpTab(NpTab.similar),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
         ],
       ),
@@ -1748,23 +1718,33 @@ class _PhoneControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.app;
     final l = context.l10n;
+    // One button for the play mode: it cycles through the modes on tap
+    final mode = app.shuffle
+        ? (icon: 'shuffle', tip: l.miniShuffleOn, on: true)
+        : switch (app.repeatMode) {
+            LoopMode.off => (icon: 'repeat', tip: l.miniRepeatOff, on: false),
+            LoopMode.all => (icon: 'repeat', tip: l.miniRepeatOn, on: true),
+            LoopMode.one => (
+              icon: 'repeat-one',
+              tip: l.miniRepeatOne,
+              on: true,
+            ),
+          };
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
       child: Column(
         children: [
-          const _PhoneVolume(),
-          const SizedBox(height: 4),
           const _PhoneProgress(),
           const SizedBox(height: 2),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _PhoneIcon(
-                'shuffle',
-                app.shuffle ? l.miniShuffleOn : l.actionShuffle,
-                app.toggleShuffle,
+                mode.icon,
+                mode.tip,
+                () => _cycleMode(app),
                 size: 20,
-                color: app.shuffle ? accent : wa(0.6),
+                color: mode.on ? accent : wa(0.6),
               ),
               _PhoneIcon('previous', l.actionPrev, app.prev, size: 30),
               Tap(
@@ -1793,15 +1773,11 @@ class _PhoneControls extends StatelessWidget {
               ),
               _PhoneIcon('next', l.actionNext, app.next, size: 30),
               _PhoneIcon(
-                app.repeatMode == LoopMode.one ? 'repeat-one' : 'repeat',
-                switch (app.repeatMode) {
-                  LoopMode.all => l.miniRepeatOn,
-                  LoopMode.one => l.miniRepeatOne,
-                  LoopMode.off => l.miniRepeatOff,
-                },
-                app.toggleRepeat,
+                'queue',
+                l.miniQueue,
+                () => showQueueSheet(context),
                 size: 20,
-                color: app.repeatMode == LoopMode.off ? wa(0.6) : accent,
+                color: wa(0.85),
               ),
             ],
           ),
@@ -1809,67 +1785,190 @@ class _PhoneControls extends StatelessWidget {
       ),
     );
   }
+
+  /// 不循环 → 列表循环 → 单曲循环 → 随机播放, then back to 不循环.
+  void _cycleMode(AppState app) {
+    if (app.shuffle) {
+      app
+        ..toggleShuffle()
+        ..setLoopMode(LoopMode.off);
+      return;
+    }
+    switch (app.repeatMode) {
+      case LoopMode.off:
+        app.setLoopMode(LoopMode.all);
+      case LoopMode.all:
+        app.setLoopMode(LoopMode.one);
+      case LoopMode.one:
+        app
+          ..setLoopMode(LoopMode.off)
+          ..toggleShuffle();
+    }
+  }
 }
 
-/// Output volume: a slim bar above the progress bar, with a speaker showing the state.
-class _PhoneVolume extends StatelessWidget {
-  const _PhoneVolume();
+OverlayEntry? _queueEntry;
+AppModalLease? _queueLease;
+
+/// Closes the phone queue sheet; false when it isn't open.
+bool closeQueueSheet() {
+  final entry = _queueEntry;
+  if (entry == null) return false;
+  _queueEntry = null;
+  _queueLease?.release();
+  _queueLease = null;
+  entry.remove();
+  return true;
+}
+
+/// Phone: the queue as a sheet over the player; tapping a song plays it and closes the sheet.
+void showQueueSheet(BuildContext context) {
+  closeQueueSheet();
+  _queueLease = AppModalLease()..acquire();
+  _queueEntry = OverlayEntry(
+    builder: (_) => _QueueSheet(onClose: closeQueueSheet),
+  );
+  Overlay.of(context, rootOverlay: true).insert(_queueEntry!);
+}
+
+class _QueueSheet extends StatelessWidget {
+  const _QueueSheet({required this.onClose});
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    final silent = app.muted || app.volume == 0;
-    return Row(
+    final l = context.l10n;
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return Stack(
       children: [
-        Ico(silent ? 'mute' : 'volume', size: 16, color: wa(0.6)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: SizedBox(
-            height: 24,
-            child: Scrubber(
-              onChanged: app.setVolume,
-              onCommit: app.setVolume,
-              builder: (_, at, dragging) {
-                final v = (dragging && at != null ? at : app.volume).clamp(
-                  0.0,
-                  1.0,
-                );
-                final fill = app.muted ? 0.0 : v;
-                return LayoutBuilder(
-                  builder: (context, box) {
-                    final w = box.maxWidth;
-                    return Stack(
-                      alignment: Alignment.centerLeft,
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onClose,
+            child: ColoredBox(color: ba(0.5)),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            builder: (_, t, child) => Transform.translate(
+              offset: Offset(0, (1 - t) * 40),
+              child: Opacity(opacity: t, child: child),
+            ),
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.62,
+              ),
+              decoration: const BoxDecoration(
+                color: Color(0xFF17171A),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: squircle(2, color: wa(0.25)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 4),
+                    child: Row(
                       children: [
-                        Container(
-                          height: 3,
-                          decoration: squircle(1.5, color: wa(0.25)),
+                        Expanded(
+                          child: tx(l.miniQueue, 16, w: w800, c: white),
                         ),
-                        Container(
-                          height: 3,
-                          width: w * fill,
-                          decoration: squircle(1.5, color: wa(0.7)),
-                        ),
-                        Positioned(
-                          left: (w * fill - 5).clamp(0.0, math.max(0.0, w - 10)),
-                          child: Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: wa(0.85),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
+                        _PhoneIcon(
+                          'close',
+                          l.actionClose,
+                          onClose,
+                          size: 20,
+                          color: wa(0.7),
                         ),
                       ],
-                    );
-                  },
-                );
-              },
+                    ),
+                  ),
+                  if (app.queue.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottom),
+                      child: tx(l.npQueueEmpty, 14, w: w600, c: wa(0.5)),
+                    )
+                  else
+                    Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.only(top: 4, bottom: 8 + bottom),
+                        itemCount: app.queue.length,
+                        itemBuilder: (context, i) => _QueueRow(
+                          track: app.queue[i],
+                          current: i == app.index,
+                          onTap: () {
+                            onClose();
+                            app.playQueueAt(i);
+                          },
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+class _QueueRow extends StatelessWidget {
+  const _QueueRow({
+    required this.track,
+    required this.current,
+    required this.onTap,
+  });
+  final Track track;
+  final bool current;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tap(
+      onTap: onTap,
+      builder: (_, hover, _) => Container(
+        height: 56,
+        margin: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: squircle(12, color: hover ? wa(0.06) : null),
+        child: Row(
+          children: [
+            Cover(track.cover, w: 40, h: 40, r: 8),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  tx(
+                    track.title,
+                    14,
+                    w: current ? w700 : w600,
+                    c: current ? accent : white,
+                    lines: 1,
+                  ),
+                  const SizedBox(height: 2),
+                  tx(track.artist, 12, w: w500, c: wa(0.6), lines: 1),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

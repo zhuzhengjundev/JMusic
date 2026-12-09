@@ -17,6 +17,7 @@ import 'log.dart';
 import 'music/player.dart';
 import 'media_session.dart';
 import 'net/proxy.dart';
+import 'pages/now_playing.dart' show closeQueueSheet;
 import 'shell.dart';
 import 'shortcuts.dart';
 import 'state.dart';
@@ -173,6 +174,7 @@ class _YesPlayMusicState extends State<YesPlayMusic>
   /// Playing, then walk the stack. Returns false when already at the root, which
   /// lets Android send the task to the background instead of finishing it.
   Future<bool> handleBack() async {
+    if (closeQueueSheet()) return true;
     if (state.npOpen) {
       state.closeNowPlaying();
       return true;
