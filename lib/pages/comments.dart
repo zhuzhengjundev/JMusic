@@ -1,6 +1,6 @@
 // Comments on the Now Playing page (final · Now Playing · Comments): every comment the same size, with avatar, name,
 // time, body, likes and reply; a reply is a normal comment quoting the one it replies to under the body.
-// Writing a comment or reply opens a full-screen input layer (immersive large text).
+// Writing a comment or reply opens the common dialog with a multiline input.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -14,10 +14,9 @@ import '../l10n/l10n.dart';
 import '../music/models.dart' as m;
 import '../music/source.dart';
 import '../state.dart';
-import '../shell.dart' show DragWindow;
 import '../theme.dart';
 import '../ui.dart';
-import '../ui/modal_depth.dart';
+import 'common.dart';
 import 'home_sections.dart' show playsText;
 
 String _err(Object e, String fallback) =>
@@ -200,9 +199,10 @@ class _SortTab extends StatelessWidget {
 
 /// Commenter avatar: the image if the source gives one, otherwise the first character of the name.
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name, required this.url, this.size = 32});
+  const _Avatar({required this.name, required this.url});
   final String name, url;
-  final double size;
+
+  static const size = 32.0;
 
   @override
   Widget build(BuildContext context) {
@@ -220,9 +220,10 @@ class _Avatar extends StatelessWidget {
 
 /// The comment being replied to: a vertical line on the left, "@name:" followed by the body, at most two lines.
 class _Quote extends StatelessWidget {
-  const _Quote(this.q, {this.size = 13});
+  const _Quote(this.q);
   final m.CommentQuote q;
-  final double size;
+
+  static const size = 13.0;
 
   @override
   Widget build(BuildContext context) => IntrinsicHeight(
@@ -347,266 +348,145 @@ class _CommentRow extends StatelessWidget {
 
 // ───── Input layer ─────
 
-/// Opens the full-screen input layer for writing a comment ([replyTo] empty) or a reply.
+/// Opens the comment composer: the app's common dialog, for a comment or a reply to [replyTo].
 void openComposer(
   BuildContext context,
   Track track,
   CommentFeed feed, {
   m.Comment? replyTo,
 }) {
-  final lease = AppModalLease()..acquire();
-  late final OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (_) => _Composer(
-      track: track,
-      feed: feed,
-      replyTo: replyTo,
-      onClose: () {
-        lease.release();
-        entry.remove();
-      },
+  final l = context.l10n;
+  final text = TextEditingController();
+  final focus = FocusNode();
+  final ready = ValueNotifier(false);
+  var finished = false;
+  late VoidCallback close;
+  text.addListener(() => ready.value = text.text.trim().isNotEmpty);
+
+  void finish() {
+    if (finished) return;
+    finished = true;
+    close();
+    // Free the controllers once the dialog (and the field showing them) is gone
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      text.dispose();
+      focus.dispose();
+      ready.dispose();
+    });
+  }
+
+  void submit() {
+    final body = text.text.trim();
+    if (body.isEmpty || finished) return;
+    ready.value = false;
+    feed
+        .post(body, replyTo: replyTo)
+        .then((_) {
+          showToast(replyTo == null ? L.commentPosted : L.commentReplyPosted);
+          finish();
+        })
+        .catchError((Object e) {
+          showToast(_err(e, L.commentPostFailed));
+          if (!finished) ready.value = text.text.trim().isNotEmpty;
+        });
+  }
+
+  openActionDialog(
+    context,
+    icon: 'edit',
+    title: replyTo == null ? l.commentWrite : l.commentReply,
+    message: replyTo == null ? track.title : replyTo.userName,
+    content: _CommentField(
+      controller: text,
+      focus: focus,
+      placeholder: replyTo == null
+          ? l.commentPlaceholder
+          : l.commentReplyPlaceholder(replyTo.userName),
     ),
+    action: replyTo == null ? l.commentPost : l.commentReply,
+    canSubmit: ready,
+    onSubmit: submit,
+    onCancel: finish,
+    bindClose: (c) => close = c,
   );
-  Overlay.of(context, rootOverlay: true).insert(entry);
+  // The dialog focuses its own layer first (for Esc); the field takes focus after that
+  WidgetsBinding.instance.addPostFrameCallback((_) => focus.requestFocus());
 }
 
-class _Composer extends StatefulWidget {
-  const _Composer({
-    required this.track,
-    required this.feed,
-    required this.replyTo,
-    required this.onClose,
+/// The multiline input inside the composer: placeholder on top, character count at the bottom left.
+class _CommentField extends StatelessWidget {
+  const _CommentField({
+    required this.controller,
+    required this.focus,
+    required this.placeholder,
   });
-  final Track track;
-  final CommentFeed feed;
-  final m.Comment? replyTo;
-  final VoidCallback onClose;
-
-  @override
-  State<_Composer> createState() => _ComposerState();
-}
-
-class _ComposerState extends State<_Composer>
-    with SingleTickerProviderStateMixin {
-  final _text = TextEditingController();
-  final _focus = FocusNode();
-  late final _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 200),
-  )..forward();
-  bool _sending = false, _closing = false;
-
-  @override
-  void dispose() {
-    _text.dispose();
-    _focus.dispose();
-    _anim.dispose();
-    super.dispose();
-  }
-
-  Future<void> _close() async {
-    if (_closing) return;
-    _closing = true;
-    await _anim.reverse();
-    widget.onClose();
-  }
-
-  bool get _ready => _text.text.trim().isNotEmpty && !_sending;
-
-  Future<void> _send() async {
-    if (!_ready) return;
-    setState(() => _sending = true);
-    try {
-      await widget.feed.post(_text.text.trim(), replyTo: widget.replyTo);
-      showToast(
-        widget.replyTo == null ? L.commentPosted : L.commentReplyPosted,
-      );
-      await _close();
-    } catch (e) {
-      showToast(_err(e, L.commentPostFailed));
-      if (mounted) setState(() => _sending = false);
-    }
-  }
+  final TextEditingController controller;
+  final FocusNode focus;
+  final String placeholder;
 
   @override
   Widget build(BuildContext context) {
-    final r = widget.replyTo;
-    final t = widget.track;
-    return Shortcuts(
-      shortcuts: const {
-        SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
-        SingleActivator(LogicalKeyboardKey.enter, meta: true): ActivateIntent(),
-      },
-      child: Actions(
-        actions: {
-          DismissIntent: CallbackAction<DismissIntent>(
-            onInvoke: (_) => _close(),
-          ),
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) => _send(),
-          ),
-        },
-        child: FadeTransition(
-          opacity: CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _focus.requestFocus(),
-                  child: const ColoredBox(color: Color(0xF20B0B0D)),
+    final style = ts(15, w: w500, c: P.ink, h: 1.5);
+    return Container(
+      height: 148,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      decoration: squircle(20, color: P.dark ? wa(0.08) : ba(0.06)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                ListenableBuilder(
+                  listenable: controller,
+                  builder: (_, _) => controller.text.isEmpty
+                      ? IgnorePointer(
+                          child: CjkText(
+                            placeholder,
+                            style: style.copyWith(color: P.faint),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
                 ),
-              ),
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 72,
-                child: DragWindow(),
-              ),
-              Positioned(
-                left: 120,
-                right: 120,
-                top: 152,
-                bottom: 168,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        if (r == null)
-                          Cover(t.cover, w: 56, h: 56, r: 8)
-                        else
-                          _Avatar(
-                            name: r.userName,
-                            url: r.userImageUrl,
-                            size: 56,
-                          ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              tx(
-                                r == null
-                                    ? context.l10n.commentWriteTo
-                                    : context.l10n.commentReply,
-                                13,
-                                w: w600,
-                                c: wa(0.6),
-                              ),
-                              const SizedBox(height: 4),
-                              tx(
-                                r == null ? t.title : r.userName,
-                                22,
-                                w: w700,
-                                f: F.wide,
-                                c: white,
-                              ),
-                            ],
-                          ),
-                        ),
+                ScrollConfiguration(
+                  behavior: const NoBars(),
+                  child: SelectionGestures(
+                    builder: (_, key) => EditableText(
+                      key: key,
+                      rendererIgnoresPointer: true,
+                      controller: controller,
+                      focusNode: focus,
+                      autofocus: true,
+                      style: style,
+                      cursorColor: accent,
+                      backgroundCursorColor: P.muted,
+                      selectionColor: accent.withValues(alpha: 0.35),
+                      cursorWidth: 2,
+                      cursorRadius: const Radius.circular(1),
+                      maxLines: null,
+                      keyboardType: TextInputType.multiline,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(commentLimit),
                       ],
                     ),
-                    if (r != null) ...[
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: 900,
-                        child: _Quote(
-                          m.CommentQuote(userName: r.userName, text: r.text),
-                          size: 15,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 40),
-                    Expanded(child: SizedBox(width: 900, child: _field(r))),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 120,
-                right: 120,
-                bottom: 168,
-                height: 48,
-                child: ListenableBuilder(
-                  listenable: _text,
-                  builder: (_, _) => Row(
-                    children: [
-                      tx(
-                        '${_text.text.characters.length} / $commentLimit',
-                        13,
-                        w: w600,
-                        c: wa(0.6),
-                      ),
-                      const Spacer(),
-                      Btn(
-                        label: context.l10n.actionCancel,
-                        size: BtnSize.l,
-                        onCover: true,
-                        onTap: _close,
-                      ),
-                      const SizedBox(width: 8),
-                      Btn(
-                        label: _sending
-                            ? context.l10n.commentPosting
-                            : (r == null
-                                  ? context.l10n.commentPost
-                                  : context.l10n.commentReply),
-                        size: BtnSize.l,
-                        kind: BtnKind.primary,
-                        enabled: _ready,
-                        onTap: _send,
-                      ),
-                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _field(m.Comment? r) {
-    final style = ts(30, w: w700, c: white, h: 1.5);
-    return Stack(
-      children: [
-        ListenableBuilder(
-          listenable: _text,
-          builder: (_, _) => _text.text.isEmpty
-              ? IgnorePointer(
-                  child: CjkText(
-                    r == null
-                        ? context.l10n.commentPlaceholder
-                        : context.l10n.commentReplyPlaceholder(r.userName),
-                    style: style.copyWith(color: wa(0.3)),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        ScrollConfiguration(
-          behavior: const NoBars(),
-          child: SelectionGestures(
-            builder: (_, key) => EditableText(
-              key: key,
-              rendererIgnoresPointer: true,
-              controller: _text,
-              focusNode: _focus,
-              autofocus: true,
-              style: style,
-              cursorColor: accent,
-              backgroundCursorColor: wa(0.3),
-              selectionColor: accent.withValues(alpha: 0.35),
-              cursorWidth: 3,
-              cursorRadius: const Radius.circular(1.5),
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              inputFormatters: [LengthLimitingTextInputFormatter(commentLimit)],
+              ],
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 8),
+          ListenableBuilder(
+            listenable: controller,
+            builder: (_, _) => tx(
+              '${controller.text.characters.length} / $commentLimit',
+              12,
+              w: w600,
+              c: P.dark ? wa(0.35) : P.faint,
+              tnum: true,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

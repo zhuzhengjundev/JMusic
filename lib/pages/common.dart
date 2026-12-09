@@ -661,7 +661,9 @@ class _BarsPainter extends CustomPainter {
 OverlayEntry? _actionEntry;
 AppModalLease? _actionLease;
 
-void _openActionDialog(
+/// Opens the common dialog (see the spec above) and returns nothing; closing is handled by [bindClose].
+/// [content] goes between the message and the buttons (an input box), and [canSubmit] disables the action.
+void openActionDialog(
   BuildContext context, {
   required String icon,
   required String title,
@@ -740,7 +742,7 @@ void _openActionDialog(
   }
 
   self = _actionEntry = OverlayEntry(
-    builder: (_) => Shortcuts(
+    builder: (ctx) => Shortcuts(
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
         SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
@@ -773,80 +775,95 @@ void _openActionDialog(
                 ),
               ),
               Center(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, t, c) => Opacity(
-                    opacity: t,
-                    child: Transform.scale(scale: 0.96 + 0.04 * t, child: c),
+                // Sit above the keyboard, and scroll instead of overflowing when space runs out
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(ctx).bottom,
                   ),
-                  child: Container(
-                    width: 400,
-                    padding: const EdgeInsets.all(32),
-                    decoration: squircle(
-                      28,
-                      // Follows the theme: the dark card is only for the dark theme
-                      color: P.dark ? const Color(0xFF1C1C1F) : P.floating,
-                      side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
-                      shadows: [
-                        BoxShadow(
-                          color: ba(P.dark ? 0.6 : 0.2),
-                          blurRadius: 64,
-                          spreadRadius: -8,
-                          offset: const Offset(0, 24),
-                        ),
-                        BoxShadow(
-                          color: ba(P.dark ? 0.4 : 0.12),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 24,
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: Container(
-                            width: 64,
-                            height: 64,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: danger
-                                  ? const Color(0x29E5484D)
-                                  : (P.dark ? wa(0.08) : ba(0.06)),
-                            ),
-                            child: Ico(icon, size: 24),
-                          ),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, t, c) => Opacity(
+                        opacity: t,
+                        child: Transform.scale(
+                          scale: 0.96 + 0.04 * t,
+                          child: c,
                         ),
-                        const SizedBox(height: 20),
-                        CjkText(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: ts(20, w: w700),
-                        ),
-                        if (message != null) ...[
-                          const SizedBox(height: 10),
-                          CjkText(
-                            message,
-                            textAlign: TextAlign.center,
-                            style: ts(
-                              14,
-                              w: w500,
-                              c: P.dark ? wa(0.6) : P.muted,
-                              h: 22 / 14,
+                      ),
+                      child: Container(
+                        width: math.min(400, MediaQuery.sizeOf(ctx).width - 32),
+                        padding: const EdgeInsets.all(32),
+                        decoration: squircle(
+                          28,
+                          // Follows the theme: the dark card is only for the dark theme
+                          color: P.dark ? const Color(0xFF1C1C1F) : P.floating,
+                          side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
+                          shadows: [
+                            BoxShadow(
+                              color: ba(P.dark ? 0.6 : 0.2),
+                              blurRadius: 64,
+                              spreadRadius: -8,
+                              offset: const Offset(0, 24),
                             ),
-                          ),
-                        ],
-                        if (content != null) ...[
-                          const SizedBox(height: 24),
-                          content,
-                        ],
-                        const SizedBox(height: 32),
-                        buttons(),
-                      ],
+                            BoxShadow(
+                              color: ba(P.dark ? 0.4 : 0.12),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 64,
+                                height: 64,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: danger
+                                      ? const Color(0x29E5484D)
+                                      : (P.dark ? wa(0.08) : ba(0.06)),
+                                ),
+                                child: Ico(icon, size: 24),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            CjkText(
+                              title,
+                              textAlign: TextAlign.center,
+                              style: ts(20, w: w700),
+                            ),
+                            if (message != null) ...[
+                              const SizedBox(height: 10),
+                              CjkText(
+                                message,
+                                textAlign: TextAlign.center,
+                                style: ts(
+                                  14,
+                                  w: w500,
+                                  c: P.dark ? wa(0.6) : P.muted,
+                                  h: 22 / 14,
+                                ),
+                              ),
+                            ],
+                            if (content != null) ...[
+                              const SizedBox(height: 24),
+                              content,
+                            ],
+                            const SizedBox(height: 32),
+                            buttons(),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -876,7 +893,7 @@ Future<bool> confirmAction(
 }) {
   final done = Completer<bool>();
   late VoidCallback close;
-  _openActionDialog(
+  openActionDialog(
     context,
     icon: icon,
     title: title,
@@ -924,7 +941,7 @@ Future<String?> askName(
     });
   }
 
-  _openActionDialog(
+  openActionDialog(
     context,
     icon: icon,
     title: title,
