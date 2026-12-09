@@ -121,21 +121,24 @@ class ModesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 200,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < heroes.length; i++) ...[
-                if (i > 0) const SizedBox(width: 24),
-                Expanded(child: _hero(heroes[i])),
+        // Phones show only rows, so the hero block would just leave an empty gap at the top
+        if (heroes.isNotEmpty)
+          SizedBox(
+            height: 200,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < heroes.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 24),
+                  Expanded(child: _hero(heroes[i])),
+                ],
+                if (heroes.length == 1) const Expanded(child: SizedBox()),
               ],
-              if (heroes.length == 1) const Expanded(child: SizedBox()),
-            ],
+            ),
           ),
-        ),
         for (var r = 0; r < rows.length; r += perRow) ...[
-          const SizedBox(height: 24),
+          if (r > 0 || heroes.isNotEmpty)
+            SizedBox(height: mobileLayout ? 12 : 24),
           SizedBox(
             height: 80,
             child: Row(

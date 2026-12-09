@@ -1941,7 +1941,8 @@ class _SongsBodyState extends State<_SongsBody> {
                       padding: EdgeInsets.fromLTRB(
                         mobileLayout ? 16 : 32,
                         _songsTopPad,
-                        mobileLayout ? 16 : 122,
+                        // Leave room for the year scrubber on the right
+                        mobileLayout ? 46 : 122,
                         _songsBottomPad,
                       ),
                       itemCount: rows.length,
@@ -1988,34 +1989,47 @@ class _SongsBodyState extends State<_SongsBody> {
                       },
                     ),
                   ),
-                  // Phones have no room for the year scrubber beside the rows
-                  if (!mobileLayout)
-                    Positioned(
-                      right: 24,
-                      top: 24,
-                      child: ValueListenableBuilder(
-                        valueListenable: _frac,
-                        builder: (_, frac, _) => _YearScrubber(
-                          frac: frac,
-                          marks: marks,
-                          labelAt: (f) {
-                            if (rows.isEmpty) return '';
-                            final scrollY = maxExtent > 0
-                                ? f * maxExtent
-                                : _songsTopPad + f * rowsTotalH;
-                            return sectionLabel(rows[rowAtOffset(scrollY)].$1);
-                          },
-                          onPick: (f) {
-                            if (!_scroll.hasClients || maxExtent <= 0) return;
-                            _scroll.animateTo(
-                              (f * maxExtent).clamp(0.0, maxExtent),
-                              duration: const Duration(milliseconds: 420),
-                              curve: Curves.easeOutCubic,
-                            );
-                          },
+                  // Phones keep the year scrubber too, pinned to the right edge
+                  Positioned(
+                    right: mobileLayout ? 0 : 24,
+                    top: mobileLayout ? 0 : 24,
+                    bottom: mobileLayout ? 0 : null,
+                    child: Align(
+                      alignment: mobileLayout
+                          ? Alignment.centerRight
+                          : Alignment.topRight,
+                      child: FittedBox(
+                        // Short screens scale the rail down instead of clipping it
+                        fit: mobileLayout ? BoxFit.scaleDown : BoxFit.none,
+                        child: ValueListenableBuilder(
+                          valueListenable: _frac,
+                          builder: (_, frac, _) => _YearScrubber(
+                            frac: frac,
+                            marks: marks,
+                            labelAt: (f) {
+                              if (rows.isEmpty) return '';
+                              final scrollY = maxExtent > 0
+                                  ? f * maxExtent
+                                  : _songsTopPad + f * rowsTotalH;
+                              return sectionLabel(
+                                rows[rowAtOffset(scrollY)].$1,
+                              );
+                            },
+                            onPick: (f) {
+                              if (!_scroll.hasClients || maxExtent <= 0) {
+                                return;
+                              }
+                              _scroll.animateTo(
+                                (f * maxExtent).clamp(0.0, maxExtent),
+                                duration: const Duration(milliseconds: 420),
+                                curve: Curves.easeOutCubic,
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
+                  ),
                 ],
               );
             },
