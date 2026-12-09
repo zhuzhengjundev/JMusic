@@ -1506,7 +1506,7 @@ class _PhoneNowPlayingState extends State<_PhoneNowPlaying> {
         children: [
           Expanded(child: _PhoneBigInfo()),
           _PhoneLyricPeek(),
-          SizedBox(height: 12),
+          SizedBox(height: 44),
         ],
       ),
       // Songs without lyrics (and MVs) keep the single cover page
@@ -1623,27 +1623,6 @@ class _PhoneHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Cover(t.cover, w: 44, h: 44, r: 12),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    tx(t.title, 16, w: w800, f: F.wide, c: white),
-                    const SizedBox(height: 3),
-                    tx(t.artist, 12, w: w600, c: wa(0.7)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
-          ),
-          const SizedBox(height: 8),
           // Swipe pages: a dot per page, the current one widened
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1658,6 +1637,30 @@ class _PhoneHeader extends StatelessWidget {
                 ),
             ],
           ),
+          // The cover page shows the title under the artwork already
+          if (page != 0) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: Cover(t.cover, w: 44, h: 44, r: 12),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      tx(t.title, 16, w: w800, f: F.wide, c: white),
+                      const SizedBox(height: 3),
+                      tx(t.artist, 12, w: w600, c: wa(0.7)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -1741,12 +1744,31 @@ class _PhoneLyricPeek extends StatefulWidget {
   State<_PhoneLyricPeek> createState() => _PhoneLyricPeekState();
 }
 
-class _PhoneLyricPeekState extends State<_PhoneLyricPeek> {
+class _PhoneLyricPeekState extends State<_PhoneLyricPeek>
+    with SingleTickerProviderStateMixin {
+  /// Height of one preview row; three of them are visible.
+  static const _rowHeight = 30.0;
+
   // The position updates about 10 times per second; rebuild only when the
   // sung line changes (same trick as _Lyrics).
   AppState? _app;
   int? _index;
   List<LyricLine>? _lines;
+
+  /// Scrolls from one line to the next like the lyrics page, instead of
+  /// swapping the three rows instantly.
+  late final AnimationController _move = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: 1,
+  );
+  late final Animation<double> _ease = _move.drive(
+    CurveTween(curve: Curves.easeOutCubic),
+  );
+  double _from = 0, _to = 0;
+
+  /// Line at the top edge of the three-row window, fractional while moving.
+  double get _scroll => _from + (_to - _from) * _ease.value;
 
   @override
   void didChangeDependencies() {
@@ -1756,6 +1778,7 @@ class _PhoneLyricPeekState extends State<_PhoneLyricPeek> {
     _app?.pos.removeListener(_onPosition);
     _app = app;
     app.pos.addListener(_onPosition);
+    _from = _to = app.lyricIndex.toDouble();
   }
 
   void _onPosition() {
@@ -1764,15 +1787,26 @@ class _PhoneLyricPeekState extends State<_PhoneLyricPeek> {
     final index = app.lyricIndex;
     final lines = app.lyricLines;
     if (index == _index && identical(lines, _lines)) return;
+    final from = _scroll;
     setState(() {
       _index = index;
       _lines = lines;
     });
+    _to = index.toDouble();
+    // A seek or a new song jumps instead of scrolling through every line
+    if ((_to - from).abs() > 1.5) {
+      _from = _to;
+      _move.value = 1;
+      return;
+    }
+    _from = from;
+    _move.forward(from: 0);
   }
 
   @override
   void dispose() {
     _app?.pos.removeListener(_onPosition);
+    _move.dispose();
     super.dispose();
   }
 
@@ -1781,31 +1815,40 @@ class _PhoneLyricPeekState extends State<_PhoneLyricPeek> {
     final app = context.app;
     final lines = app.lyricLines;
     if (lines.isEmpty) return const SizedBox.shrink();
-    final i = app.lyricIndex;
-    String at(int k) => k >= 0 && k < lines.length ? lines[k].text : '';
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
-        children: [
-          for (final (text, current) in [
-            (at(i - 1), false),
-            (at(i), true),
-            (at(i + 1), false),
-          ])
-            SizedBox(
-              height: 30,
-              child: Center(
-                child: tx(
-                  text,
-                  current ? 16 : 13,
-                  w: current ? w700 : w500,
-                  c: current ? white : wa(0.55),
-                  lines: 1,
-                  align: TextAlign.center,
-                ),
-              ),
-            ),
-        ],
+    return SizedBox(
+      height: _rowHeight * 3,
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _ease,
+          builder: (context, _) {
+            final scroll = _scroll;
+            final active = scroll.round();
+            // One row above the window so it slides in from the top edge
+            final first = scroll.floor() - 1;
+            return Stack(
+              children: [
+                for (var k = first; k <= first + 4; k++)
+                  if (k >= 0 && k < lines.length)
+                    Positioned(
+                      left: 32,
+                      right: 32,
+                      top: (k - scroll + 1) * _rowHeight,
+                      height: _rowHeight,
+                      child: Center(
+                        child: tx(
+                          lines[k].text,
+                          k == active ? 16 : 13,
+                          w: k == active ? w700 : w500,
+                          c: k == active ? white : wa(0.55),
+                          lines: 1,
+                          align: TextAlign.center,
+                        ),
+                      ),
+                    ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
