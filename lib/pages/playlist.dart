@@ -649,6 +649,16 @@ class _PlaylistPageState extends State<PlaylistPage> {
   /// and title once the card scrolls away).
   static const _barH = 56.0;
 
+  /// Where the cover art starts on the page. The list itself starts under the
+  /// bar, so the card is padded up to this point.
+  static const _cardTop = 64.0;
+
+  /// Height of the page's cover-colored wash, measured from the top of the page
+  /// (under the status bar). The pinned strip paints the same wash over the same
+  /// pixels, so both use this one value: the strip's copy then lines up with the
+  /// background instead of showing its own, differently scaled gradient.
+  static const _washH = 640.0;
+
   /// Size of the shrunken cover in the bar, and the font size the title ends at.
   static const _barArt = 34.0;
   static const _barTitle = 15.0;
@@ -772,14 +782,21 @@ class _PlaylistPageState extends State<PlaylistPage> {
           right: 0,
           top: -topInset,
           bottom: 0,
-          child: CoverWash(coverId: d.cover),
+          child: CoverWash(coverId: d.cover, height: _washH),
         ),
-        Positioned.fill(
+        // The list starts under the bar: the strip then pins right below it, and
+        // everything that scrolls up is cut off at the bar's edge instead of
+        // sliding up behind the strip
+        Positioned(
+          top: _barH,
+          left: 0,
+          right: 0,
+          bottom: 0,
           child: CustomScrollView(
             controller: _tracksScroll,
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 64, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, _cardTop - _barH, 20, 0),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     Center(
@@ -935,13 +952,28 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 ),
               ),
               // Search box and sort tabs: pinned right under the bar, so they
-              // stay reachable while the cover and buttons scroll behind them
+              // stay reachable while the cover and buttons scroll away
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _PhoneToolsHeader(
-                  bar: _barH,
                   tools: _toolsH,
                   toolsKey: _toolsKey,
+                  // The page's wash painted again, at the page's own position
+                  // and size, so the pinned strip hides the rows behind it
+                  // while looking exactly like the background
+                  mask: Positioned(
+                    left: 0,
+                    right: 0,
+                    top: -topInset - _barH,
+                    // Same box as the page's wash ([_washH], anchored at the page
+                    // top), so the strip shows exactly the gradient behind it
+                    height: _washH,
+                    // The rows behind the strip are hidden, so they must not be
+                    // tapped through it either
+                    child: AbsorbPointer(
+                      child: CoverWash(coverId: d.cover, height: _washH),
+                    ),
+                  ),
                   child: _phoneTools(context, l),
                 ),
               ),
@@ -1221,19 +1253,20 @@ const _stripFade = 10.0;
 /// Pins the search box and sort tabs under the phone's floating bar.
 class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
   const _PhoneToolsHeader({
-    required this.bar,
     required this.tools,
+    required this.mask,
     required this.toolsKey,
     required this.child,
   });
 
-  /// Height of the bar above the strip; that part stays transparent, since the
-  /// page's own bar is painted over it.
-  final double bar;
-
   /// Height of the strip: the tools plus [_stripFade]. It stays transparent, so
   /// the page's wash shows through.
   final double tools;
+
+  /// Painted under the strip while it is pinned, in the strip's own coordinates:
+  /// it repeats the page's background, so it can hide the rows sliding under the
+  /// strip while staying invisible.
+  final Widget mask;
 
   /// Reads the strip's laid-out height, which sets [minExtent] and [maxExtent].
   final GlobalKey toolsKey;
@@ -1241,10 +1274,10 @@ class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
   final Widget child;
 
   @override
-  double get minExtent => bar + tools;
+  double get minExtent => tools;
 
   @override
-  double get maxExtent => bar + tools;
+  double get maxExtent => tools;
 
   @override
   Widget build(
@@ -1254,10 +1287,13 @@ class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
   ) {
     return Stack(
       children: [
+        // Only once the strip is pinned: while it scrolls with the card the rows
+        // are below it, and the page's background already shows through
+        if (shrinkOffset > 0) mask,
         Positioned(
           left: 0,
           right: 0,
-          top: bar,
+          top: 0,
           child: KeyedSubtree(key: toolsKey, child: child),
         ),
       ],
@@ -1266,7 +1302,7 @@ class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_PhoneToolsHeader old) =>
-      old.bar != bar || old.tools != tools || old.child != child;
+      old.tools != tools || old.mask != mask || old.child != child;
 }
 
 class _Panel extends StatelessWidget {
