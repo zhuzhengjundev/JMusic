@@ -1854,7 +1854,7 @@ class _VolumeSegState extends State<VolumeSeg> {
 // ───────────── Phone navigation and player bar ─────────────
 
 /// Bottom navigation for phones: the same destinations as the desktop rail.
-class MobileNavBar extends StatelessWidget {
+class MobileNavBar extends StatefulWidget {
   const MobileNavBar({super.key, this.bottomInset = 0});
 
   /// Bar height without the system gesture area.
@@ -1863,55 +1863,129 @@ class MobileNavBar extends StatelessWidget {
   final double bottomInset;
 
   @override
+  State<MobileNavBar> createState() => _MobileNavBarState();
+}
+
+class _MobileNavBarState extends State<MobileNavBar>
+    with SingleTickerProviderStateMixin {
+  static const _pillW = 48.0;
+  static const _pillH = 28.0;
+  static const _labelH = 13.0;
+  static const _colH = _pillH + 4 + _labelH;
+  static const _pillTop = (MobileNavBar.height - _colH) / 2;
+
+  /// One shot per tab change: the pill slides to the new tab, then shakes a
+  /// little as it brakes into place.
+  late final AnimationController _c =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 300),
+      )..addStatusListener((s) {
+        if (s == AnimationStatus.completed && mounted) setState(() {});
+      });
+
+  int _from = 0;
+  int _to = 0;
+  bool _placed = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _slideTo(int i) {
+    _from = _to;
+    _to = i;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _c.forward(from: 0);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final app = context.app;
     final l = context.l10n;
     final path = app.path;
     bool on(String p) => path.startsWith(p);
+    final tabs = <(String, String, bool, VoidCallback)>[
+      if (app.hasHome) ('home', l.navHome, on('/home'), () => app.goTab(0)),
+      if (app.hasDiscover)
+        ('compass', l.navDiscover, on('/discover'), () => app.goTab(1)),
+      (
+        'library',
+        l.navLibrary,
+        on('/library') || on('/album') || on('/playlist') || on('/coverflow'),
+        () => app.goTab(2),
+      ),
+      ('search', l.navSearch, on('/search'), () => app.goTab(3)),
+      (
+        'gear',
+        l.navSettings,
+        on('/settings') || on('/profile'),
+        () => app.go('/settings'),
+      ),
+    ];
+    final selected = tabs.indexWhere((t) => t.$3);
+    if (selected >= 0 && selected != _to) {
+      // First paint just puts the pill in place; later changes slide it over
+      if (_placed) {
+        _slideTo(selected);
+      } else {
+        _from = _to = selected;
+        _placed = true;
+      }
+    }
+    // The icon only turns light once the pill has arrived under it
+    final landed = !_c.isAnimating;
     return Container(
-      height: height + bottomInset,
-      padding: EdgeInsets.only(bottom: bottomInset),
+      height: MobileNavBar.height + widget.bottomInset,
+      padding: EdgeInsets.only(bottom: widget.bottomInset),
       decoration: BoxDecoration(
         color: P.ground,
         border: Border(top: BorderSide(color: P.line)),
       ),
-      child: Row(
-        children: [
-          if (app.hasHome)
-            _tab(context, 'home', l.navHome, on('/home'), () => app.goTab(0)),
-          if (app.hasDiscover)
-            _tab(
-              context,
-              'compass',
-              l.navDiscover,
-              on('/discover'),
-              () => app.goTab(1),
-            ),
-          _tab(
-            context,
-            'library',
-            l.navLibrary,
-            on('/library') ||
-                on('/album') ||
-                on('/playlist') ||
-                on('/coverflow'),
-            () => app.goTab(2),
-          ),
-          _tab(
-            context,
-            'search',
-            l.navSearch,
-            on('/search'),
-            () => app.goTab(3),
-          ),
-          _tab(
-            context,
-            'gear',
-            l.navSettings,
-            on('/settings') || on('/profile'),
-            () => app.go('/settings'),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final slot = c.maxWidth / tabs.length;
+          double centre(int i) => slot * (i + 0.5);
+          return Stack(
+            children: [
+              if (selected >= 0)
+                AnimatedBuilder(
+                  animation: _c,
+                  builder: (context, _) {
+                    final t = _c.value;
+                    final slide = Curves.easeOutCubic.transform(t);
+                    final x =
+                        centre(_from) + (centre(_to) - centre(_from)) * slide;
+                    return Positioned(
+                      left: x - _pillW / 2,
+                      top: _pillTop,
+                      child: Container(
+                        width: _pillW,
+                        height: _pillH,
+                        decoration: squircle(_pillH / 2, color: accent),
+                      ),
+                    );
+                  },
+                ),
+              Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    _tab(
+                      context,
+                      tabs[i].$1,
+                      tabs[i].$2,
+                      i == selected,
+                      landed,
+                      tabs[i].$4,
+                    ),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1921,6 +1995,7 @@ class MobileNavBar extends StatelessWidget {
     String icon,
     String label,
     bool active,
+    bool landed,
     VoidCallback onTap,
   ) {
     return Expanded(
@@ -1932,15 +2007,39 @@ class MobileNavBar extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              PressScale(
-                pressed: p,
-                down: 0.88,
-                child: Ico(icon, size: 22, color: active ? P.ink : P.muted),
+              // The filled pill is painted by the bar, so it can slide; only the
+              // icon that sits inside it turns light
+              SizedBox(
+                width: _pillW,
+                height: _pillH,
+                child: Center(
+                  child: PressScale(
+                    pressed: p,
+                    down: 0.88,
+                    child: Ico(
+                      icon,
+                      size: 22,
+                      color: active && landed
+                          ? P.ground
+                          : (active ? P.ink : P.muted),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: tx(label, 10, w: w600, c: active ? P.ink : P.muted),
+              SizedBox(
+                height: _labelH,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: tx(
+                      label,
+                      10,
+                      w: active ? w700 : w600,
+                      c: active ? accent : P.muted,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
