@@ -718,7 +718,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginTabInstalled => 'インストール済み';
 
   @override
-  String get pluginTabOfficial => '公式プラグイン';
+  String get pluginTabOfficial => 'インストール';
 
   @override
   String get pluginOpenDir => 'プラグインフォルダを開く';

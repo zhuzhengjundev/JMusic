@@ -716,7 +716,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginTabInstalled => '已安装';
 
   @override
-  String get pluginTabOfficial => '官方插件';
+  String get pluginTabOfficial => '去安装';
 
   @override
   String get pluginOpenDir => '打开插件目录';
@@ -2871,7 +2871,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pluginTabInstalled => '已安裝';
 
   @override
-  String get pluginTabOfficial => '官方外掛';
+  String get pluginTabOfficial => '去安裝';
 
   @override
   String get pluginOpenDir => '開啟外掛目錄';

@@ -719,7 +719,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginTabInstalled => '설치됨';
 
   @override
-  String get pluginTabOfficial => '공식 플러그인';
+  String get pluginTabOfficial => '설치';
 
   @override
   String get pluginOpenDir => '플러그인 폴더 열기';

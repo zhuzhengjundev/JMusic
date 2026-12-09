@@ -726,7 +726,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pluginTabInstalled => 'Đã cài';
 
   @override
-  String get pluginTabOfficial => 'Chính thức';
+  String get pluginTabOfficial => 'Cài đặt';
 
   @override
   String get pluginOpenDir => 'Mở thư mục plugin';

@@ -722,7 +722,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pluginTabInstalled => 'ติดตั้งแล้ว';
 
   @override
-  String get pluginTabOfficial => 'ทางการ';
+  String get pluginTabOfficial => 'ติดตั้ง';
 
   @override
   String get pluginOpenDir => 'เปิดโฟลเดอร์ปลั๊กอิน';

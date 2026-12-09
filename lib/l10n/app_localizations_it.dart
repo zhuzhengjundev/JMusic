@@ -738,7 +738,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pluginTabInstalled => 'Installati';
 
   @override
-  String get pluginTabOfficial => 'Ufficiali';
+  String get pluginTabOfficial => 'Installa';
 
   @override
   String get pluginOpenDir => 'Apri cartella plugin';

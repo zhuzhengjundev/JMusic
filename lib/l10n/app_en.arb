@@ -234,7 +234,7 @@
   "pluginFind": "Find Plugins",
   "pluginInstallTitle": "Install Plugin",
   "pluginTabInstalled": "Installed",
-  "pluginTabOfficial": "Official",
+  "pluginTabOfficial": "Install",
   "pluginOpenDir": "Open Plugins Folder",
   "pluginThirdPartyHint": "Third-party plugins are maintained by their respective authors",
   "pluginDevDocs": "Plugin Documentation ›",

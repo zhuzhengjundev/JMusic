@@ -1459,7 +1459,7 @@ abstract class AppLocalizations {
   /// No description provided for @pluginTabOfficial.
   ///
   /// In zh, this message translates to:
-  /// **'官方插件'**
+  /// **'去安装'**
   String get pluginTabOfficial;
 
   /// No description provided for @pluginOpenDir.

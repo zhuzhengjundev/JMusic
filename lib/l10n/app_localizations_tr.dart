@@ -726,7 +726,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginTabInstalled => 'Yüklü';
 
   @override
-  String get pluginTabOfficial => 'Resmi';
+  String get pluginTabOfficial => 'Yükle';
 
   @override
   String get pluginOpenDir => 'Eklenti Klasörünü Aç';

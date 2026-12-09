@@ -1531,6 +1531,12 @@ class _PluginsTabState extends State<_PluginsTab> {
         app.plugins.length +
         app.disabledPlugins.length +
         app.pluginErrors.length;
+    if (mobileLayout) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1048),
+        child: FadeIn(child: _phone(context, app, cards, installed)),
+      );
+    }
     final findBtn = Btn(
       label: context.l10n.pluginFind,
       icon: 'search',
@@ -1543,14 +1549,6 @@ class _PluginsTabState extends State<_PluginsTab> {
       kind: BtnKind.primary,
       onTap: () => showInstallPlugin(context),
     );
-    if (mobileLayout) {
-      return ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1048),
-        child: FadeIn(
-          child: _phone(context, app, cards, installed, findBtn, installBtn),
-        ),
-      );
-    }
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 1048),
       child: FadeIn(
@@ -1651,29 +1649,35 @@ class _PluginsTabState extends State<_PluginsTab> {
     );
   }
 
-  /// Phone layout: one column, and each action group only shows on the tab it
-  /// belongs to — the market actions on "Official plugins", the folder actions
-  /// on "Installed" — so the page reads top to bottom without dead buttons.
+  /// Phone layout: the market actions sit under the install tab, and the
+  /// installed list refreshes whenever that tab is opened.
   Widget _phone(
     BuildContext context,
     AppState app,
     List<Widget> cards,
     int installed,
-    Widget findBtn,
-    Widget installBtn,
   ) {
     final l = context.l10n;
+    // Two equal-width secondary buttons: neither reads as the selected one
+    final findBtn = Btn(
+      label: l.pluginFind,
+      icon: 'search',
+      size: BtnSize.m,
+      expand: true,
+      onTap: () => openExternal(_findPluginsUrl),
+    );
+    final installBtn = Btn(
+      label: l.pluginInstallTitle,
+      icon: 'plus',
+      size: BtnSize.m,
+      expand: true,
+      onTap: () => showInstallPlugin(context),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         tx(l.settingsPlugins, 20, w: w700, f: F.semi),
-        if (_official) ...[
-          const SizedBox(height: 16),
-          // Wrap: long translations (German, Russian) move a button to a second line
-          Wrap(spacing: 12, runSpacing: 8, children: [findBtn, installBtn]),
-          const SizedBox(height: 20),
-        ] else
-          const SizedBox(height: 16),
+        const SizedBox(height: 16),
         const _SourcePicker(),
         const SizedBox(height: 20),
         Row(
@@ -1682,7 +1686,12 @@ class _PluginsTabState extends State<_PluginsTab> {
               label: l.pluginTabInstalled,
               count: installed,
               selected: !_official,
-              onTap: () => setState(() => _official = false),
+              // Opening this tab reloads the plugins, so the list is always current
+              onTap: () {
+                if (!_official) return;
+                setState(() => _official = false);
+                app.loadPlugins();
+              },
             ),
             const SizedBox(width: 32),
             _TextTab(
@@ -1693,31 +1702,18 @@ class _PluginsTabState extends State<_PluginsTab> {
             ),
           ],
         ),
-        if (!_official) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
+        SizedBox(height: _official ? 12 : 20),
+        if (_official) ...[
+          Row(
             children: [
-              Btn(
-                label: l.pluginOpenDir,
-                icon: 'folder',
-                size: BtnSize.m,
-                onTap: _openPluginsDir,
-              ),
-              Btn(
-                label: l.actionReload,
-                icon: 'refresh',
-                size: BtnSize.m,
-                onTap: () => _reloadPlugins(app),
-              ),
+              Expanded(child: findBtn),
+              const SizedBox(width: 12),
+              Expanded(child: installBtn),
             ],
           ),
-        ],
-        const SizedBox(height: 20),
-        if (_official)
-          const _OfficialGrid()
-        else
+          const SizedBox(height: 20),
+          const _OfficialGrid(),
+        ] else
           for (var i = 0; i < cards.length; i++) ...[
             if (i > 0) const SizedBox(height: 12),
             // Keeps the card's stretched footer working without a sibling
@@ -1870,7 +1866,7 @@ class _OfficialCard extends StatelessWidget {
                 Btn(
                   label: context.l10n.actionInstall,
                   size: _cardBtn,
-                  kind: BtnKind.primary,
+                  kind: BtnKind.accent,
                   enabled: o.link.isNotEmpty,
                   tip: o.link.isEmpty ? context.l10n.pluginComingSoon : null,
                   onTap: () => showInstallPlugin(context, link: o.link),
@@ -2054,7 +2050,7 @@ class _SourceCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: squircle(
             16,
-            color: selected ? P.ink : (h ? P.raised : P.surface),
+            color: selected ? accent : (h ? P.raised : P.surface),
           ),
           child: Row(
             children: [

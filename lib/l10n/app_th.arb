@@ -235,7 +235,7 @@
   "pluginFind": "ค้นหาปลั๊กอิน",
   "pluginInstallTitle": "ติดตั้งปลั๊กอิน",
   "pluginTabInstalled": "ติดตั้งแล้ว",
-  "pluginTabOfficial": "ทางการ",
+  "pluginTabOfficial": "ติดตั้ง",
   "pluginOpenDir": "เปิดโฟลเดอร์ปลั๊กอิน",
   "pluginThirdPartyHint": "ปลั๊กอินภายนอกดูแลโดยผู้พัฒนาของแต่ละรายการ",
   "pluginDevDocs": "คู่มือพัฒนาปลั๊กอิน ›",

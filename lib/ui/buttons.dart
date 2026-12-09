@@ -25,7 +25,9 @@ enum BtnSize {
 }
 
 /// danger: irreversible actions like delete or sign out, white text on red.
-enum BtnKind { primary, secondary, danger }
+/// accent: filled with the theme color, for actions that should stand out
+/// without the weight of a black button.
+enum BtnKind { primary, secondary, danger, accent }
 
 ({Color bg, Color hover, Color press, Color fg}) _btnColors(
   BtnKind kind, {
@@ -33,6 +35,16 @@ enum BtnKind { primary, secondary, danger }
   bool onLightCover = false,
 }) {
   final darkSurface = onCover ? !onLightCover : P.dark;
+  if (kind == BtnKind.accent) {
+    // The theme color carries the fill; the label takes the page background
+    // color, which is white on the saturated light swatches and ink on the pastel dark ones.
+    return (
+      bg: accent,
+      hover: accent.withValues(alpha: 0.88),
+      press: accent.withValues(alpha: 0.76),
+      fg: P.ground,
+    );
+  }
   if (kind == BtnKind.danger) {
     return (
       bg: const Color(0xFFE5484D),

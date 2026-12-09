@@ -725,7 +725,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginTabInstalled => 'Terpasang';
 
   @override
-  String get pluginTabOfficial => 'Resmi';
+  String get pluginTabOfficial => 'Pasang';
 
   @override
   String get pluginOpenDir => 'Buka folder plugin';
