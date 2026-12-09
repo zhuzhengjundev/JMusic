@@ -5083,8 +5083,8 @@ class AppState extends ChangeNotifier {
   bool _isDark = _prefs()['theme'] == 'dark';
   bool get isDark => _isDark;
 
-  /// Last theme pushed to the system bars, so the overlay style is set once.
-  bool? _styledDark;
+  /// Last system bar style pushed, so it is only set when the look changes.
+  String? _styledKey;
 
   void setDark(bool v) {
     if (_isDark == v) return;
@@ -5096,15 +5096,21 @@ class AppState extends ChangeNotifier {
   void applyTheme() {
     P = isDark ? Palette.darkPalette : Palette.lightPalette;
     accent = (isDark ? swatchesDark : swatchesLight)[swatch];
-    if (_styledDark == isDark) return;
-    _styledDark = isDark;
+    // Now Playing paints a dark cover tone even on the light theme, so it needs
+    // light icons of its own; the key covers leaving the page as well.
+    final key = '${isDark}_$npOpen';
+    if (_styledKey == key) return;
+    _styledKey = key;
+    final lightIcons = isDark || npOpen;
     // The window is edge to edge, so the status bar icons have to follow the theme
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: const Color(0x00000000),
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: lightIcons
+            ? Brightness.light
+            : Brightness.dark,
         systemNavigationBarColor: const Color(0x00000000),
-        systemNavigationBarIconBrightness: isDark
+        systemNavigationBarIconBrightness: lightIcons
             ? Brightness.light
             : Brightness.dark,
       ),

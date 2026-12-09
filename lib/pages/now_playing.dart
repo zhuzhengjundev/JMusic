@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart' show Ticker;
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 
 import '../cover_color.dart';
@@ -1536,32 +1535,24 @@ class _PhoneNowPlayingState extends State<_PhoneNowPlaying> {
       coverId: t.cover,
       duration: const Duration(milliseconds: 1200),
       curve: Curves.easeInOut,
-      builder: (context, pal) => AnnotatedRegion<SystemUiOverlayStyle>(
-        // The cover tone is always dark, so the status bar icons stay light
-        // even when the rest of the app is on the light theme.
-        value: const SystemUiOverlayStyle(
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-        child: ColoredBox(
-          color: pal.deep,
-          child: SafeArea(
-            child: Column(
-              children: [
-                _PhoneHeader(page: page, count: pages.length),
-                Expanded(
-                  child: PageView(
-                    // The page count changes when lyrics arrive (or the next song
-                    // has none), so rebuild the view instead of keeping a
-                    // controller that may point past the end.
-                    key: ValueKey('np-pages-${pages.length}'),
-                    onPageChanged: (i) => setState(() => _page = i),
-                    children: pages,
-                  ),
+      builder: (context, pal) => ColoredBox(
+        color: pal.deep,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _PhoneHeader(page: page, count: pages.length),
+              Expanded(
+                child: PageView(
+                  // The page count changes when lyrics arrive (or the next song
+                  // has none), so rebuild the view instead of keeping a
+                  // controller that may point past the end.
+                  key: ValueKey('np-pages-${pages.length}'),
+                  onPageChanged: (i) => setState(() => _page = i),
+                  children: pages,
                 ),
-                const _PhoneControls(),
-              ],
-            ),
+              ),
+              const _PhoneControls(),
+            ],
           ),
         ),
       ),
