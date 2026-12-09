@@ -439,6 +439,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get settingsAccentColor => 'สีหลัก';
 
   @override
+  String get settingsTheme => 'ธีม';
+
+  @override
+  String get themeLight => 'สว่าง';
+
+  @override
+  String get themeDark => 'มืด';
+
+  @override
   String get settingsLanguage => 'ภาษา';
 
   @override
@@ -505,6 +514,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'เปิดโฟลเดอร์';
+
+  @override
+  String get aboutWebsite => 'เว็บไซต์';
 
   @override
   String get aboutOpen => 'เปิด';

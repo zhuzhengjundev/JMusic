@@ -183,6 +183,18 @@
   "settingsPlayback": "播放",
   "settingsStorage": "存储",
   "settingsAccentColor": "主题色",
+  "settingsTheme": "主题",
+  "@settingsTheme": {
+    "description": "Settings row that picks the color scheme"
+  },
+  "themeLight": "亮色",
+  "@themeLight": {
+    "description": "Light color scheme"
+  },
+  "themeDark": "暗色",
+  "@themeDark": {
+    "description": "Dark color scheme"
+  },
   "settingsLanguage": "语言",
   "settingsLibraryDefaultPage": "音乐库默认页面",
   "@settingsLibraryDefaultPage": {
@@ -236,6 +248,10 @@
   "aboutLogs": "日志文件",
   "aboutLogsHint": "反馈问题时附上",
   "aboutOpenFolder": "打开文件夹",
+  "aboutWebsite": "官网",
+  "@aboutWebsite": {
+    "description": "About page row that opens the project website"
+  },
   "aboutOpen": "打开",
   "updaterNewVersion": "发现新版本 {version}",
   "@updaterNewVersion": {

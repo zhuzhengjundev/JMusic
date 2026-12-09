@@ -439,6 +439,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAccentColor => 'Akzentfarbe';
 
   @override
+  String get settingsTheme => 'Design';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
   String get settingsLanguage => 'Sprache';
 
   @override
@@ -508,6 +517,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Ordner öffnen';
+
+  @override
+  String get aboutWebsite => 'Website';
 
   @override
   String get aboutOpen => 'Öffnen';

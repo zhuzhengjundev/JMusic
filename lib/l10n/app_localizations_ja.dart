@@ -437,6 +437,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAccentColor => 'アクセントカラー';
 
   @override
+  String get settingsTheme => 'テーマ';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
+
+  @override
   String get settingsLanguage => '言語';
 
   @override
@@ -503,6 +512,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'フォルダを開く';
+
+  @override
+  String get aboutWebsite => 'ウェブサイト';
 
   @override
   String get aboutOpen => '開く';

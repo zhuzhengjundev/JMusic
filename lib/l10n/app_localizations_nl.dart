@@ -440,6 +440,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsAccentColor => 'Accentkleur';
 
   @override
+  String get settingsTheme => 'Thema';
+
+  @override
+  String get themeLight => 'Licht';
+
+  @override
+  String get themeDark => 'Donker';
+
+  @override
   String get settingsLanguage => 'Taal';
 
   @override
@@ -509,6 +518,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Map openen';
+
+  @override
+  String get aboutWebsite => 'Website';
 
   @override
   String get aboutOpen => 'Openen';

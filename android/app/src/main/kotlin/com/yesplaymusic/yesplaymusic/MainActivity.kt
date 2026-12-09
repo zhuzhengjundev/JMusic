@@ -97,6 +97,20 @@ class MainActivity : FlutterActivity() {
                         moveTaskToBack(true)
                         result.success(null)
                     }
+                    // Project links (GitHub, the website) go to the system browser
+                    "openUrl" -> {
+                        val url = call.arguments as? String
+                        if (url == null) {
+                            result.success(false)
+                        } else {
+                            try {
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                result.success(true)
+                            } catch (e: Exception) {
+                                result.success(false)
+                            }
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -440,6 +440,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAccentColor => 'Màu chủ đạo';
 
   @override
+  String get settingsTheme => 'Chủ đề';
+
+  @override
+  String get themeLight => 'Sáng';
+
+  @override
+  String get themeDark => 'Tối';
+
+  @override
   String get settingsLanguage => 'Ngôn ngữ';
 
   @override
@@ -508,6 +517,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Mở thư mục';
+
+  @override
+  String get aboutWebsite => 'Trang web';
 
   @override
   String get aboutOpen => 'Mở';

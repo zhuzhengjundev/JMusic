@@ -439,6 +439,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsAccentColor => 'Vurgu Rengi';
 
   @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
   String get settingsLanguage => 'Dil';
 
   @override
@@ -509,6 +518,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Klasörü Aç';
+
+  @override
+  String get aboutWebsite => 'Web sitesi';
 
   @override
   String get aboutOpen => 'Aç';

@@ -440,6 +440,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsAccentColor => 'Warna aksen';
 
   @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
   String get settingsLanguage => 'Bahasa';
 
   @override
@@ -508,6 +517,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Buka folder';
+
+  @override
+  String get aboutWebsite => 'Situs web';
 
   @override
   String get aboutOpen => 'Buka';

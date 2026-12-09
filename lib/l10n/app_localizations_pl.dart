@@ -439,6 +439,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsAccentColor => 'Kolor wiodący';
 
   @override
+  String get settingsTheme => 'Motyw';
+
+  @override
+  String get themeLight => 'Jasny';
+
+  @override
+  String get themeDark => 'Ciemny';
+
+  @override
   String get settingsLanguage => 'Język';
 
   @override
@@ -505,6 +514,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Otwórz folder';
+
+  @override
+  String get aboutWebsite => 'Strona internetowa';
 
   @override
   String get aboutOpen => 'Otwórz';

@@ -5078,8 +5078,16 @@ class AppState extends ChangeNotifier {
   Future<bool> resetCacheDir({bool? caseInsensitive}) =>
       setCacheDir(defaultCacheRoot(), caseInsensitive: caseInsensitive);
 
-  /// Only the dark theme is offered (Settings no longer has a light/dark switch).
-  bool get isDark => true;
+  /// Dark by default; the light theme is picked in Settings → Appearance.
+  bool _isDark = _prefs()['theme'] != 'light';
+  bool get isDark => _isDark;
+
+  void setDark(bool v) {
+    if (_isDark == v) return;
+    _isDark = v;
+    _savePrefs({'theme': v ? 'dark' : 'light'});
+    notifyListeners();
+  }
 
   void applyTheme() {
     P = isDark ? Palette.darkPalette : Palette.lightPalette;

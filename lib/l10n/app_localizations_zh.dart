@@ -437,6 +437,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAccentColor => '主题色';
 
   @override
+  String get settingsTheme => '主题';
+
+  @override
+  String get themeLight => '亮色';
+
+  @override
+  String get themeDark => '暗色';
+
+  @override
   String get settingsLanguage => '语言';
 
   @override
@@ -502,6 +511,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => '打开文件夹';
+
+  @override
+  String get aboutWebsite => '官网';
 
   @override
   String get aboutOpen => '打开';
@@ -2580,6 +2592,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsAccentColor => '主題色';
 
   @override
+  String get settingsTheme => '主題';
+
+  @override
+  String get themeLight => '淺色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
   String get settingsLanguage => '語言';
 
   @override
@@ -2645,6 +2666,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutOpenFolder => '開啟資料夾';
+
+  @override
+  String get aboutWebsite => '官網';
 
   @override
   String get aboutOpen => '開啟';

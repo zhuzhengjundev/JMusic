@@ -970,6 +970,24 @@ abstract class AppLocalizations {
   /// **'主题色'**
   String get settingsAccentColor;
 
+  /// Settings row that picks the color scheme
+  ///
+  /// In zh, this message translates to:
+  /// **'主题'**
+  String get settingsTheme;
+
+  /// Light color scheme
+  ///
+  /// In zh, this message translates to:
+  /// **'亮色'**
+  String get themeLight;
+
+  /// Dark color scheme
+  ///
+  /// In zh, this message translates to:
+  /// **'暗色'**
+  String get themeDark;
+
   /// No description provided for @settingsLanguage.
   ///
   /// In zh, this message translates to:
@@ -1095,6 +1113,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'打开文件夹'**
   String get aboutOpenFolder;
+
+  /// About page row that opens the project website
+  ///
+  /// In zh, this message translates to:
+  /// **'官网'**
+  String get aboutWebsite;
 
   /// No description provided for @aboutOpen.
   ///

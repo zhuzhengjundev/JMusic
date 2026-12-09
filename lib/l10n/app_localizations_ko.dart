@@ -437,6 +437,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsAccentColor => '강조 색상';
 
   @override
+  String get settingsTheme => '테마';
+
+  @override
+  String get themeLight => '라이트';
+
+  @override
+  String get themeDark => '다크';
+
+  @override
   String get settingsLanguage => '언어';
 
   @override
@@ -503,6 +512,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => '폴더 열기';
+
+  @override
+  String get aboutWebsite => '웹사이트';
 
   @override
   String get aboutOpen => '열기';

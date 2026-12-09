@@ -11,7 +11,6 @@ import '../l10n/l10n.dart';
 import '../mcp/config.dart';
 import '../media_session.dart';
 import '../music/eq.dart';
-import '../music/replay_gain.dart';
 import '../music/source.dart';
 import '../plugin/installer.dart';
 import '../plugin/manifest.dart';
@@ -284,8 +283,6 @@ class _GeneralTab extends StatelessWidget {
       children: [
         _Section(title: l.settingsAppearance, child: const _Appearance()),
         const SizedBox(height: 28),
-        _Section(title: l.settingsLyrics, child: const _LyricsCard()),
-        const SizedBox(height: 28),
         _Section(
           title: l.settingsStorage,
           child: _Storage(
@@ -297,8 +294,6 @@ class _GeneralTab extends StatelessWidget {
     );
     final right = Column(
       children: [
-        _Section(title: l.settingsPlayback, child: const _Playback()),
-        const SizedBox(height: 28),
         _Section(title: l.settingsEqualizer, child: const _Equalizer()),
       ],
     );
@@ -409,45 +404,6 @@ class _InfoDot extends StatelessWidget {
   );
 }
 
-/// Explains the volume normalization modes.
-void _showGainInfo(BuildContext context) {
-  final l = context.l10n;
-  final rows = [
-    (GainMode.smart, l.gainModeSmartInfo),
-    (GainMode.track, l.gainModeTrackInfo),
-    (GainMode.album, l.gainModeAlbumInfo),
-    (GainMode.off, l.gainModeOffInfo),
-  ];
-  showDialogCard(
-    context,
-    title: l.settingsReplayGain,
-    body: (_) => ScrollEdgeFade(
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            tx(l.settingsReplayGainHint, 14, w: w500, c: P.muted),
-            for (final (m, info) in rows) ...[
-              const SizedBox(height: 18),
-              tx(_gainModeName(l, m), 14, w: w700),
-              const SizedBox(height: 4),
-              Text(
-                info,
-                style: ts(14, w: w500, c: P.muted, h: 22 / 14),
-              ),
-            ],
-            const SizedBox(height: 20),
-            Text(
-              l.gainModeNote,
-              style: ts(12, w: w500, c: P.faint, h: 18 / 12),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 class _Appearance extends StatelessWidget {
   const _Appearance();
 
@@ -504,6 +460,28 @@ class _Appearance extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+        ),
+        _rule(),
+        _row(
+          64,
+          l.settingsTheme,
+          _Pick(
+            label: app.isDark ? l.themeDark : l.themeLight,
+            items: [
+              MenuItem(
+                '',
+                l.themeLight,
+                checked: !app.isDark,
+                onTap: () => app.setDark(false),
+              ),
+              MenuItem(
+                '',
+                l.themeDark,
+                checked: app.isDark,
+                onTap: () => app.setDark(true),
+              ),
+            ],
           ),
         ),
         _rule(),
@@ -584,107 +562,6 @@ String _libraryDefaultTabName(AppLocalizations l, LibraryDefaultTab tab) =>
       LibraryDefaultTab.albums => l.tabAlbums,
       LibraryDefaultTab.playlists => l.tabPlaylists,
     };
-
-class _LyricsCard extends StatelessWidget {
-  const _LyricsCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.app;
-    return Column(
-      children: [
-        SizedBox(
-          height: 56,
-          child: Row(
-            children: [
-              Expanded(
-                child: tx(
-                  context.l10n.settingsMiniLyric,
-                  13,
-                  w: w600,
-                  c: P.muted,
-                ),
-              ),
-              Toggle(
-                value: app.miniLyric,
-                onChanged: (v) => app.update(() => app.miniLyric = v),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Playback extends StatelessWidget {
-  const _Playback();
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.app;
-    final l = context.l10n;
-    return Column(
-      children: [
-        // Audio quality is decided by each plugin in its own settings, so it's no longer here
-        _row(
-          66,
-          context.l10n.settingsKeepRunning,
-          Toggle(
-            value: app.keepRunning,
-            onChanged: (v) => app.update(() => app.keepRunning = v),
-          ),
-        ),
-        _row(
-          66,
-          l.settingsTrackChangeNotification,
-          Toggle(
-            value: app.trackChangeNotification,
-            onChanged: app.setTrackChangeNotification,
-          ),
-        ),
-        if (Platform.isMacOS)
-          _row(
-            66,
-            context.l10n.settingsDynamicIsland,
-            Toggle(value: app.island, onChanged: app.setIsland),
-            hint: context.l10n.settingsDynamicIslandHint,
-          ),
-        if (Platform.isMacOS)
-          _row(
-            66,
-            l.settingsDockArt,
-            Toggle(value: app.dockArt, onChanged: app.setDockArt),
-          ),
-        _rule(),
-        _row(
-          66,
-          l.settingsReplayGain,
-          onInfo: () => _showGainInfo(context),
-          _Pick(
-            label: _gainModeName(l, app.gainMode),
-            items: [
-              for (final m in GainMode.values)
-                MenuItem(
-                  '',
-                  _gainModeName(l, m),
-                  checked: app.gainMode == m,
-                  onTap: () => app.setGainMode(m),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-String _gainModeName(AppLocalizations l, GainMode m) => switch (m) {
-  GainMode.off => l.gainModeOff,
-  GainMode.track => l.gainModeTrack,
-  GainMode.album => l.gainModeAlbum,
-  GainMode.smart => l.gainModeSmart,
-};
 
 String _eqPresetName(AppLocalizations l, EqPreset p) => switch (p) {
   EqPreset.flat => l.eqPresetFlat,
@@ -1111,46 +988,47 @@ class _About extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final u = Updater.instance;
     final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: squircle(24, color: P.surface),
-      child: ListenableBuilder(
-        listenable: u,
-        builder: (context, _) => Column(
-          children: [
-            _line(
-              l.aboutVersion(appVersion),
-              Btn(
-                label: l.aboutCheckUpdate,
-                size: BtnSize.m,
-                kind: BtnKind.secondary,
-                onTap: () => showToast(l.updaterUpToDate),
-              ),
+      child: Column(
+        children: [
+          _line(
+            l.aboutVersion(appVersion),
+            Btn(
+              label: l.aboutCheckUpdate,
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              onTap: () => showToast(l.updaterUpToDate),
             ),
-            _gap,
-            _rule(),
-            _gap,
-            _line(
-              l.aboutAutoCheck,
-              Toggle(value: u.autoCheck, onChanged: u.setAutoCheck),
+          ),
+          _gap,
+          _rule(),
+          _gap,
+          _line(
+            'GitHub',
+            Btn(
+              label: l.aboutOpen,
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              onTap: () => openExternal(Updater.repoPage),
             ),
-            _gap,
-            _rule(),
-            _gap,
-            _line(
-              'GitHub',
-              Btn(
-                label: l.aboutOpen,
-                size: BtnSize.m,
-                kind: BtnKind.secondary,
-                onTap: () => openExternal(Updater.repoPage),
-              ),
-              hint: l.aboutSourceAndFeedback,
+            hint: l.aboutSourceAndFeedback,
+          ),
+          _gap,
+          _rule(),
+          _gap,
+          _line(
+            l.aboutWebsite,
+            Btn(
+              label: l.aboutOpen,
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              onTap: () => openExternal(_websiteUrl),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1566,6 +1444,7 @@ const _docsUrl =
     'https://github.com/qier222/YesPlayMusic/blob/main/docs/plugins.md';
 const _findPluginsUrl =
     'https://github.com/search?q=topic%3Ayesplaymusic-plugin&type=repositories';
+const _websiteUrl = 'https://zhuzhengjundev.github.io/JMusic/zh/';
 
 void _openPluginsDir() {
   final dir = AppState.pluginsDir();

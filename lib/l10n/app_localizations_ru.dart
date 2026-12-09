@@ -439,6 +439,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAccentColor => 'Акцентный цвет';
 
   @override
+  String get settingsTheme => 'Тема';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
   String get settingsLanguage => 'Язык';
 
   @override
@@ -506,6 +515,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutOpenFolder => 'Открыть папку';
+
+  @override
+  String get aboutWebsite => 'Сайт';
 
   @override
   String get aboutOpen => 'Открыть';
