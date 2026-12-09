@@ -21,10 +21,10 @@
 | <img src="landing/src/assets/shots/home.jpg" width="180" alt="首页"> | <img src="landing/src/assets/shots/album.jpg" width="180" alt="专辑"> | <img src="landing/src/assets/shots/now-playing.jpg" width="180" alt="正在播放（封面）"> | <img src="landing/src/assets/shots/lyrics.jpg" width="180" alt="正在播放（歌词）"> |
 | 每日推荐、推荐歌单 | 曲目列表、播放全部 | 大封面 + 三行歌词预览 | 逐行滚动、当前句高亮 |
 
-| 搜索 | 设置 | 关于 |
-| :---: | :---: | :---: |
-| <img src="landing/src/assets/shots/search.jpg" width="180" alt="搜索"> | <img src="landing/src/assets/shots/settings.jpg" width="180" alt="设置"> | <img src="landing/src/assets/shots/about.jpg" width="180" alt="关于"> |
-| 本地与插件音源同列 | 主题、语言、存储、均衡器 | 版本、GitHub、官网 |
+| 搜索 | 设置 | 插件 | 关于 |
+| :---: | :---: | :---: | :---: |
+| <img src="landing/src/assets/shots/search.jpg" width="180" alt="搜索"> | <img src="landing/src/assets/shots/settings.jpg" width="180" alt="设置"> | <img src="landing/src/assets/shots/plugins.jpg" width="180" alt="插件"> | <img src="landing/src/assets/shots/about.jpg" width="180" alt="关于"> |
+| 本地与插件音源同列 | 主题、语言、存储、均衡器 | 音源选择、已装插件、插件市场 | 版本、GitHub、官网 |
 
 ## 这是什么
 

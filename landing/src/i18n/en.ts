@@ -44,8 +44,17 @@ export default {
   shots: {
     label: 'SCREENSHOTS',
     title: 'What it looks like',
-    lead: 'Seven screens, from the daily feed to the player and settings.',
-    items: ['Home', 'Album', 'Now playing (cover)', 'Now playing (lyrics)', 'Search', 'Settings', 'About'],
+    lead: 'Eight screens, from the daily feed to the player, plugins and settings.',
+    items: [
+      'Home',
+      'Album',
+      'Now playing (cover)',
+      'Now playing (lyrics)',
+      'Search',
+      'Settings',
+      'Plugins',
+      'About',
+    ],
   },
   install: {
     label: 'INSTALL',

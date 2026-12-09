@@ -58,7 +58,7 @@ test('required product copy is present in both languages', () => {
     assert.match(dict.footer.rights, /2026/);
     assert.match(dict.footer.license, /GPL-3\.0/);
     assert.equal(dict.features.items.length, 6);
-    assert.equal(dict.shots.items.length, 7);
+    assert.equal(dict.shots.items.length, 8);
     assert.equal(dict.install.rows.length, 3);
   }
   assert.match(zh.description, /Android/);
