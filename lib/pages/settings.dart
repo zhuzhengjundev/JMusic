@@ -1543,129 +1543,84 @@ class _PluginsTabState extends State<_PluginsTab> {
       kind: BtnKind.primary,
       onTap: () => showInstallPlugin(context),
     );
+    if (mobileLayout) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1048),
+        child: FadeIn(
+          child: _phone(context, app, cards, installed, findBtn, installBtn),
+        ),
+      );
+    }
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 1048),
       child: FadeIn(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (mobileLayout) ...[
-              tx(context.l10n.settingsPlugins, 20, w: w700, f: F.semi),
-              const SizedBox(height: 12),
-              Row(children: [findBtn, const SizedBox(width: 8), installBtn]),
-            ] else
-              Row(
-                children: [
-                  tx(context.l10n.settingsPlugins, 20, w: w700, f: F.semi),
-                  const Spacer(),
-                  findBtn,
-                  const SizedBox(width: 8),
-                  installBtn,
-                ],
-              ),
+            Row(
+              children: [
+                tx(context.l10n.settingsPlugins, 20, w: w700, f: F.semi),
+                const Spacer(),
+                findBtn,
+                const SizedBox(width: 8),
+                installBtn,
+              ],
+            ),
             const SizedBox(height: 24),
             const _SourcePicker(),
             const SizedBox(height: 40),
-            if (mobileLayout)
-              // Phones: the tabs on one line, the folder actions below
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _TextTab(
-                        label: context.l10n.pluginTabInstalled,
-                        count: installed,
-                        selected: !_official,
-                        onTap: () => setState(() => _official = false),
-                      ),
-                      const SizedBox(width: 32),
-                      _TextTab(
-                        label: context.l10n.pluginTabOfficial,
-                        count: officialPlugins.length,
-                        selected: _official,
-                        onTap: () => setState(() => _official = true),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Btn(
-                        label: context.l10n.pluginOpenDir,
-                        icon: 'folder',
-                        size: BtnSize.s,
-                        onTap: _openPluginsDir,
-                      ),
-                      const SizedBox(width: 8),
-                      Btn(
-                        label: context.l10n.actionReload,
-                        icon: 'refresh',
-                        size: BtnSize.s,
-                        onTap: () => _reloadPlugins(app),
-                      ),
-                    ],
-                  ),
-                ],
-              )
-            else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _TextTab(
-                    label: context.l10n.pluginTabInstalled,
-                    count: installed,
-                    selected: !_official,
-                    onTap: () => setState(() => _official = false),
-                  ),
-                  const SizedBox(width: 32),
-                  _TextTab(
-                    label: context.l10n.pluginTabOfficial,
-                    count: officialPlugins.length,
-                    selected: _official,
-                    onTap: () => setState(() => _official = true),
-                  ),
-                  const Spacer(),
-                  Btn(
-                    label: context.l10n.pluginOpenDir,
-                    icon: 'folder',
-                    size: BtnSize.s,
-                    onTap: _openPluginsDir,
-                  ),
-                  const SizedBox(width: 8),
-                  Btn(
-                    label: context.l10n.actionReload,
-                    icon: 'refresh',
-                    size: BtnSize.s,
-                    onTap: () => _reloadPlugins(app),
-                  ),
-                ],
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _TextTab(
+                  label: context.l10n.pluginTabInstalled,
+                  count: installed,
+                  selected: !_official,
+                  onTap: () => setState(() => _official = false),
+                ),
+                const SizedBox(width: 32),
+                _TextTab(
+                  label: context.l10n.pluginTabOfficial,
+                  count: officialPlugins.length,
+                  selected: _official,
+                  onTap: () => setState(() => _official = true),
+                ),
+                const Spacer(),
+                Btn(
+                  label: context.l10n.pluginOpenDir,
+                  icon: 'folder',
+                  size: BtnSize.s,
+                  onTap: _openPluginsDir,
+                ),
+                const SizedBox(width: 8),
+                Btn(
+                  label: context.l10n.actionReload,
+                  icon: 'refresh',
+                  size: BtnSize.s,
+                  onTap: () => _reloadPlugins(app),
+                ),
+              ],
+            ),
             const SizedBox(height: 20),
             if (_official)
               const _OfficialGrid()
             else
-              // Phones show one card per row, desktop two
-              for (var i = 0; i < cards.length; i += mobileLayout ? 1 : 2) ...[
+              for (var i = 0; i < cards.length; i += 2) ...[
                 if (i > 0) const SizedBox(height: 16),
-                if (mobileLayout)
-                  // Keeps the card's stretched footer working without a sibling
-                  IntrinsicHeight(child: cards[i])
-                else
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: cards[i]),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: i + 1 < cards.length
-                              ? cards[i + 1]
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
-                    ),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: cards[i]),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: i + 1 < cards.length
+                            ? cards[i + 1]
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   ),
+                ),
               ],
             const SizedBox(height: 24),
             Row(
@@ -1693,6 +1648,98 @@ class _PluginsTabState extends State<_PluginsTab> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Phone layout: one column, and each action group only shows on the tab it
+  /// belongs to — the market actions on "Official plugins", the folder actions
+  /// on "Installed" — so the page reads top to bottom without dead buttons.
+  Widget _phone(
+    BuildContext context,
+    AppState app,
+    List<Widget> cards,
+    int installed,
+    Widget findBtn,
+    Widget installBtn,
+  ) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tx(l.settingsPlugins, 20, w: w700, f: F.semi),
+        if (_official) ...[
+          const SizedBox(height: 16),
+          // Wrap: long translations (German, Russian) move a button to a second line
+          Wrap(spacing: 12, runSpacing: 8, children: [findBtn, installBtn]),
+          const SizedBox(height: 20),
+        ] else
+          const SizedBox(height: 16),
+        const _SourcePicker(),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            _TextTab(
+              label: l.pluginTabInstalled,
+              count: installed,
+              selected: !_official,
+              onTap: () => setState(() => _official = false),
+            ),
+            const SizedBox(width: 32),
+            _TextTab(
+              label: l.pluginTabOfficial,
+              count: officialPlugins.length,
+              selected: _official,
+              onTap: () => setState(() => _official = true),
+            ),
+          ],
+        ),
+        if (!_official) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              Btn(
+                label: l.pluginOpenDir,
+                icon: 'folder',
+                size: BtnSize.m,
+                onTap: _openPluginsDir,
+              ),
+              Btn(
+                label: l.actionReload,
+                icon: 'refresh',
+                size: BtnSize.m,
+                onTap: () => _reloadPlugins(app),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 20),
+        if (_official)
+          const _OfficialGrid()
+        else
+          for (var i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(height: 12),
+            // Keeps the card's stretched footer working without a sibling
+            IntrinsicHeight(child: cards[i]),
+          ],
+        if (!_official) ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Flexible(
+                child: tx(l.pluginThirdPartyHint, 12, w: w500, c: P.faint),
+              ),
+              const SizedBox(width: 8),
+              Tap(
+                onTap: () => openExternal(_docsUrl),
+                builder: (_, h, _) =>
+                    tx(l.pluginDevDocs, 12, w: w600, c: h ? P.ink : accent),
+              ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
@@ -1749,16 +1796,17 @@ class _OfficialGrid extends StatelessWidget {
     ];
     // Phones fit two cards per row, desktop three
     final cols = mobileLayout ? 2 : 3;
+    final gap = mobileLayout ? 12.0 : 16.0;
     return Column(
       children: [
         for (var i = 0; i < cards.length; i += cols) ...[
-          if (i > 0) const SizedBox(height: 16),
+          if (i > 0) SizedBox(height: gap),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var j = i; j < i + cols; j++) ...[
-                  if (j > i) const SizedBox(width: 16),
+                  if (j > i) SizedBox(width: gap),
                   Expanded(
                     child: j < cards.length
                         ? cards[j]
@@ -1782,21 +1830,29 @@ class _OfficialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final o = plugin;
+    final desc = o.descOf(context.l10n);
     return Container(
       // Tighter on phones, where two cards share the width
       padding: EdgeInsets.all(mobileLayout ? 16 : 24),
-      decoration: squircle(24, color: P.surface),
+      decoration: squircle(mobileLayout ? 16 : 24, color: P.surface),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: mobileLayout
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
-              PluginIcon(id: o.id, name: o.name, bundled: true),
+              PluginIcon(
+                id: o.id,
+                name: o.name,
+                bundled: true,
+                size: mobileLayout ? 40 : 48,
+              ),
               const Spacer(),
               if (installed)
                 SizedBox(
-                  height: 32,
+                  height: _cardBtn.height,
                   child: Row(
                     children: [
                       Ico('check', size: 16, color: P.faint),
@@ -1813,7 +1869,7 @@ class _OfficialCard extends StatelessWidget {
               else
                 Btn(
                   label: context.l10n.actionInstall,
-                  size: BtnSize.s,
+                  size: _cardBtn,
                   kind: BtnKind.primary,
                   enabled: o.link.isNotEmpty,
                   tip: o.link.isEmpty ? context.l10n.pluginComingSoon : null,
@@ -1821,10 +1877,22 @@ class _OfficialCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: mobileLayout ? 12 : 20),
           tx(o.name, 16, w: w600),
           const SizedBox(height: 4),
-          tx(o.descOf(context.l10n), 13, w: w500, c: P.faint),
+          // Phones hold the description at two lines, so cards in a row match in height
+          if (mobileLayout)
+            SizedBox(
+              height: 40,
+              child: CjkText(
+                desc,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: ts(13, w: w500, c: P.faint, h: 20 / 13),
+              ),
+            )
+          else
+            tx(desc, 13, w: w500, c: P.faint),
         ],
       ),
     );
@@ -1836,15 +1904,18 @@ class _LinkInstallCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = mobileLayout;
+    // Matches the official card's icon, so the grid keeps one rhythm
+    final icon = mobile ? 40.0 : 48.0;
     return Tap(
       onTap: () => showInstallPlugin(context),
       builder: (_, h, p) => PressScale(
         pressed: p,
         child: AnimatedContainer(
           duration: fast,
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(mobile ? 16 : 24),
           decoration: squircle(
-            24,
+            mobile ? 16 : 24,
             color: h ? P.surface : null,
             side: BorderSide(color: P.dark ? wa(0.12) : ba(0.12)),
           ),
@@ -1852,24 +1923,35 @@ class _LinkInstallCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: icon,
+                height: icon,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: P.dark ? wa(0.08) : ba(0.06),
                   shape: BoxShape.circle,
                 ),
-                child: Ico('link', size: 24),
+                child: Ico('link', size: mobile ? 20 : 24),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: mobile ? 12 : 20),
               tx(context.l10n.pluginInstallFromLink, 16, w: w600),
               const SizedBox(height: 4),
-              tx(
-                context.l10n.pluginInstallFromLinkHint,
-                13,
-                w: w500,
-                c: P.faint,
-              ),
+              if (mobile)
+                SizedBox(
+                  height: 40,
+                  child: CjkText(
+                    context.l10n.pluginInstallFromLinkHint,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(13, w: w500, c: P.faint, h: 20 / 13),
+                  ),
+                )
+              else
+                tx(
+                  context.l10n.pluginInstallFromLinkHint,
+                  13,
+                  w: w500,
+                  c: P.faint,
+                ),
             ],
           ),
         ),
@@ -1878,13 +1960,42 @@ class _LinkInstallCard extends StatelessWidget {
   }
 }
 
-/// Music source: a row of radio pills after "Music source"; the selected one has a white round background with a check.
+/// Music source: a group of equal-width cards under its own title on phones,
+/// a row of radio pills after "Music source" on desktop.
 class _SourcePicker extends StatelessWidget {
   const _SourcePicker();
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
+    final sources = musicSources(app);
+    if (mobileLayout) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          tx(context.l10n.sourceMusicSource, 15, w: w700, f: F.semi),
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (_, c) => Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final s in sources)
+                  SizedBox(
+                    width: (c.maxWidth - 12) / 2,
+                    child: _SourceCard(
+                      id: s.id,
+                      name: s.name,
+                      selected: app.sourceId == s.id,
+                      onTap: () => useSource(app, s.id, s.name),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1900,7 +2011,7 @@ class _SourcePicker extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final s in musicSources(app))
+              for (final s in sources)
                 _SourcePill(
                   id: s.id,
                   name: s.name,
@@ -1911,6 +2022,59 @@ class _SourcePicker extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Music source card on phones: the whole card is the radio, so the icon circle
+/// is not repeated; the selected one turns dark and shows a check at the right.
+class _SourceCard extends StatelessWidget {
+  const _SourceCard({
+    required this.id,
+    required this.name,
+    required this.selected,
+    required this.onTap,
+  });
+  final String id, name;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = sourceLine(context.app, id);
+    final fg = selected ? P.ground : P.ink;
+    return Tap(
+      onTap: onTap,
+      tip: line.text.isEmpty ? null : line.text,
+      builder: (_, h, p) => PressScale(
+        pressed: p,
+        child: AnimatedContainer(
+          duration: fast,
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: squircle(
+            16,
+            color: selected ? P.ink : (h ? P.raised : P.surface),
+          ),
+          child: Row(
+            children: [
+              SourceIcon(id: id, name: name, size: 24),
+              const SizedBox(width: 8),
+              Expanded(
+                child: tx(name, 14, w: selected ? w700 : w600, c: fg),
+              ),
+              if (line.color != null) ...[
+                const SizedBox(width: 4),
+                Ico('warning', size: 16, color: line.color),
+              ],
+              if (selected) ...[
+                const SizedBox(width: 4),
+                Ico('check', size: 18, color: fg),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1985,6 +2149,10 @@ class _SourcePill extends StatelessWidget {
 /// A status line at the bottom left of the card.
 typedef _Status = ({String icon, String text, Color? color});
 
+/// Buttons inside a card: 40 high on phones for a comfortable touch target,
+/// 32 on desktop where the footer sits in a wider card.
+final BtnSize _cardBtn = mobileLayout ? BtnSize.m : BtnSize.s;
+
 /// Plugin card (option A info card): icon, name, badges, author, switch; description and capabilities;
 /// status at the bottom, "Settings" and a more menu. Two cards in the same row have the same height.
 class _PluginCard extends StatelessWidget {
@@ -2014,20 +2182,21 @@ class _PluginCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = status.color ?? P.faint;
+    final pad = mobileLayout ? 16.0 : 24.0;
     return Container(
-      decoration: squircle(24, color: P.surface),
+      decoration: squircle(mobileLayout ? 16 : 24, color: P.surface),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+            padding: EdgeInsets.fromLTRB(pad, pad, pad, mobileLayout ? 16 : 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
                     icon,
-                    const SizedBox(width: 16),
+                    SizedBox(width: mobileLayout ? 12 : 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2056,7 +2225,7 @@ class _PluginCard extends StatelessWidget {
                   ],
                 ),
                 if (description.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: mobileLayout ? 12 : 16),
                   CjkText(
                     description,
                     maxLines: 2,
@@ -2065,7 +2234,7 @@ class _PluginCard extends StatelessWidget {
                   ),
                 ],
                 if (error != null) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: mobileLayout ? 12 : 16),
                   CjkText(
                     error!,
                     maxLines: 3,
@@ -2081,29 +2250,38 @@ class _PluginCard extends StatelessWidget {
           SizedBox(
             height: 56,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: pad),
               child: Row(
                 children: [
                   Ico(status.icon, size: 16, color: sc),
                   const SizedBox(width: 8),
+                  // The footer buttons keep their width: this line ellipsizes instead
                   Expanded(
                     child: tx(status.text, 13, w: w500, c: sc),
                   ),
                   for (final a in actions) ...[a, const SizedBox(width: 8)],
                   if (onSettings != null) ...[
-                    Btn(
-                      label: context.l10n.navSettings,
-                      icon: 'gear',
-                      size: BtnSize.s,
-                      onTap: onSettings,
-                    ),
+                    if (mobileLayout)
+                      IconBtn(
+                        'gear',
+                        size: _cardBtn,
+                        tip: context.l10n.navSettings,
+                        onTap: onSettings,
+                      )
+                    else
+                      Btn(
+                        label: context.l10n.navSettings,
+                        icon: 'gear',
+                        size: _cardBtn,
+                        onTap: onSettings,
+                      ),
                     const SizedBox(width: 8),
                   ],
                   if (menu != null)
                     Builder(
                       builder: (ctx) => IconBtn(
                         'more',
-                        size: BtnSize.s,
+                        size: _cardBtn,
                         tip: context.l10n.actionMore,
                         onTap: () => menuBelow(ctx, menu!()),
                       ),
@@ -2410,7 +2588,7 @@ class _RunningCard extends StatelessWidget {
         if (update != null && origin != null)
           Btn(
             label: l.actionUpdate,
-            size: BtnSize.s,
+            size: _cardBtn,
             onTap: () => showInstallPlugin(context, link: origin),
           ),
       ],
@@ -2515,12 +2693,12 @@ class _DisabledCard extends StatelessWidget {
         if (update != null && origin != null)
           Btn(
             label: l.actionUpdate,
-            size: BtnSize.s,
+            size: _cardBtn,
             onTap: () => showInstallPlugin(context, link: origin),
           ),
         Btn(
           label: l.actionEnable,
-          size: BtnSize.s,
+          size: _cardBtn,
           onTap: () async {
             await app.setPluginEnabled(mf.id, true);
             showToast(L.pluginEnabledToast(name));
@@ -2594,7 +2772,7 @@ class _FailedCard extends StatelessWidget {
       actions: [
         Btn(
           label: l.actionReload,
-          size: BtnSize.s,
+          size: _cardBtn,
           onTap: () => _reloadPlugins(app),
         ),
       ],
@@ -2634,9 +2812,9 @@ class _EmptyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(mobileLayout ? 16 : 24),
       decoration: squircle(
-        24,
+        mobileLayout ? 16 : 24,
         side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
       ),
       child: Column(
@@ -2650,7 +2828,7 @@ class _EmptyCard extends StatelessWidget {
           const SizedBox(height: 16),
           Btn(
             label: l.pluginInstallTitle,
-            size: BtnSize.s,
+            size: _cardBtn,
             onTap: () => showInstallPlugin(context),
           ),
         ],
