@@ -6,6 +6,8 @@
 
 An Android music player: a local library plus plugin-powered online sources, forked from the Flutter rewrite of [YesPlayMusic](https://github.com/qier222/YesPlayMusic).
 
+> **Is there an Android version of YesPlayMusic?** Yes — this project. JMusic is an unofficial Android port of YesPlayMusic: the UI is rebuilt for phones and plugin sources run in a sandboxed process.
+
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
 
 English | [简体中文](README.md)

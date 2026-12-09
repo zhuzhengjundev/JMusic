@@ -6,6 +6,8 @@
 
 为手机重写的 Android 音乐播放器：本地曲库即开即用，在线音源通过插件接入。基于 [YesPlayMusic](https://github.com/qier222/YesPlayMusic) 的 Flutter 实现改造。
 
+> **YesPlayMusic 有安卓版吗？** 有，就是这个项目。JMusic 是 YesPlayMusic 的 Android 移植版（非官方），界面与交互按手机重做，插件音源改为独立进程沙箱运行。搜"YesPlayMusic 安卓版 / 手机版 / APK"找到的就是这里。
+
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3C0?style=flat-square)](./LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square)](https://github.com/zhuzhengjundev/JMusic/releases/latest)
 [![Download](https://img.shields.io/badge/download-latest%20APK-F97E5D?style=flat-square)](https://github.com/zhuzhengjundev/JMusic/releases/latest/download/app-release.apk)
