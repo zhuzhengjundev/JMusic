@@ -623,7 +623,7 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
   bool _pill = false;
   Timer? _pillOff;
 
-  /// Row under the middle of the viewport, the one the pill would seek to.
+  /// Row sitting on the anchor, the one the pill would seek to.
   int _pillRow = 0;
 
   /// When browsing started: for the first 520ms the current line is shrinking, and line positions follow with the same duration so they don't overlap.
@@ -796,12 +796,10 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
           geometry.top(geometry.lineCount - 1, activeRow: -1) - anchor,
         );
         final offset = _scrolling ? _abs : follow;
-        // The seek pill targets whatever line sits at the middle of the viewport.
+        // The seek pill targets whatever line sits at the anchor, so the first
+        // lines are reachable: at the start of a song line 0 rests on the anchor
         if (_pill) {
-          _pillRow = geometry.rowAt(
-            offset + box.maxHeight / 2,
-            activeRow: activeRow,
-          );
+          _pillRow = geometry.rowAt(offset + anchor, activeRow: activeRow);
         }
         final pillRow = math.min(_pillRow, ls.length - 1);
         // When scrolling starts the current line shrinks but stays in place, and the lines below move up
@@ -902,10 +900,10 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
                       ),
                     ),
                   // Seek pill: the only way to jump to a line. Appears while scrolling,
-                  // follows the line at the middle of the viewport, fades out after the last input.
+                  // sits on the line under the anchor, fades out after the last input.
                   Positioned(
                     right: math.max(0, box.maxWidth - maxW),
-                    top: box.maxHeight / 2 - 18,
+                    top: anchor + geometry.mainHeight(pillRow) / 2 - 18,
                     child: IgnorePointer(
                       ignoring: !_pill,
                       child: AnimatedOpacity(
