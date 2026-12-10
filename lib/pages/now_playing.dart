@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../cover_color.dart';
 import '../data.dart';
+import '../music/phone_spectrum.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
 import '../shell.dart';
@@ -602,10 +603,23 @@ class _BigInfo extends StatelessWidget {
 
 /// The current line is largest, fading above and below; on line change the column slides up smoothly and the font size follows.
 class _Lyrics extends StatefulWidget {
-  const _Lyrics({this.big = 40, this.subBig = 18, this.gap = 34});
+  const _Lyrics({
+    this.big = 40,
+    this.subBig = 18,
+    this.gap = 34,
+    this.anchorRatio = 0.30,
+    this.center = false,
+  });
 
   /// Current-line font size, translation size and spacing between rows (smaller on phones).
   final double big, subBig, gap;
+
+  /// Where the sung line sits vertically: 0.30 leaves the desktop's track info
+  /// above it, 0.5 centres it on the phone.
+  final double anchorRatio;
+
+  /// Centre the lines horizontally (the phone page); desktop lyrics are left-aligned.
+  final bool center;
 
   @override
   State<_Lyrics> createState() => _LyricsState();
@@ -619,12 +633,11 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
   double _abs = 0;
   Timer? _back;
 
-  /// The seek pill shown while scrolling: it stays for a moment after the last input, then fades out.
-  bool _pill = false;
-  Timer? _pillOff;
-
-  /// Row sitting on the anchor, the one the pill would seek to.
-  int _pillRow = 0;
+  /// Whether the lines are still moving (finger, wheel or momentum). Then the
+  /// anchor shows a hairline over the target row; once the input stops the row
+  /// keeps a band until the view returns to the sung line.
+  bool _dragging = false;
+  Timer? _settle;
 
   /// When browsing started: for the first 520ms the current line is shrinking, and line positions follow with the same duration so they don't overlap.
   DateTime _since = DateTime(0);
@@ -675,7 +688,7 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
   void dispose() {
     _posApp?.pos.removeListener(_onPosition);
     _back?.cancel();
-    _pillOff?.cancel();
+    _settle?.cancel();
     _fling.dispose();
     super.dispose();
   }
@@ -689,20 +702,18 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
     setState(() => _abs = x);
     _back?.cancel();
     _back = Timer(const Duration(seconds: 3), _resume);
-    _keepPill();
+    _keepDragging();
     if (done) _stopFling();
   }
 
-  /// Show the seek pill and keep it up; called again on every scroll input (including momentum).
-  void _keepPill() {
-    _pillOff?.cancel();
-    _pillOff = Timer(const Duration(seconds: 1), _hidePill);
-    if (!_pill) setState(() => _pill = true);
-  }
-
-  void _hidePill() {
-    _pillOff?.cancel();
-    if (mounted && _pill) setState(() => _pill = false);
+  /// Marks the lines as moving; called on every scroll input (including
+  /// momentum). A short pause in the input switches the row to its band.
+  void _keepDragging() {
+    _settle?.cancel();
+    _settle = Timer(const Duration(milliseconds: 160), () {
+      if (mounted && _dragging) setState(() => _dragging = false);
+    });
+    if (!_dragging) setState(() => _dragging = true);
   }
 
   void _stopFling() {
@@ -748,16 +759,47 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
       }
       _scrolling = true;
       _abs = (_abs + dy).clamp(min, max).toDouble();
-      _pill = true;
     });
     _back = Timer(const Duration(seconds: 3), _resume);
-    _keepPill();
+    _keepDragging();
   }
 
   void _resume() {
     _back?.cancel();
     _stopFling();
-    if (mounted) setState(() => _scrolling = false);
+    _settle?.cancel();
+    if (mounted) {
+      setState(() {
+        _scrolling = false;
+        _dragging = false;
+      });
+    }
+  }
+
+  /// Row whose text centre is nearest [y]. [LyricsGeometry.rowAt] picks the
+  /// row above whenever the anchor falls in the gap under it, which made the
+  /// arrow seek to the line above the one the user was pointing at.
+  int _rowAtAnchor(
+    LyricsGeometry geometry,
+    double y,
+    int activeRow,
+    double small,
+  ) {
+    final start = geometry.rowAt(y, activeRow: activeRow);
+    final last = geometry.lineCount - 1;
+    var best = start;
+    var bestDist = double.infinity;
+    for (var i = math.max(0, start - 1); i <= math.min(last, start + 1); i++) {
+      final centre =
+          geometry.top(i, activeRow: activeRow) +
+          geometry.mainHeight(i) * small / 2;
+      final d = (centre - y).abs();
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    }
+    return best;
   }
 
   @override
@@ -786,29 +828,42 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
         final activeRow = _scrolling ? -1 : playing;
         final lastLine = playing >= 0 ? playing : app.lyricAnchorIndex;
         final anchorRow = math.max(0, lastLine);
-        // The current line sits at about 30% of the area's height
-        final anchor = box.maxHeight * 0.30;
-        final follow = geometry.top(anchorRow, activeRow: playing) - anchor;
-        // Scroll up at most until the first line shows below the top gradient, down at most until the last line rests at the anchor
-        final minOff = -(box.maxHeight * 0.08 + 24);
+        // The current line sits at the anchor: 30% on desktop, centred on the phone
+        final anchor = box.maxHeight * widget.anchorRatio;
+        // Rows are laid out by their top, so half the line's height goes above
+        // the anchor to centre the text on it — the same spot the seek row
+        // holds while browsing, which keeps a seek from shifting the lyrics
+        final follow =
+            geometry.top(anchorRow, activeRow: playing) +
+            geometry.mainHeight(anchorRow) / 2 -
+            anchor;
+        // Scroll up at most until the first line rests at the anchor (so the
+        // start of a song stays reachable with a centred anchor), down at most
+        // until the last line does
+        final minOff = math.min(
+          geometry.top(0, activeRow: -1) - anchor,
+          -(box.maxHeight * 0.08 + 24),
+        );
         final maxOff = math.max(
           minOff,
-          geometry.top(geometry.lineCount - 1, activeRow: -1) - anchor,
+          geometry.top(geometry.lineCount - 1, activeRow: -1) +
+              geometry.mainHeight(geometry.lineCount - 1) * spec.small / 2 -
+              anchor,
         );
         final offset = _scrolling ? _abs : follow;
-        // The seek pill targets whatever line sits at the anchor, so the first
-        // lines are reachable: at the start of a song line 0 rests on the anchor
-        if (_pill) {
-          _pillRow = geometry.rowAt(offset + anchor, activeRow: activeRow);
-        }
-        final pillRow = math.min(_pillRow, ls.length - 1);
-        // When scrolling starts the current line shrinks but stays in place, and the lines below move up
-        void scroll(double dy) => _scrollBy(
-          dy,
-          geometry.top(anchorRow, activeRow: -1) - anchor,
-          minOff,
-          maxOff,
+        // While browsing, the row nearest the anchor is the one the arrow
+        // seeks to; it is also the row shown with a hairline / band, so it
+        // always matches what the arrow would jump to.
+        final hoverRow = _rowAtAnchor(
+          geometry,
+          offset + anchor,
+          activeRow,
+          spec.small,
         );
+        // When scrolling starts the current line shrinks but stays in place, and
+        // the lines below move up; [follow] is the offset on screen right now,
+        // so starting from it doesn't jerk the lyrics
+        void scroll(double dy) => _scrollBy(dy, follow, minOff, maxOff);
 
         // Build only the rows that can be painted. The extra margin keeps springing rows alive
         // until active-line size changes can no longer carry them into the visible viewport.
@@ -823,138 +878,130 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
           overscan: overscan,
         );
 
-        return Listener(
-          // Touch screens: drag the lines with a finger (wheel and trackpad are handled below)
-          onPointerDown: (e) {
-            if (e.kind == PointerDeviceKind.touch) _touch = e.pointer;
-          },
-          onPointerMove: (e) {
-            if (e.pointer != _touch) return;
-            _pan(-e.delta.dy, scroll);
-          },
-          onPointerUp: (e) {
-            if (e.pointer != _touch) return;
-            _touch = null;
-            _panEnd();
-          },
-          onPointerCancel: (e) {
-            if (e.pointer != _touch) return;
-            _touch = null;
-            _panEnd();
-          },
-          onPointerSignal: (e) {
-            // One mouse wheel notch is too small, so scale it up; the trackpad goes through panZoom below and follows the finger unscaled
-            if (e is PointerScrollEvent) {
-              _stopFling();
-              _wheel = true;
-              scroll(e.scrollDelta.dy * 2.5);
-            }
-          },
-          // Trackpad: finger movement doubled, with momentum after release
-          onPointerPanZoomUpdate: (e) => _pan(-e.panDelta.dy * 2, scroll),
-          onPointerPanZoomEnd: (_) => _panEnd(),
-          child: ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (r) => LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [ba(0), black, black, ba(0)],
-              stops: const [0, 0.08, 0.86, 1],
-            ).createShader(r),
-            child: ClipRect(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // The whole block catches scrolling, so the gaps between lines scroll too
-                  const Positioned.fill(
-                    child: ColoredBox(color: Color(0x00000000)),
-                  ),
-                  for (var i = window.start; i < window.end; i++)
-                    AnimatedPositioned(
-                      key: ValueKey(i),
-                      // Follow the finger when scrolling manually, use a spring when following automatically
-                      duration: Duration(
-                        milliseconds: !_scrolling
-                            ? 700
-                            : (_settling ? 520 : (_wheel ? 90 : 0)),
+        return GestureDetector(
+          // Claim vertical drags: the phone page sits in a PageView, whose
+          // horizontal recognizer otherwise won diagonal swipes and flipped the
+          // page while the lyrics were being scrolled. The lines themselves are
+          // still moved by the raw pointer handlers below.
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragStart: (_) {},
+          onVerticalDragUpdate: (_) {},
+          onVerticalDragEnd: (_) {},
+          child: Listener(
+            // Touch screens: drag the lines with a finger (wheel and trackpad are handled below)
+            onPointerDown: (e) {
+              if (e.kind == PointerDeviceKind.touch) _touch = e.pointer;
+            },
+            onPointerMove: (e) {
+              if (e.pointer != _touch) return;
+              _pan(-e.delta.dy, scroll);
+            },
+            onPointerUp: (e) {
+              if (e.pointer != _touch) return;
+              _touch = null;
+              _panEnd();
+            },
+            onPointerCancel: (e) {
+              if (e.pointer != _touch) return;
+              _touch = null;
+              _panEnd();
+            },
+            onPointerSignal: (e) {
+              // One mouse wheel notch is too small, so scale it up; the trackpad goes through panZoom below and follows the finger unscaled
+              if (e is PointerScrollEvent) {
+                _stopFling();
+                _wheel = true;
+                scroll(e.scrollDelta.dy * 2.5);
+              }
+            },
+            // Trackpad: finger movement doubled, with momentum after release
+            onPointerPanZoomUpdate: (e) => _pan(-e.panDelta.dy * 2, scroll),
+            onPointerPanZoomEnd: (_) => _panEnd(),
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [ba(0), black, black, ba(0)],
+                stops: const [0, 0.08, 0.86, 1],
+              ).createShader(r),
+              child: ClipRect(
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // The whole block catches scrolling, so the gaps between lines scroll too
+                    const Positioned.fill(
+                      child: ColoredBox(color: Color(0x00000000)),
+                    ),
+                    for (var i = window.start; i < window.end; i++)
+                      AnimatedPositioned(
+                        key: ValueKey(i),
+                        // Follow the finger when scrolling manually, use a spring when following automatically
+                        duration: Duration(
+                          milliseconds: !_scrolling
+                              ? 700
+                              : (_settling ? 520 : (_wheel ? 90 : 0)),
+                        ),
+                        curve: !_scrolling
+                            ? const SpringCurve(bounce: 0.08)
+                            : (_settling ? Curves.easeOutCubic : Curves.linear),
+                        left: 0,
+                        width: maxW,
+                        top: geometry.top(i, activeRow: activeRow) - offset,
+                        child: _LyricRow(
+                          main: geometry.mainText(i),
+                          sub: geometry.subText(i),
+                          distance: playing >= 0
+                              ? (i - playing).abs()
+                              : (i - anchorRow).abs() + 1,
+                          current: i == playing && !_scrolling,
+                          browsing: _scrolling,
+                          hover: _scrolling && i == hoverRow,
+                          center: widget.center,
+                          size: spec.big,
+                          subSize: spec.subBig,
+                          small: spec.small,
+                          subSmall: spec.subSmall,
+                          mainHeight: geometry.mainHeight(i),
+                        ),
                       ),
-                      curve: !_scrolling
-                          ? const SpringCurve(bounce: 0.08)
-                          : (_settling ? Curves.easeOutCubic : Curves.linear),
+                    // Seek row: the line under the anchor, with its time on the
+                    // left and the arrow that jumps there on the right. A hairline
+                    // while the lines move, a band once they settle; both go away
+                    // when the view returns to the sung line (or the arrow is used).
+                    Positioned(
                       left: 0,
                       width: maxW,
-                      top: geometry.top(i, activeRow: activeRow) - offset,
-                      child: _LyricRow(
-                        main: geometry.mainText(i),
-                        sub: geometry.subText(i),
-                        distance: playing >= 0
-                            ? (i - playing).abs()
-                            : (i - anchorRow).abs() + 1,
-                        current: i == playing && !_scrolling,
-                        browsing: _scrolling,
-                        size: spec.big,
-                        subSize: spec.subBig,
-                        small: spec.small,
-                        subSmall: spec.subSmall,
-                        mainHeight: geometry.mainHeight(i),
-                      ),
-                    ),
-                  // Seek pill: the only way to jump to a line. Appears while scrolling,
-                  // sits on the line under the anchor, fades out after the last input.
-                  Positioned(
-                    right: math.max(0, box.maxWidth - maxW),
-                    top: anchor + geometry.mainHeight(pillRow) / 2 - 18,
-                    child: IgnorePointer(
-                      ignoring: !_pill,
-                      child: AnimatedOpacity(
-                        duration: fast,
-                        opacity: _pill ? 1 : 0,
-                        child: Tap(
-                          key: const ValueKey('lyric-seek-pill'),
-                          onTap: () {
-                            _resume();
-                            _hidePill();
-                            app.seekLyric(pillRow);
-                          },
-                          builder: (_, h, p) => AnimatedContainer(
-                            duration: fast,
-                            height: 36,
-                            padding: const EdgeInsets.only(left: 10, right: 12),
-                            decoration: squircle(
-                              18,
-                              color: h ? ba(0.34) : ba(0.22),
+                      top:
+                          geometry.top(hoverRow, activeRow: activeRow) -
+                          offset +
+                          geometry.mainHeight(hoverRow) * spec.small / 2 -
+                          20,
+                      height: 40,
+                      child: IgnorePointer(
+                        ignoring: !_scrolling,
+                        child: AnimatedOpacity(
+                          duration: fast,
+                          opacity: _scrolling ? 1 : 0,
+                          child: _SeekRow(
+                            time: formatSleepLeft(
+                              Duration(milliseconds: ls[hoverRow].start),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                PressScale(
-                                  pressed: p,
-                                  down: 0.86,
-                                  child: const Ico(
-                                    'play',
-                                    size: 16,
-                                    color: white,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                tx(
-                                  // mm:ss of the targeted line
-                                  formatSleepLeft(
-                                    Duration(milliseconds: ls[pillRow].start),
-                                  ),
-                                  13,
-                                  w: w700,
-                                  c: white,
-                                  tnum: true,
-                                ),
-                              ],
-                            ),
+                            dragging: _dragging,
+                            onSeek: () {
+                              // Seek first: resuming computes the follow
+                              // position from the line being sung, so doing it
+                              // the other way round aimed the view at the old
+                              // line for a frame and it visibly swung back.
+                              app.seekLyric(hoverRow);
+                              _resume();
+                            },
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -971,6 +1018,8 @@ class _LyricRow extends StatelessWidget {
     required this.distance,
     required this.current,
     required this.browsing,
+    required this.hover,
+    required this.center,
     required this.size,
     required this.subSize,
     required this.small,
@@ -982,9 +1031,13 @@ class _LyricRow extends StatelessWidget {
   final String? sub;
   final int distance;
 
-  /// [current]: the enlarged current line. [browsing]: the user is scrolling; the line being sung (distance 0)
-  /// is fully bright and other lines uniformly semi-transparent, so they stay readable when scrolled far.
-  final bool current, browsing;
+  /// [current]: the enlarged current line. [browsing]: the user is scrolling;
+  /// the row under the anchor ([hover]) is fully bright, the others uniformly
+  /// semi-transparent, so they stay readable when scrolled far.
+  final bool current, browsing, hover;
+
+  /// Centre the text instead of aligning it to the left (the phone page).
+  final bool center;
 
   /// Font size of the current line; other lines use the same layout, with lyrics scaled to [small] and translations to [subSmall].
   final double size, subSize, small, subSmall;
@@ -995,14 +1048,18 @@ class _LyricRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = browsing
-        ? (distance == 0 ? 1.0 : 0.45)
+        ? (hover ? 1.0 : 0.35)
         : switch (distance) {
             0 => 1.0,
             1 => 0.5,
             2 => 0.3,
             _ => 0.18,
           };
-    // Lines aren't tappable: seeking happens through the pill shown while scrolling.
+    // Centre-aligned text has to scale around its middle, or the line drifts
+    // sideways while it grows
+    final origin = center ? Alignment.topCenter : Alignment.topLeft;
+    final align = center ? TextAlign.center : null;
+    // Lines aren't tappable: seeking happens through the arrow shown while scrolling.
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 260),
       opacity: base,
@@ -1017,9 +1074,10 @@ class _LyricRow extends StatelessWidget {
           final ks = subSmall + (1 - subSmall) * k;
           final lyric = Transform.scale(
             scale: km,
-            alignment: Alignment.topLeft,
+            alignment: origin,
             child: CjkText(
               main,
+              textAlign: align,
               style: ts(size, w: w900, f: F.wide, c: white, h: 1.1),
             ),
           );
@@ -1035,9 +1093,10 @@ class _LyricRow extends StatelessWidget {
                 top: mainHeight * km + 8,
                 child: Transform.scale(
                   scale: ks,
-                  alignment: Alignment.topLeft,
+                  alignment: origin,
                   child: CjkText(
                     s,
+                    textAlign: align,
                     style: ts(subSize, w: w700, c: wa(0.85), h: 1.3),
                   ),
                 ),
@@ -1046,6 +1105,69 @@ class _LyricRow extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// The line under the anchor while the lyrics are browsed: its time on the
+/// left, the arrow that jumps there on the right. While the lines move it is
+/// a hairline crossing the row; once the scroll settles the row keeps a band.
+class _SeekRow extends StatelessWidget {
+  const _SeekRow({
+    required this.time,
+    required this.dragging,
+    required this.onSeek,
+  });
+
+  final String time;
+  final bool dragging;
+  final VoidCallback onSeek;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (dragging)
+          Align(
+            child: Padding(
+              // Stop short of the time on the left and the arrow on the right
+              padding: const EdgeInsets.only(left: 56, right: 48),
+              child: SizedBox(
+                height: 1,
+                width: double.infinity,
+                child: ColoredBox(color: wa(0.3)),
+              ),
+            ),
+          )
+        else
+          DecoratedBox(decoration: squircle(10, color: wa(0.1))),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 12),
+            child: tx(time, 12, w: w700, c: wa(0.85), tnum: true),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Tap(
+            key: const ValueKey('lyric-seek-pill'),
+            onTap: onSeek,
+            builder: (_, h, p) => SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: PressScale(
+                  pressed: p,
+                  down: 0.86,
+                  child: const Ico('play', size: 16, color: white),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1578,13 +1700,7 @@ class _PhoneNowPlayingState extends State<_PhoneNowPlaying> {
     final mv = t.mv;
     final similar = app.similarTo(t);
     final pages = <Widget>[
-      const Column(
-        children: [
-          Expanded(child: _PhoneBigInfo()),
-          _PhoneLyricPeek(),
-          SizedBox(height: 44),
-        ],
-      ),
+      const _PhoneCoverPage(),
       // Songs without lyrics (and MVs) keep the single cover page
       if (!mv && (app.hasLyrics || app.lyricsLoading)) const _PhoneLyrics(),
       if (app.canComments)
@@ -1750,9 +1866,16 @@ class _PhoneLyrics extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.app;
     if (app.hasLyrics) {
+      // Phone: the sung line is centred both ways, with the seek row on it
       return const Padding(
         padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
-        child: _Lyrics(big: 28, subBig: 15, gap: 24),
+        child: _Lyrics(
+          big: 28,
+          subBig: 15,
+          gap: 24,
+          anchorRatio: 0.5,
+          center: true,
+        ),
       );
     }
     if (app.lyricsLoading) return const Center(child: Spinner());
@@ -1760,19 +1883,54 @@ class _PhoneLyrics extends StatelessWidget {
   }
 }
 
+/// Cover page: artwork and title pulled up under the header, the sung line
+/// under them, then the beat bars.
+class _PhoneCoverPage extends StatelessWidget {
+  const _PhoneCoverPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final playing = context.app.playing;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Width sets the artwork, and the height left over after the lyrics
+        // and the bars caps it, so short screens still fit everything.
+        final art = math
+            .min(box.maxWidth - 80, box.maxHeight - 350)
+            .clamp(120.0, 300.0);
+        return Column(
+          children: [
+            const SizedBox(height: 28),
+            _PhoneBigInfo(size: art),
+            const SizedBox(height: 26),
+            const _PhoneLyricPeek(),
+            const SizedBox(height: 40),
+            _PhoneBeatBars(playing: playing),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Cover and track info shown in place of lyrics when the song has none.
 class _PhoneBigInfo extends StatelessWidget {
-  const _PhoneBigInfo();
+  const _PhoneBigInfo({this.size});
+
+  /// Fixed artwork size; null fills the space and centres the block.
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.app.track;
     return LayoutBuilder(
       builder: (context, box) {
-        final size = math
-            .min(box.maxWidth - 80, math.max(120.0, box.maxHeight - 170))
-            .clamp(120.0, 300.0);
-        final radius = size * 0.055;
+        final art =
+            size ??
+            math
+                .min(box.maxWidth - 80, math.max(120.0, box.maxHeight - 170))
+                .clamp(120.0, 300.0);
+        final radius = art * 0.055;
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1788,7 +1946,7 @@ class _PhoneBigInfo extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Cover(t.cover, w: size, h: size, r: radius),
+              child: Cover(t.cover, w: art, h: art, r: radius),
             ),
             const SizedBox(height: 26),
             Padding(
@@ -1947,6 +2105,193 @@ class _PhoneLyricPeekState extends State<_PhoneLyricPeek>
   }
 }
 
+/// Beat bars under the lyrics: a row of capsules, tallest in the middle.
+/// There is no tap on the audio Android is playing, so the motion is a
+/// simulated groove — a pulse at [_bpm] running out from the centre, with a
+/// little flutter per bar — while the song plays, and a flat row on pause.
+class _PhoneBeatBars extends StatefulWidget {
+  const _PhoneBeatBars({required this.playing});
+
+  final bool playing;
+
+  @override
+  State<_PhoneBeatBars> createState() => _PhoneBeatBarsState();
+}
+
+class _PhoneBeatBarsState extends State<_PhoneBeatBars> {
+  /// Bars in the row; odd, so one sits on the centre line.
+  static const _count = 33;
+
+  /// Simulated tempo of the pulse.
+  static const _bpm = 112.0;
+
+  static const _height = 46.0;
+
+  final _levels = List<double>.filled(_count, 0.06);
+  final _paint = _BeatPaint();
+  double _time = 0;
+  bool _running = false;
+  bool _enabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.playing) _run();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Offstage / muted subtrees (TickerMode off) don't animate
+    _enabled = TickerMode.valuesOf(context).enabled;
+    if (!_enabled) {
+      _stop();
+    } else if (widget.playing) {
+      _run();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_PhoneBeatBars old) {
+    super.didUpdateWidget(old);
+    // Pausing still animates: the bars fall back to the flat row, then stop
+    if (widget.playing) _run();
+  }
+
+  void _run() {
+    if (_running || !_enabled) return;
+    _running = true;
+    // Real spectrum when Android allows reading the sound, simulation otherwise
+    unawaited(PhoneSpectrum.instance.attach());
+    FrameClock.instance.add(_tick);
+  }
+
+  void _stop() {
+    if (!_running) return;
+    _running = false;
+    PhoneSpectrum.instance.detach();
+    FrameClock.instance.remove(_tick);
+  }
+
+  /// Height (0–1) bar [i] heads for: a flat row when paused, the measured band
+  /// when the real spectrum is available, otherwise a cosine envelope from the
+  /// centre with a beat pulse travelling outward.
+  double _target(int i) {
+    final mid = (_count - 1) / 2;
+    final d = (i - mid).abs() / mid;
+    final env = math.pow(math.cos(d * math.pi / 2), 1.4).toDouble();
+    if (!widget.playing) return 0.05 + 0.07 * env;
+    final live = PhoneSpectrum.instance.levels;
+    if (live != null) {
+      // Low frequencies sit in the middle, the row mirrors them outwards
+      final band = (d * (live.length - 1)).round();
+      return (0.12 + 0.88 * live[band]).clamp(0.0, 1.0);
+    }
+    final pulse =
+        0.5 + 0.5 * math.sin((_time * _bpm / 60 - d * 0.22) * 2 * math.pi);
+    final flutter = 0.72 + 0.28 * math.sin(_time * 6.1 + i * 1.9);
+    final level = math.pow(pulse, 4) * flutter;
+    return (0.12 + 0.88 * env * level).clamp(0.0, 1.0);
+  }
+
+  void _tick(Duration now, double dt) {
+    _time += dt;
+    _watchLive(dt);
+    var moved = false;
+    var settled = true;
+    for (var i = 0; i < _count; i++) {
+      final target = _target(i);
+      final cur = _levels[i];
+      // Fast on the way up, slower on the way down, like a level meter
+      final next = cur + (target - cur) * (target > cur ? 0.5 : 0.14);
+      _levels[i] = next;
+      if ((next - target).abs() > 0.01) settled = false;
+      if ((next - cur).abs() > 0.002) moved = true;
+    }
+    if (moved) _paint.notify();
+    if (!widget.playing && settled) _stop();
+  }
+
+  /// How long the measured bands have been silent. Some ROMs hand out an empty
+  /// spectrum for the global session; after a couple of seconds of that the
+  /// bars go back to their simulated groove instead of sitting flat.
+  double _silent = 0;
+
+  void _watchLive(double dt) {
+    final live = PhoneSpectrum.instance.levels;
+    if (live == null) return;
+    var peak = 0.0;
+    for (final v in live) {
+      if (v > peak) peak = v;
+    }
+    _silent = peak < 0.02 ? _silent + dt : 0;
+    if (_silent > 2) {
+      _silent = 0;
+      PhoneSpectrum.instance.giveUp();
+    }
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    _paint.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 64),
+        child: SizedBox(
+          height: _height,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _BeatBarsPainter(_levels, wa(0.85), _paint),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BeatPaint extends ChangeNotifier {
+  void notify() => notifyListeners();
+}
+
+class _BeatBarsPainter extends CustomPainter {
+  _BeatBarsPainter(this.levels, this.color, Listenable repaint)
+    : super(repaint: repaint);
+
+  /// Levels as last painted; [repaint] fires when they move.
+  final List<double> levels;
+  final Color color;
+
+  static const _barW = 3.0;
+  static const _minH = 4.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = levels.length;
+    final gap = (size.width - _barW * n) / (n - 1);
+    if (gap <= 0) return;
+    final paint = Paint()..color = color;
+    const r = Radius.circular(_barW / 2);
+    for (var i = 0; i < n; i++) {
+      // Bars stand on the baseline and grow upward
+      final h = math.max(_minH, size.height * levels[i]);
+      final x = i * (_barW + gap);
+      canvas.drawRRect(
+        RRect.fromLTRBR(x, size.height - h, x + _barW, size.height, r),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BeatBarsPainter old) => false;
+}
+
 class _PhoneControls extends StatelessWidget {
   const _PhoneControls();
 
@@ -1956,15 +2301,11 @@ class _PhoneControls extends StatelessWidget {
     final l = context.l10n;
     // One button for the play mode: it cycles through the modes on tap
     final mode = app.shuffle
-        ? (icon: 'shuffle', tip: l.miniShuffleOn, on: true)
+        ? (icon: 'shuffle', tip: l.miniShuffleOn)
         : switch (app.repeatMode) {
-            LoopMode.off => (icon: 'repeat', tip: l.miniRepeatOff, on: false),
-            LoopMode.all => (icon: 'repeat', tip: l.miniRepeatOn, on: true),
-            LoopMode.one => (
-              icon: 'repeat-one',
-              tip: l.miniRepeatOne,
-              on: true,
-            ),
+            LoopMode.off => (icon: 'repeat', tip: l.miniRepeatOff),
+            LoopMode.all => (icon: 'repeat', tip: l.miniRepeatOn),
+            LoopMode.one => (icon: 'repeat-one', tip: l.miniRepeatOne),
           };
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
@@ -1980,7 +2321,7 @@ class _PhoneControls extends StatelessWidget {
                 mode.tip,
                 () => _cycleMode(app),
                 size: 20,
-                color: mode.on ? accent : wa(0.6),
+                color: white,
               ),
               _PhoneIcon('previous', l.actionPrev, app.prev, size: 30),
               Tap(

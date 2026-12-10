@@ -3,6 +3,7 @@ package com.yesplaymusic.yesplaymusic
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.audiofx.Visualizer
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -22,6 +23,9 @@ class MainActivity : FlutterActivity() {
     private var backChannel: MethodChannel? = null
     private var handlingBack = false
     private var pendingAllFiles: MethodChannel.Result? = null
+    private var pendingRecord: MethodChannel.Result? = null
+    private var visualizer: Visualizer? = null
+    private var spectrumChannel: MethodChannel? = null
 
     private val audioPermission: String
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -88,6 +92,40 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+
+        // Beat bars on the phone player: the spectrum of what the app itself is
+        // playing. Android only exposes it through the system Visualizer, which
+        // needs the microphone permission; Dart falls back to a simulated groove
+        // when it is refused or the device returns silence.
+        val spectrum = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "yesplaymusic/spectrum",
+        )
+        spectrumChannel = spectrum
+        spectrum.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "requestPermission" -> {
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                    ) {
+                        result.success(true)
+                    } else {
+                        pendingRecord?.success(false)
+                        pendingRecord = result
+                        requestPermissions(
+                            arrayOf(Manifest.permission.RECORD_AUDIO),
+                            7303,
+                        )
+                    }
+                }
+                "start" -> result.success(startVisualizer())
+                "stop" -> {
+                    stopVisualizer()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
 
         // Back at the root of the stack: keep the process alive in the background
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yesplaymusic/window")
@@ -185,6 +223,92 @@ class MainActivity : FlutterActivity() {
         })
     }
 
+    // ───── Spectrum for the beat bars ─────
+
+    /** Bars the visualizer reports; the low end sits in the middle of the row. */
+    private val bandCount = 17
+
+    /** Band edges (Hz), log spaced, shared with the bars' centre-out layout. */
+    private val bandEdges = DoubleArray(bandCount + 1) { i ->
+        40.0 * Math.pow(12000.0 / 40.0, i.toDouble() / bandCount)
+    }
+
+    /** Microphone permission is only needed to read the sound; without it the
+     *  bars fall back to their simulated groove. */
+    private fun startVisualizer(): Boolean {
+        if (visualizer != null) return true
+        return try {
+            @Suppress("DEPRECATION")
+            val v = Visualizer(0) // 0 = the global output mix
+            v.captureSize = Visualizer.getCaptureSizeRange()[1].coerceAtMost(1024)
+            v.setDataCaptureListener(
+                object : Visualizer.OnDataCaptureListener {
+                    override fun onWaveFormDataCapture(
+                        visualizer: Visualizer?,
+                        waveform: ByteArray?,
+                        samplingRate: Int,
+                    ) {
+                    }
+
+                    override fun onFftDataCapture(
+                        visualizer: Visualizer?,
+                        fft: ByteArray?,
+                        samplingRate: Int,
+                    ) {
+                        if (fft == null) return
+                        spectrumChannel?.invokeMethod("bands", bands(fft))
+                    }
+                },
+                Visualizer.getMaxCaptureRate(),
+                false,
+                true,
+            )
+            v.enabled = true
+            visualizer = v
+            true
+        } catch (_: Exception) {
+            stopVisualizer()
+            false
+        }
+    }
+
+    private fun stopVisualizer() {
+        val v = visualizer ?: return
+        visualizer = null
+        try {
+            v.enabled = false
+            v.release()
+        } catch (_: Exception) {
+            // Already gone
+        }
+    }
+
+    /**
+     * Peak magnitude per band, 0–1. The FFT is a DC byte followed by real/imag
+     * pairs of signed bytes, so a byte magnitude tops out at 128·√2; the square
+     * root lifts quiet passages into the visible part of the bars.
+     */
+    private fun bands(fft: ByteArray): List<Double> {
+        val bins = fft.size / 2
+        // Visualizer doesn't report the rate; 44.1 kHz is close enough for the
+        // log bands (48 kHz would only shift them slightly)
+        val hzPerBin = 44100.0 / fft.size
+        val out = ArrayList<Double>(bandCount)
+        for (b in 0 until bandCount) {
+            val lo = (bandEdges[b] / hzPerBin).toInt().coerceIn(1, bins - 1)
+            val hi = (bandEdges[b + 1] / hzPerBin).toInt().coerceIn(lo + 1, bins)
+            var peak = 0.0
+            for (k in lo until hi) {
+                val re = fft[k * 2].toDouble()
+                val im = fft[k * 2 + 1].toDouble()
+                val m = Math.hypot(re, im)
+                if (m > peak) peak = m
+            }
+            out.add(Math.sqrt((peak / 128.0).coerceAtMost(1.0)))
+        }
+        return out
+    }
+
     private fun ensureService() {
         val intent = Intent(this, PlaybackService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -215,6 +339,11 @@ class MainActivity : FlutterActivity() {
             // Some OEM builds only have the global page
             startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
         }
+    }
+
+    override fun onDestroy() {
+        stopVisualizer()
+        super.onDestroy()
     }
 
     /** Answers a pending [requestAllFiles] once the user comes back from the system screen. */
@@ -317,6 +446,14 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7303) {
+            pendingRecord?.success(
+                grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+            )
+            pendingRecord = null
+            return
+        }
         if (requestCode == 7302) {
             pendingNotification?.success(
                 grantResults.isNotEmpty() &&

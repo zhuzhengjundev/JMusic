@@ -10,6 +10,10 @@
     <!-- Covers and .lrc lyrics next to the songs aren't media files, so reading
          them under scoped storage needs "All files access" -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <!-- The beat bars read the spectrum of the sound being played through the
+         system Visualizer, which Android only allows with the microphone
+         permission; without it the bars fall back to a simulated groove -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="JMusic"
         android:name="${applicationName}"
