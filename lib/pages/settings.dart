@@ -122,13 +122,17 @@ class _SettingsPageState extends State<SettingsPage> {
         SettingsTab.about => const _AboutTab(key: ValueKey('about')),
       },
     );
-    // Phones: the section list becomes a row of pills above the content
+    // Phones: the section list becomes a row of pills above the content, under
+    // the page title (same as the Discover page's heading)
     if (mobileLayout) {
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-            child: Row(children: [BackBtn(onTap: app.back)]),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: tx(l.navSettings, 30, w: w900, f: F.wide),
+            ),
           ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
