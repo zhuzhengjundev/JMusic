@@ -212,9 +212,14 @@ class _ArtistPageState extends State<ArtistPage> {
             fadeStart: !_sticky,
             child: SingleChildScrollView(
               controller: _scroll,
-              // Phones use tighter margins; the shell already clears the player bar
+              // Phones use tighter margins and end their scroll above the floating chrome
               padding: mobileLayout
-                  ? const EdgeInsets.fromLTRB(20, 4, 20, 24)
+                  ? EdgeInsets.fromLTRB(
+                      20,
+                      4,
+                      20,
+                      24 + phoneChromeHeight(context),
+                    )
                   : const EdgeInsets.fromLTRB(40, 20, 40, 140),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

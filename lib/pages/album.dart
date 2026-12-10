@@ -307,7 +307,12 @@ class _AlbumPageState extends State<AlbumPage> {
           Positioned.fill(
             child: ListView(
               controller: _tracksScroll,
-              padding: const EdgeInsets.fromLTRB(20, 64, 20, 160),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                64,
+                20,
+                160 + phoneChromeHeight(context),
+              ),
               children: [
                 Center(
                   child: FractionallySizedBox(

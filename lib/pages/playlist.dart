@@ -963,7 +963,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
               ),
               if (rows.isEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 160),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    16,
+                    20,
+                    160 + phoneChromeHeight(context),
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: tx(
                       _filter.text.isEmpty
@@ -977,7 +982,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 160),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    0,
+                    20,
+                    160 + phoneChromeHeight(context),
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (_, i) => _row(rows, i, reorderable: false),

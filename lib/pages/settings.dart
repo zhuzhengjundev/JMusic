@@ -172,7 +172,12 @@ class _SettingsPageState extends State<SettingsPage> {
           Expanded(
             child: SingleChildScrollView(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 160),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                6,
+                16,
+                160 + phoneChromeHeight(context),
+              ),
               child: body,
             ),
           ),

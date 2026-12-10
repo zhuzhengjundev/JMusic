@@ -223,9 +223,9 @@ class _Scroll extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: children,
     );
-    // Phones use tighter margins; the shell already clears the player bar
+    // Phones use tighter margins and end their scroll above the floating chrome
     final padding = mobileLayout
-        ? const EdgeInsets.fromLTRB(20, 4, 20, 24)
+        ? EdgeInsets.fromLTRB(20, 4, 20, 24 + phoneChromeHeight(context))
         : const EdgeInsets.fromLTRB(40, 20, 40, 140);
     return ScrollEdgeFade(
       child: restorationKey.isEmpty

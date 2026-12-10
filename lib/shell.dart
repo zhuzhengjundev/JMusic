@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -325,27 +326,28 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     );
   }
 
-  /// Phone shell: the page fills the screen above a compact player bar and the
-  /// bottom navigation; Now Playing still rises over all of it.
+  /// Phone shell: the page runs to the bottom edge underneath the floating
+  /// glass chrome (mini player and navigation capsules), which blur it; Now
+  /// Playing still rises over all of it.
   Widget _buildMobile(AppState app) {
     final insets = MediaQuery.paddingOf(context);
     // Space the keyboard covers, so the page stays fully visible above it
     final ime = MediaQuery.viewInsetsOf(context).bottom;
-    const navH = MobileNavBar.height;
-    final barH = app.hasQueue ? MobileMiniPlayer.height : 0.0;
-    final chrome = navH + insets.bottom + barH;
+    // Height the floating chrome takes at the bottom (toasts clear it)
+    final chrome =
+        phoneNavHeight +
+        phoneChromeGap +
+        insets.bottom +
+        (app.hasQueue ? phoneMiniHeight + phoneChromeGap : 0);
     return Container(
       color: P.ground,
       child: Stack(
         children: [
           Positioned.fill(
             child: Padding(
-              // Below the status bar, above the bars - or above the keyboard,
-              // which covers them while typing.
-              padding: EdgeInsets.only(
-                top: insets.top,
-                bottom: ime > chrome ? ime : chrome,
-              ),
+              // Below the status bar only: the page paints under the floating
+              // chrome, and each page's scroll view leaves room for it
+              padding: EdgeInsets.only(top: insets.top, bottom: ime),
               child: NotificationListener<ScrollStartNotification>(
                 // Dragging the page while typing puts the keyboard away, like a phone app
                 onNotification: (n) {
@@ -360,19 +362,19 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
           ),
           if (app.hasQueue)
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: navH + insets.bottom,
+              left: phoneChromeEdge,
+              right: phoneChromeEdge,
+              bottom: phoneNavHeight + phoneChromeGap * 2 + insets.bottom,
               child: const TipScope(
                 child: RepaintBoundary(child: MobileMiniPlayer()),
               ),
             ),
-          // Bars stay at the bottom, so the keyboard covers them while typing
+          // Floating glass capsules stay above the page and the keyboard covers them while typing
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: MobileNavBar(bottomInset: insets.bottom),
+            left: phoneChromeEdge,
+            right: phoneChromeEdge,
+            bottom: phoneChromeGap + insets.bottom,
+            child: const MobileNavBar(),
           ),
           Positioned.fill(child: NowPlayingHost(controller: _npController)),
           const Positioned.fill(child: PluginDialogLayer()),
@@ -1853,26 +1855,32 @@ class _VolumeSegState extends State<VolumeSeg> {
 
 // ───────────── Phone navigation and player bar ─────────────
 
-/// Bottom navigation for phones: the same destinations as the desktop rail.
+/// Bottom navigation for phones: the same destinations as the desktop rail,
+/// as a floating glass capsule the page scrolls under.
 class MobileNavBar extends StatefulWidget {
-  const MobileNavBar({super.key, this.bottomInset = 0});
+  const MobileNavBar({super.key});
 
-  /// Bar height without the system gesture area.
-  static const height = 56.0;
-
-  final double bottomInset;
+  /// Capsule height, without the system gesture area.
+  static const height = phoneNavHeight;
 
   @override
   State<MobileNavBar> createState() => _MobileNavBarState();
 }
 
 class _MobileNavBarState extends State<MobileNavBar>
-    with SingleTickerProviderStateMixin {
-  static const _pillW = 48.0;
-  static const _pillH = 28.0;
+    with TickerProviderStateMixin {
+  static const _iconBox = 48.0;
+  static const _iconH = 28.0;
   static const _labelH = 13.0;
-  static const _colH = _pillH + 4 + _labelH;
-  static const _pillTop = (MobileNavBar.height - _colH) / 2;
+  static const _pillH = 46.0;
+
+  /// The pill grows past the capsule while a finger is on the bar: taller than
+  /// the bar itself, and wide enough to spill over its edge on the end tabs.
+  static const _pillGrowH = 18.0;
+  static const _pillGrowW = 0.45;
+
+  /// Side padding of the row inside the capsule.
+  static const _edge = 6.0;
 
   /// One shot per tab change: the pill slides to the new tab, then shakes a
   /// little as it brakes into place.
@@ -1884,17 +1892,30 @@ class _MobileNavBarState extends State<MobileNavBar>
         if (s == AnimationStatus.completed && mounted) setState(() {});
       });
 
-  int _from = 0;
-  int _to = 0;
+  /// 0 at rest, 1 while a finger is down on the bar: the pill swells up.
+  late final AnimationController _grow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+  );
+
+  /// Slot the pill slides from and to; fractional while it follows a finger.
+  double _from = 0;
+  double _to = 0;
   bool _placed = false;
+
+  /// Finger position while dragging across the bar, so the pill follows it.
+  double? _dragX;
+  double? _downX;
+  int? _dragTab;
 
   @override
   void dispose() {
     _c.dispose();
+    _grow.dispose();
     super.dispose();
   }
 
-  void _slideTo(int i) {
+  void _slideTo(double i) {
     _from = _to;
     _to = i;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1909,18 +1930,19 @@ class _MobileNavBarState extends State<MobileNavBar>
     final path = app.path;
     bool on(String p) => path.startsWith(p);
     final tabs = <(String, String, bool, VoidCallback)>[
-      if (app.hasHome) ('home', l.navHome, on('/home'), () => app.goTab(0)),
+      if (app.hasHome)
+        ('home-filled', l.navHome, on('/home'), () => app.goTab(0)),
       if (app.hasDiscover)
-        ('compass', l.navDiscover, on('/discover'), () => app.goTab(1)),
+        ('compass-filled', l.navDiscover, on('/discover'), () => app.goTab(1)),
       (
-        'library',
+        'library-filled',
         l.navLibrary,
         on('/library') || on('/album') || on('/playlist') || on('/coverflow'),
         () => app.goTab(2),
       ),
-      ('search', l.navSearch, on('/search'), () => app.goTab(3)),
+      ('search-filled', l.navSearch, on('/search'), () => app.goTab(3)),
       (
-        'gear',
+        'gear-filled',
         l.navSettings,
         on('/settings') || on('/profile'),
         () => app.go('/settings'),
@@ -1930,62 +1952,204 @@ class _MobileNavBarState extends State<MobileNavBar>
     if (selected >= 0 && selected != _to) {
       // First paint just puts the pill in place; later changes slide it over
       if (_placed) {
-        _slideTo(selected);
+        _slideTo(selected.toDouble());
       } else {
-        _from = _to = selected;
+        _from = _to = selected.toDouble();
         _placed = true;
       }
     }
-    // The icon only turns light once the pill has arrived under it
-    final landed = !_c.isAnimating;
-    return Container(
-      height: MobileNavBar.height + widget.bottomInset,
-      padding: EdgeInsets.only(bottom: widget.bottomInset),
-      decoration: BoxDecoration(
-        color: P.ground,
-        border: Border(top: BorderSide(color: P.line)),
-      ),
+    return SizedBox(
+      height: MobileNavBar.height,
       child: LayoutBuilder(
         builder: (context, c) {
-          final slot = c.maxWidth / tabs.length;
-          double centre(int i) => slot * (i + 0.5);
-          return Stack(
-            children: [
-              if (selected >= 0)
-                AnimatedBuilder(
-                  animation: _c,
-                  builder: (context, _) {
-                    final t = _c.value;
-                    final slide = Curves.easeOutCubic.transform(t);
-                    final x =
-                        centre(_from) + (centre(_to) - centre(_from)) * slide;
-                    return Positioned(
-                      left: x - _pillW / 2,
-                      top: _pillTop,
-                      child: Container(
-                        width: _pillW,
-                        height: _pillH,
-                        decoration: squircle(_pillH / 2, color: accent),
-                      ),
-                    );
-                  },
-                ),
-              Row(
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    _tab(
-                      context,
-                      tabs[i].$1,
-                      tabs[i].$2,
-                      i == selected,
-                      landed,
-                      tabs[i].$4,
+          final slot = (c.maxWidth - _edge * 2) / tabs.length;
+          double centre(double i) => _edge + slot * (i + 0.5);
+          double slotAt(double x) =>
+              ((x - _edge) / slot - 0.5).clamp(0.0, tabs.length - 1.0);
+          int tabAt(double x) => slotAt(x).round().clamp(0, tabs.length - 1);
+
+          void track(PointerMoveEvent e) {
+            final dx = e.localPosition.dx;
+            final start = _downX;
+            if (_dragX == null) {
+              // Only follow the finger once it really travels, so a plain tap
+              // doesn't drag the pill out from under the icon
+              if (start == null || (dx - start).abs() < 8) return;
+            }
+            final x = dx.clamp(centre(0), centre(tabs.length - 1.0));
+            final tab = tabAt(x);
+            if (x == _dragX && tab == _dragTab) return;
+            setState(() {
+              _dragX = x;
+              _dragTab = tab;
+            });
+          }
+
+          void release() {
+            final x = _dragX;
+            final tab = _dragTab;
+            setState(() {
+              _dragX = null;
+              _downX = null;
+              _dragTab = null;
+            });
+            if (x == null || tab == null) return;
+            // Hand the pill over from where the finger left it, then land on
+            // that tab; a plain tap never gets here
+            _from = slotAt(x);
+            _to = tab.toDouble();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _c.forward(from: 0);
+            });
+            tabs[tab].$4();
+          }
+
+          return Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (e) {
+              _downX = e.localPosition.dx;
+              _grow.forward();
+            },
+            onPointerMove: track,
+            onPointerUp: (_) {
+              _grow.reverse();
+              release();
+            },
+            onPointerCancel: (_) {
+              _grow.reverse();
+              setState(() {
+                _dragX = null;
+                _downX = null;
+                _dragTab = null;
+              });
+            },
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_c, _grow]),
+              builder: (context, _) {
+                final slide = Curves.easeOutCubic.transform(_c.value);
+                final grow = Curves.easeOutCubic.transform(_grow.value);
+                final x = _dragX ?? centre(_from + (_to - _from) * slide);
+                final base = slot < 88.0 ? slot : 88.0;
+                final w = base * (1 + _pillGrowW * grow);
+                final h = _pillH + _pillGrowH * grow;
+                // Grows around the middle of the bar, so a held finger pushes
+                // it out past the capsule's top and bottom edges
+                final rect = Rect.fromCenter(
+                  center: Offset(x, MobileNavBar.height / 2),
+                  width: w,
+                  height: h,
+                );
+                final shape = RRect.fromRectAndRadius(
+                  rect,
+                  Radius.circular(h / 2),
+                );
+
+                Widget row(Color fg, {bool interactive = false}) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: _edge),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < tabs.length; i++)
+                        _tab(
+                          context,
+                          tabs[i].$1,
+                          tabs[i].$2,
+                          fg,
+                          interactive ? tabs[i].$4 : null,
+                        ),
+                    ],
+                  ),
+                );
+
+                return Stack(
+                  fit: StackFit.expand,
+                  // The pill spills over the capsule while it is held
+                  clipBehavior: Clip.none,
+                  children: [
+                    const GlassPanel(
+                      radius: phoneNavHeight / 2,
+                      sigma: 26,
+                      child: SizedBox.expand(),
                     ),
-                ],
-              ),
-            ],
+                    row(P.muted, interactive: true),
+                    // The pill is a lens: it blurs and brightens the page under
+                    // it, and the tabs only take the accent colour where it
+                    // covers them, so a copy of the row in accent is clipped to it
+                    if (selected >= 0) ...[
+                      Positioned(
+                        left: rect.left,
+                        top: rect.top,
+                        width: w,
+                        height: h,
+                        child: IgnorePointer(child: _lens(w, h)),
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ClipPath(
+                            clipper: _PillClipper(shape),
+                            child: row(accent),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
           );
         },
+      ),
+    );
+  }
+
+  /// The lens the selected tab shows through: glass that softens and slightly
+  /// magnifies whatever it covers, so the page under it reads as seen through a
+  /// lens rather than as a painted pill. Its edge is barely there.
+  Widget _lens(double w, double h) {
+    final dark = P.dark;
+    final radius = BorderRadius.circular(h / 2);
+    // Sample the backdrop a touch larger than the lens, around its middle
+    const zoom = 1.06;
+    final zoomed = Float64List.fromList([
+      zoom, 0, 0, 0, //
+      0, zoom, 0, 0, //
+      0, 0, 1, 0, //
+      w / 2 * (1 - zoom), h / 2 * (1 - zoom), 0, 1, //
+    ]);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: ba(dark ? 0.36 : 0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.compose(
+            outer: ui.ImageFilter.blur(
+              sigmaX: 5,
+              sigmaY: 5,
+              tileMode: ui.TileMode.clamp,
+            ),
+            inner: ui.ImageFilter.matrix(zoomed),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: dark ? [wa(0.1), wa(0.02)] : [wa(0.14), wa(0.04)],
+              ),
+              // Soft edge: a hard white rim reads as a sticker, not glass
+              border: Border.all(color: dark ? wa(0.1) : wa(0.26), width: 0.8),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1994,59 +2158,54 @@ class _MobileNavBarState extends State<MobileNavBar>
     BuildContext context,
     String icon,
     String label,
-    bool active,
-    bool landed,
-    VoidCallback onTap,
+    Color color,
+    VoidCallback? onTap,
   ) {
+    final Widget column = SizedBox.expand(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: _iconBox,
+            height: _iconH,
+            child: Center(child: Ico(icon, size: 22, color: color)),
+          ),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: _labelH,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: tx(label, 10, w: w600, c: color),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return Expanded(child: column);
     return Expanded(
       child: Tap(
         key: ValueKey('mnav-$icon'),
         semanticLabel: label,
         onTap: onTap,
-        builder: (_, h, p) => SizedBox.expand(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // The filled pill is painted by the bar, so it can slide; only the
-              // icon that sits inside it turns light
-              SizedBox(
-                width: _pillW,
-                height: _pillH,
-                child: Center(
-                  child: PressScale(
-                    pressed: p,
-                    down: 0.88,
-                    child: Ico(
-                      icon,
-                      size: 22,
-                      color: active && landed
-                          ? P.ground
-                          : (active ? P.ink : P.muted),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              SizedBox(
-                height: _labelH,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: tx(
-                      label,
-                      10,
-                      w: active ? w700 : w600,
-                      c: active ? accent : P.muted,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        builder: (_, _, _) => column,
       ),
     );
   }
+}
+
+/// Clips the accent copy of the tab row to the glass pill.
+class _PillClipper extends CustomClipper<Path> {
+  _PillClipper(this.shape);
+
+  final RRect shape;
+
+  @override
+  Path getClip(Size size) => Path()..addRRect(shape);
+
+  @override
+  bool shouldReclip(_PillClipper old) => old.shape != shape;
 }
 
 /// Compact player bar above the bottom navigation: cover, title and the
@@ -2077,85 +2236,96 @@ class MobileMiniPlayer extends StatelessWidget {
         ),
       ),
     );
-    return Container(
+    return SizedBox(
       height: height,
-      decoration: BoxDecoration(
-        color: P.floating,
-        border: Border(top: BorderSide(color: P.line)),
-      ),
-      child: Stack(
-        children: [
-          // Played part of the current song, as a thin line along the top edge
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: SizedBox(
-              height: 2,
-              child: ValueListenableBuilder<double>(
-                valueListenable: app.pos,
-                builder: (context, _, _) => LayoutBuilder(
-                  builder: (context, box) => Stack(
-                    children: [
-                      Positioned.fill(child: ColoredBox(color: P.hover)),
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: box.maxWidth * app.progress.clamp(0.0, 1.0),
-                        child: ColoredBox(color: accent),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 4, right: 4, top: 2),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Tap(
-                      key: const ValueKey('mmini-now'),
-                      tip: l.miniOpenNowPlaying,
-                      onTap: () => app.openNowPlaying(),
-                      onMenu: (p) =>
-                          showMenu(context, p, trackMenu(context, t)),
-                      builder: (_, h, p) => Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Row(
-                          children: [
-                            Cover(t.cover, w: 44, h: 44, r: 12),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  tx(t.title, 14, w: w700, c: P.ink),
-                                  const SizedBox(height: 3),
-                                  tx(t.artist, 12, w: w500, c: P.muted),
-                                ],
+      child: GlassPanel(
+        radius: 22,
+        sigma: 24,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 4, right: 4, top: 2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Tap(
+                        key: const ValueKey('mmini-now'),
+                        tip: l.miniOpenNowPlaying,
+                        onTap: () => app.openNowPlaying(),
+                        onMenu: (p) =>
+                            showMenu(context, p, trackMenu(context, t)),
+                        builder: (_, h, p) => Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Row(
+                            children: [
+                              // The played part of the song rings the cover
+                              ValueListenableBuilder<double>(
+                                valueListenable: app.pos,
+                                builder: (context, _, _) => _CoverRing(
+                                  cover: t.cover,
+                                  progress: app.progress.clamp(0.0, 1.0),
+                                ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    tx(t.title, 14, w: w700, c: P.ink),
+                                    const SizedBox(height: 3),
+                                    tx(t.artist, 12, w: w500, c: P.muted),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  ctl('previous', 22, l.actionPrev, app.prev),
-                  ctl(
-                    app.playing ? 'pause' : 'play',
-                    28,
-                    app.playing ? l.actionPause : l.actionPlay,
-                    app.togglePlay,
-                  ),
-                  ctl('next', 22, l.actionNext, app.next),
-                ],
+                    ctl('previous', 22, l.actionPrev, app.prev),
+                    ctl(
+                      app.playing ? 'pause' : 'play',
+                      28,
+                      app.playing ? l.actionPause : l.actionPlay,
+                      app.togglePlay,
+                    ),
+                    ctl('next', 22, l.actionNext, app.next),
+                  ],
+                ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ───────────── Now Playing: rises from the bottom ─────────────
+
+/// Cover with the played part of the song as a ring hugging its edge.
+class _CoverRing extends StatelessWidget {
+  const _CoverRing({required this.cover, required this.progress});
+
+  final String cover;
+  final double progress;
+
+  static const _side = 44.0;
+  static const _ring = 4.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: _side + _ring * 2,
+      height: _side + _ring * 2,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Cover(cover, w: _side, h: _side, r: 12),
+          Positioned.fill(
+            child: CustomPaint(painter: _RingPainter(progress: progress)),
           ),
         ],
       ),
@@ -2163,7 +2333,55 @@ class MobileMiniPlayer extends StatelessWidget {
   }
 }
 
-// ───────────── Now Playing: rises from the bottom ─────────────
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.progress});
+
+  final double progress;
+
+  /// Radius of the cover's corners, which the ring follows.
+  static const _radius = 12.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 2.5;
+    // The cover fills the box minus [_CoverRing._ring] on every side; the ring
+    // straddles that edge so it hugs the artwork.
+    final ring = Rect.fromLTRB(
+      _CoverRing._ring,
+      _CoverRing._ring,
+      size.width - _CoverRing._ring,
+      size.height - _CoverRing._ring,
+    );
+    // Built by hand (rather than RRect) so the path starts at the middle of the
+    // cover's top edge and runs clockwise from there.
+    final r = Radius.circular(_radius);
+    final path = Path()
+      ..moveTo(ring.center.dx, ring.top)
+      ..lineTo(ring.right - _radius, ring.top)
+      ..arcToPoint(Offset(ring.right, ring.top + _radius), radius: r)
+      ..lineTo(ring.right, ring.bottom - _radius)
+      ..arcToPoint(Offset(ring.right - _radius, ring.bottom), radius: r)
+      ..lineTo(ring.left + _radius, ring.bottom)
+      ..arcToPoint(Offset(ring.left, ring.bottom - _radius), radius: r)
+      ..lineTo(ring.left, ring.top + _radius)
+      ..arcToPoint(Offset(ring.left + _radius, ring.top), radius: r)
+      ..close();
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    // Track: the whole way round, faint
+    canvas.drawPath(path, paint..color = P.dark ? wa(0.14) : ba(0.08));
+    final played = progress.clamp(0.0, 1.0);
+    if (played <= 0) return;
+    final metric = path.computeMetrics().first;
+    paint.color = accent;
+    canvas.drawPath(metric.extractPath(0, metric.length * played), paint);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+}
 
 class NowPlayingHost extends StatefulWidget {
   const NowPlayingHost({super.key, required this.controller});

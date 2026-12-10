@@ -466,7 +466,7 @@ class _SearchResultsState extends State<SearchResults> {
     padding:
         padding ??
         (mobileLayout
-            ? const EdgeInsets.fromLTRB(16, 12, 16, 24)
+            ? EdgeInsets.fromLTRB(16, 12, 16, 24 + phoneChromeHeight(context))
             : const EdgeInsets.fromLTRB(40, 24, 40, 200)),
     itemCount: itemCount,
     itemBuilder: itemBuilder,
