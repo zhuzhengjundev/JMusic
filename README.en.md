@@ -23,11 +23,13 @@ This repository only supports Android.
 ## Features
 
 - **Local music**: scanned through MediaStore, with a directory walk as fallback; reads tags, folder cover art (`cover.jpg` / `folder.jpg` / `front.jpg` and friends) and sidecar `.lrc` / `.trans.lrc` lyrics. Supports MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, AIFF and APE.
-- **Background playback**: a foreground service and MediaSession keep the music going, with controls on the notification and the lock screen.
-- **Phone-first UI**: bottom navigation, menus that slide up from the bottom edge, immersive status bar, tap once to play.
-- **Playback**: gapless playback, ReplayGain normalization, a 10-band equalizer and a sleep timer.
-- **Multiple sources**: local music and plugin-provided sources are separate; Home, Search and playlists follow the current source.
-- **Looks**: album and Now Playing backgrounds take the cover's dominant color, with 6 accent colors to choose from.
+- **A library you can scan**: songs, albums, playlists and artists in four tabs, sorted by date added, title, artist or album, with a year scrubber on the right edge that jumps straight to the year you want.
+- **Discover and search**: a discover feed with playlist squares, listening history and charts, filterable by Chinese, Western, Japanese, pop, rock, folk and electronic styles; search keeps recent queries, recent results and hot searches, and leaves the keyboard down until you tap the field.
+- **Background playback**: a foreground service and MediaSession keep the music going, with controls on the notification and the lock screen, and the queue resumes where you left it.
+- **Phone-first UI**: bottom navigation, menus that slide up from the bottom edge, immersive status bar, tap once to play. Swipe the player between cover and lyrics, with the previous, current and next line plus a waveform that moves with the beat.
+- **Playback**: libmpv under the hood, with gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer; dragging the progress bar previews the position and only seeks when you let go.
+- **Multiple sources**: local music and plugin-provided sources are separate; Home, Search and playlists follow the current source, and installed plugins are managed apart from the ones you can still add, with the active source marked as in use.
+- **Looks**: three theme modes (follow the system, light, dark), album and Now Playing backgrounds taken from the cover's dominant color, 6 accent colors and 17 interface languages.
 
 ## Install
 

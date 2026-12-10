@@ -1,52 +1,52 @@
 export default {
   htmlLang: 'en',
-  title: 'JMusic — an open-source Android music player with plugin sources',
+  title: 'JMusic — an open-source Android music player with a local library and plugin sources',
   description:
-    'JMusic is an open-source Android music player: a MediaStore-built local library and plugin-powered online sources, with background playback, gapless playback, ReplayGain, a 10-band equalizer and a sleep timer. Swipe between cover and lyrics, switch light and dark themes, and let the interface take its colors from the album art.',
+    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, and a player you swipe between cover and lyrics. Background playback, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, light / dark / system themes, and colors taken from the album art.',
   keywords:
-    'JMusic,Android music player,open-source music player,local music player,online music source,plugin source,APK download,YesPlayMusic',
+    'JMusic,Android music player,open-source music player,local music player,local library,online music source,plugin source,APK download,YesPlayMusic',
   nav: { download: 'Download APK' },
   theme: { toDark: 'Switch to the dark theme', toLight: 'Switch to the light theme' },
   hero: {
-    tagline: 'An Android music player rewritten for phones: a local library out of the box, online sources through plugins.',
+    tagline: 'A local library out of the box, online sources through plugins: an Android player rebuilt for phones.',
     download: 'Download APK',
     github: 'GitHub',
     note: 'arm64 · debug-signed · GPL-3.0',
   },
   features: {
     label: 'FEATURES',
-    title: 'A desktop-class player, fitted to a phone',
+    title: 'A desktop-class player, rebuilt for phones',
     items: [
       {
         title: 'Local library',
-        body: 'MediaStore indexes your audio with a directory walk as a fallback, reading tags, folder artwork (cover / folder / front) and .lrc or .trans.lrc lyrics beside the track. MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, AIFF and APE all play.',
+        body: 'MediaStore indexes your audio with a directory walk as a fallback, reading tags, folder artwork (cover / folder / front) and .lrc or .trans.lrc lyrics beside the track. Songs, albums, playlists and artists are split into four tabs and sorted by date added, title, artist or album, with a year scrubber on the right edge that jumps straight to a year. MP3, FLAC, M4A, AAC, OGG, OPUS, WAV, AIFF and APE all play.',
+      },
+      {
+        title: 'Discover and search',
+        body: 'Discover gathers playlist squares, listening history and charts into one feed, filtered by Chinese, Western, Japanese, pop, rock, folk and electronic styles. Search keeps recent queries, recent results and hot searches, and leaves the keyboard down until you tap the field.',
+      },
+      {
+        title: 'A player built for thumbs',
+        body: 'Tap a track and it plays. Swipe the player between cover and lyrics; the cover page keeps the previous, current and next line plus a waveform that moves with the beat. Dragging the progress bar previews the position and only seeks when you let go.',
       },
       {
         title: 'Playback that survives',
-        body: 'A foreground service with MediaSession keeps controls in the notification shade, on the lock screen and on Bluetooth headsets; playback continues when the app is backgrounded, locked or swiped away, and the queue picks up where you left it.',
+        body: 'A foreground service with MediaSession keeps controls in the notification shade, on the lock screen and on Bluetooth headsets; playback continues when the app is backgrounded, locked or swiped away, and the queue picks up where you left it. The libmpv engine handles gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer.',
       },
       {
-        title: 'Built for thumbs',
-        body: 'Bottom navigation, bottom sheets, and a queue sheet you can open and pick from in one tap. Swipe the player between cover and lyrics, with the previous, current and next line kept on the cover page and scrolling in time with the track.',
+        title: 'Plugin sources',
+        body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically.',
       },
       {
-        title: 'Playback engine',
-        body: 'Rendered by mpv: gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer. Dragging the progress bar previews the position and only seeks when you let go.',
-      },
-      {
-        title: 'Plugin sandbox',
-        body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; multiple sources are verified link by link and swapped automatically.',
-      },
-      {
-        title: 'Light and dark',
-        body: 'One tap switches themes, and the system bars follow along. Backgrounds come from the current cover color, with six accent colors and seventeen interface languages.',
+        title: 'Look and feel',
+        body: 'Light, dark or follow the system, with the status and navigation bar icons flipping along. Backgrounds come from the current cover color, with six accent colors and seventeen interface languages, and layouts that hold up when the copy runs long.',
       },
     ],
   },
   shots: {
     label: 'SCREENSHOTS',
     title: 'What it looks like',
-    lead: 'Eight screens, from the daily feed to the player, plugins and settings.',
+    lead: 'Eight screens: home, album, player and lyrics, search, settings, plugins and about.',
     items: [
       'Home',
       'Album',

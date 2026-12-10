@@ -1,53 +1,53 @@
 export default {
   htmlLang: 'zh-CN',
-  title: 'JMusic 音乐播放器 — 开源的安卓（Android）音乐播放器，支持插件音源',
+  title: 'JMusic 音乐播放器 — 开源的安卓（Android）音乐播放器，本地曲库 + 插件音源',
   description:
-    'JMusic 是一款开源的安卓（Android）音乐播放器：MediaStore 扫描本地曲库、插件沙箱接入在线音源，支持后台播放、无缝播放、ReplayGain、10 段均衡器与睡眠定时；左右滑动切换封面与歌词，亮色与暗色主题一键切换，界面跟随封面取色。',
+    'JMusic 是一款开源的安卓（Android）音乐播放器：本地曲库自动建索引，在线音源由插件沙箱接入；首页每日推荐、发现页歌单广场与排行榜、音乐库年份时间线，播放页左右滑动切换封面与歌词，支持后台播放、无缝衔接、ReplayGain、10 段均衡器与睡眠定时，亮色、暗色与跟随系统三种主题，界面随封面取色。',
   // Kept for Baidu, which still reads the keywords tag; the engines that matter rank on the copy itself
   keywords:
-    'JMusic,安卓音乐播放器,Android 音乐播放器,开源音乐播放器,本地音乐播放器,在线音源,插件音源,APK 下载,YesPlayMusic',
+    'JMusic,安卓音乐播放器,Android 音乐播放器,开源音乐播放器,本地音乐播放器,本地曲库,在线音源,插件音源,APK 下载,YesPlayMusic',
   nav: { download: '下载 APK' },
   theme: { toDark: '切换到暗色主题', toLight: '切换到亮色主题' },
   hero: {
-    tagline: '为手机重写的 Android 音乐播放器：本地曲库即开即用，在线音源由插件接入。',
+    tagline: '本地曲库开箱即用，在线音源交给插件：一个按手机重做的 Android 音乐播放器。',
     download: '下载 APK',
     github: 'GitHub',
     note: 'arm64 · 调试证书签名 · GPL-3.0 开源',
   },
   features: {
     label: 'FEATURES',
-    title: '把一个桌面级播放器塞进手机',
+    title: '桌面级播放器，重做成手机该有的样子',
     items: [
       {
         title: '本地曲库',
-        body: 'MediaStore 建索引、目录遍历兜底；读取标签、文件夹封面（cover / folder / front）与同名 .lrc、.trans.lrc 歌词。MP3、FLAC、M4A、AAC、OGG、OPUS、WAV、AIFF、APE 全都能播。',
+        body: 'MediaStore 建索引、目录遍历兜底，标签、文件夹封面（cover / folder / front）和同名 .lrc、.trans.lrc 歌词都能读。歌曲、专辑、歌单、艺人四个分类，可按加入时间、标题、艺人、专辑排序；列表右侧常驻年份时间线，一拖就跳到想找的那一年。MP3、FLAC、M4A、AAC、OGG、OPUS、WAV、AIFF、APE 全都能放。',
+      },
+      {
+        title: '发现与搜索',
+        body: '发现页把歌单广场、听歌记录和排行榜收在一起，华语、欧美、日语、流行、摇滚、民谣、电子按风格筛。搜索页保留最近搜索、最近搜索结果与热门搜索，进入时不会自动弹键盘。',
+      },
+      {
+        title: '为拇指重做的播放页',
+        body: '点歌即播，播放页左右滑动切换封面与歌词；封面页常驻上一句、当前句、下一句三行歌词，配一条随节奏起伏的声波。进度条拖动先预览，松手才真正跳转。',
       },
       {
         title: '后台不断播',
-        body: '前台服务加 MediaSession，通知栏、锁屏、蓝牙耳机都能控制；切到后台、锁屏甚至划掉界面都会继续播放，回到 App 时进度和队列原地恢复。',
+        body: '前台服务加 MediaSession，通知栏、锁屏和蓝牙耳机都能控制；切后台、锁屏甚至划掉界面都会继续播放，回来时进度与队列原地恢复。libmpv 内核负责无缝衔接、ReplayGain 音量归一、10 段均衡器与睡眠定时。',
       },
       {
-        title: '为拇指重做的交互',
-        body: '底部导航、底部弹出菜单，播放队列点开就是整张列表，选歌即切。播放页左右滑动切换封面与歌词，封面页常驻上一句、当前句、下一句三行歌词，跟随节奏滚动。',
+        title: '插件音源',
+        body: '在线音源全部来自插件：跑在 QuickJS 沙箱里，manifest 声明能访问哪些网站、本地通道与外部程序。官方插件一键安装，第三方插件粘链接或装本地包；已安装与去安装分开管理，启用的音源标出「正在使用」，多个音源逐条校验直链并自动切换。',
       },
       {
-        title: '播放内核',
-        body: 'mpv 后台渲染，无缝衔接、ReplayGain 音量归一、10 段均衡器、睡眠定时；拖动进度条即时预览，松手才真正跳转。',
-      },
-      {
-        title: '插件沙箱音源',
-        body: '在线音源全部来自插件：跑在 QuickJS 沙箱里，manifest 声明可见的网络、本地通道与外部程序。官方插件一键安装，第三方插件粘链接或装本地包；多音源逐条校验直链并自动切换。',
-      },
-      {
-        title: '亮暗双主题',
-        body: '亮色与暗色一键切换，系统栏图标随主题翻转；页面背景取自封面主色，6 种强调色、17 种界面语言，中英文一键换。',
+        title: '外观与主题',
+        body: '亮色、暗色或跟随系统，切换时状态栏与导航栏图标同步翻转；页面背景取自封面主色，6 种强调色、17 种界面语言，中英文一键切换，长文案也不会把按钮撑破。',
       },
     ],
   },
   shots: {
     label: 'SCREENSHOTS',
     title: '在手机上长这样',
-    lead: '八个界面：从每日推荐一路到播放页、插件与设置。',
+    lead: '八个界面：从首页、专辑到播放页、歌词、搜索、设置、插件与关于。',
     items: [
       '首页',
       '专辑',
