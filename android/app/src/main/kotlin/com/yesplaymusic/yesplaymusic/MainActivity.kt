@@ -6,9 +6,11 @@ import android.content.pm.PackageManager
 import android.media.audiofx.Visualizer
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
+import android.window.OnBackInvokedDispatcher
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +38,23 @@ class MainActivity : FlutterActivity() {
 
     private fun granted(): Boolean =
         checkSelfPermission(audioPermission) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * Apps targeting SDK 35 and up get predictive back by default, and from
+     * Android 15 on the system never calls onBackPressed() for those apps: the
+     * gesture is delivered to the back-invoked dispatcher instead. Without a
+     * callback here the swipe fell through to the system default, which sent the
+     * whole task to the background with Now Playing still open.
+     */
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            ) { onBackPressed() }
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
