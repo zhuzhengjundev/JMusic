@@ -1961,20 +1961,26 @@ class AppState extends ChangeNotifier {
     await Future.wait([
       part('tracks', () async {
         if (!whole && !s.can(Op.liked)) return;
-        await pages<Track>((offset) async {
-          if (whole) {
-            final r = await s.library(m.SearchKind.tracks, offset: offset);
+        await pages<Track>(
+          (offset) async {
+            if (whole) {
+              final r = await s.library(m.SearchKind.tracks, offset: offset);
+              return (
+                r.tracks.map((t) => Track.of(t.withSource(s.id))).toList(),
+                r.more,
+              );
+            }
+            final r = await s.liked(offset: offset);
             return (
               r.tracks.map((t) => Track.of(t.withSource(s.id))).toList(),
               r.more,
             );
-          }
-          final r = await s.liked(offset: offset);
-          return (
-            r.tracks.map((t) => Track.of(t.withSource(s.id))).toList(),
-            r.more,
-          );
-        }, (v) => lib.tracks = v);
+          },
+          (v) {
+            lib.tracks = v;
+            checkLiked(v);
+          },
+        );
       }),
       part('albums', () async {
         if (s.id == 'local') {
@@ -2031,6 +2037,13 @@ class AppState extends ChangeNotifier {
         ]);
     Track track(m.Json j) => Track.of(m.Track.fromJson(j).withSource(s.id));
     Album album(m.Json j) => _shelfAlbum(s.id, m.Album.fromJson(j));
+
+    // The library rows draw a heart from [liked], so ask the source which of
+    // these songs are liked as soon as they land.
+    void showTracks(List<Track> items) {
+      lib.tracks = items;
+      checkLiked(items);
+    }
 
     Future<void> snap<T>(
       String name,
@@ -2105,7 +2118,7 @@ class AppState extends ChangeNotifier {
           params: const {'kind': 'tracks'},
           field: 'tracks',
           parse: track,
-          show: (items) => lib.tracks = items,
+          show: showTracks,
         )
       else if (s.can(Op.liked))
         snap(
@@ -2113,7 +2126,7 @@ class AppState extends ChangeNotifier {
           Op.liked,
           field: 'tracks',
           parse: track,
-          show: (items) => lib.tracks = items,
+          show: showTracks,
         ),
       if (whole || s.can(Op.savedAlbums))
         snap(

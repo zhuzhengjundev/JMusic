@@ -26,6 +26,35 @@ class _LikeSource extends Source {
   }
 }
 
+/// A streaming-style source whose library is its liked songs.
+class _LikedLibrarySource extends Source {
+  @override
+  final info = const m.SourceInfo(id: 'library-likes', name: 'Library Likes');
+
+  @override
+  final ops = {Op.liked, Op.savedAlbums, Op.isLiked};
+
+  final asked = <String>[];
+
+  @override
+  Future<m.TrackPage> liked({int offset = 0}) async => m.TrackPage(
+    tracks: const [
+      m.Track(id: 's1', name: 'Song 1', duration: 1000),
+      m.Track(id: 's2', name: 'Song 2', duration: 1000),
+    ],
+    more: false,
+  );
+
+  @override
+  Future<List<m.Album>> savedAlbums({int offset = 0}) async => const [];
+
+  @override
+  Future<Map<String, bool>> isLiked(List<String> ids) async {
+    asked.addAll(ids);
+    return {for (final id in ids) id: true};
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -68,5 +97,18 @@ void main() {
     expect(src.calls, [true, true]);
     src.pending.last.complete();
     await pumpEventQueue();
+  });
+
+  test('加载音乐库时向音源询问收藏状态', () async {
+    final source = _LikedLibrarySource();
+    app.sources.add(source);
+    app.clearQueue();
+    app.setSource('library-likes');
+    final lib = app.library!;
+    await pumpEventQueue();
+
+    expect(lib.tracks.map((t) => t.ref!.id), ['s1', 's2']);
+    expect(app.liked, containsAll(lib.tracks.map((t) => t.key)));
+    expect(source.asked, ['s1', 's2']);
   });
 }
