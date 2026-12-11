@@ -145,14 +145,21 @@ class TextTabs extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.gap = 20,
+    this.variants,
   });
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
   final double gap;
 
+  /// Other texts a tab can show, such as the opposite sort direction. Each slot
+  /// is then as wide as its widest variant, so switching tabs or flipping a
+  /// label moves the underline without shifting the rest of the row.
+  final List<List<String>>? variants;
+
   @override
   Widget build(BuildContext context) {
+    final style = ts(13, w: w700, f: F.semi);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -165,15 +172,33 @@ class TextTabs extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AnimatedDefaultTextStyle(
-                    duration: fast,
-                    style: ts(
-                      13,
-                      w: w700,
-                      f: F.semi,
-                      c: i == selected ? P.ink : (h ? P.muted : P.faint),
-                    ),
-                    child: CjkText(labels[i]),
+                  Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [
+                      AnimatedDefaultTextStyle(
+                        duration: fast,
+                        style: ts(
+                          13,
+                          w: w700,
+                          f: F.semi,
+                          c: i == selected ? P.ink : (h ? P.muted : P.faint),
+                        ),
+                        child: CjkText(labels[i]),
+                      ),
+                      // Invisible copies of the other labels this tab can show
+                      // keep its width fixed
+                      for (final variant in variants?[i] ?? const <String>[])
+                        if (variant != labels[i])
+                          ExcludeSemantics(
+                            child: Opacity(
+                              opacity: 0,
+                              child: DefaultTextStyle(
+                                style: style,
+                                child: CjkText(variant),
+                              ),
+                            ),
+                          ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   AnimatedOpacity(

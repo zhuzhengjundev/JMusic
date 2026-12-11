@@ -289,8 +289,10 @@ class _PlaylistPageState extends State<PlaylistPage> {
     return _baseRowsCache = rows;
   }
 
-  String get _tracksRestorationKey =>
-      '${widget.restorationKey}|sort|$_sort|${_sortDescending ? 'desc' : 'asc'}';
+  /// One scroll memory per playlist, not per sort: switching the sort has to
+  /// leave the list (and the strip above it) exactly where it is, and a key that
+  /// changed with the sort made `retune` restore the other key's offset.
+  String get _tracksRestorationKey => '${widget.restorationKey}|tracks';
 
   void _chooseSort(int index) {
     setState(() {
@@ -582,6 +584,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                     const Spacer(),
                     TextTabs(
                       labels: _sortLabels(l),
+                      variants: _sortVariants(l),
                       selected: _sort,
                       onChanged: _chooseSort,
                     ),
@@ -714,7 +717,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
       final cover = _coverRect;
       final title = _titleRect;
       final desc = _descRect;
-      final c = _measure(_coverKey, off);
+      final c = _measureCover(off);
       final t = _measure(_titleKey, off);
       final s = _measure(_descKey, off);
       final tools = _measureTools();
@@ -733,6 +736,17 @@ class _PlaylistPageState extends State<PlaylistPage> {
         if (tools != null) _toolsH = tools;
       });
     });
+  }
+
+  /// The cover is the first row of the list, so it always starts the content at
+  /// [_cardTop]. A rect that starts anywhere else was measured with an offset
+  /// the layout had not applied yet — a restored scroll position is applied by a
+  /// post-frame jump — and caching it would draw the morphing header that far
+  /// from the card it belongs to.
+  Rect? _measureCover(double off) {
+    final rect = _measure(_coverKey, off);
+    if (rect == null || (rect.top - _cardTop).abs() >= 1.5) return null;
+    return Rect.fromLTWH(rect.left, _cardTop, rect.width, rect.height);
   }
 
   /// Height the tools strip lays out at, whatever the locale's tab labels are.
@@ -754,6 +768,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
     l.sortDefault,
     _sort == 1 && _sortDescending ? l.sortTitleZA : l.sortTitleAZ,
     _sort == 2 && _sortDescending ? l.sortAlbumZA : l.sortAlbumAZ,
+  ];
+
+  /// Every label each sort tab can show, so flipping a direction doesn't resize
+  /// the tab and shift the strip around it.
+  List<List<String>> _sortVariants(AppLocalizations l) => [
+    [l.sortDefault],
+    [l.sortTitleAZ, l.sortTitleZA],
+    [l.sortAlbumAZ, l.sortAlbumZA],
   ];
 
   Widget _phone(BuildContext context, List<_PlEntry> rows) {
@@ -1197,6 +1219,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
           scrollDirection: Axis.horizontal,
           child: TextTabs(
             labels: _sortLabels(l),
+            variants: _sortVariants(l),
             selected: _sort,
             onChanged: _chooseSort,
             gap: 24,
