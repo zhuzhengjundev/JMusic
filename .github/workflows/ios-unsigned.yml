@@ -21,7 +21,15 @@ jobs:
         run: flutter create --platforms=ios --org com.yesplaymusic --project-name yesplaymusic .
       - run: flutter pub get
       - name: Build (unsigned)
-        run: flutter build ios --release --no-codesign
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign -v 2>&1 | tee ios-build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-build-log
+          path: ios-build.log
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
