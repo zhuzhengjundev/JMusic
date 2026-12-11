@@ -2237,6 +2237,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get importPlaylistDefaultName => 'Danh sách phát đã nhập';
 
   @override
+  String get importPlaylistNameHint => 'Nhập tên danh sách phát';
+
+  @override
   String get importPlaylistMatch => 'Bắt đầu ghép';
 
   @override

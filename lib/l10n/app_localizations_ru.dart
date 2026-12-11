@@ -2246,6 +2246,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get importPlaylistDefaultName => 'Импортированный плейлист';
 
   @override
+  String get importPlaylistNameHint => 'Введите название плейлиста';
+
+  @override
   String get importPlaylistMatch => 'Сопоставить';
 
   @override

@@ -674,6 +674,7 @@
   "importPlaylistPickFile": "Scegli file",
   "importPlaylistName": "Nome della playlist",
   "importPlaylistDefaultName": "Playlist importata",
+  "importPlaylistNameHint": "Inserisci il nome della playlist",
   "importPlaylistMatch": "Abbina",
   "importPlaylistRematch": "Abbina di nuovo",
   "importPlaylistLoading": "Caricamento brani",

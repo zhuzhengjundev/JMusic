@@ -674,6 +674,7 @@
   "importPlaylistPickFile": "Chọn tệp",
   "importPlaylistName": "Tên danh sách phát",
   "importPlaylistDefaultName": "Danh sách phát đã nhập",
+  "importPlaylistNameHint": "Nhập tên danh sách phát",
   "importPlaylistMatch": "Bắt đầu ghép",
   "importPlaylistRematch": "Ghép lại",
   "importPlaylistLoading": "Đang tải bài hát",

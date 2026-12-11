@@ -3928,6 +3928,12 @@ abstract class AppLocalizations {
   /// **'导入歌单'**
   String get importPlaylistDefaultName;
 
+  /// Placeholder of the playlist name field in the match sheet
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入歌单名称'**
+  String get importPlaylistNameHint;
+
   /// Button that starts matching the pasted songs against the source
   ///
   /// In zh, this message translates to:

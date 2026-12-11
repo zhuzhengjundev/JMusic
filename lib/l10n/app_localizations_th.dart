@@ -2222,6 +2222,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get importPlaylistDefaultName => 'เพลย์ลิสต์ที่นำเข้า';
 
   @override
+  String get importPlaylistNameHint => 'ป้อนชื่อเพลย์ลิสต์';
+
+  @override
   String get importPlaylistMatch => 'เริ่มจับคู่';
 
   @override

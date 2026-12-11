@@ -674,6 +674,7 @@
   "importPlaylistPickFile": "Dosya seç",
   "importPlaylistName": "Çalma listesi adı",
   "importPlaylistDefaultName": "İçe aktarılan çalma listesi",
+  "importPlaylistNameHint": "Çalma listesi adı girin",
   "importPlaylistMatch": "Eşleştir",
   "importPlaylistRematch": "Yeniden eşleştir",
   "importPlaylistLoading": "Şarkılar yükleniyor",

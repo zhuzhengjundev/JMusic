@@ -662,6 +662,7 @@
   "importPlaylistPickFile": "選擇檔案",
   "importPlaylistName": "歌單名稱",
   "importPlaylistDefaultName": "匯入歌單",
+  "importPlaylistNameHint": "請輸入歌單名稱",
   "importPlaylistMatch": "開始比對",
   "importPlaylistRematch": "重新比對",
   "importPlaylistLoading": "載入歌單中",

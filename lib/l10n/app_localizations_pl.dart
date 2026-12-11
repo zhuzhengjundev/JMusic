@@ -2257,6 +2257,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get importPlaylistDefaultName => 'Zaimportowana playlista';
 
   @override
+  String get importPlaylistNameHint => 'Wpisz nazwę playlisty';
+
+  @override
   String get importPlaylistMatch => 'Dopasuj';
 
   @override

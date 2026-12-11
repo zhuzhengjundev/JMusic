@@ -2199,6 +2199,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importPlaylistDefaultName => '가져온 플레이리스트';
 
   @override
+  String get importPlaylistNameHint => '플레이리스트 이름 입력';
+
+  @override
   String get importPlaylistMatch => '매칭 시작';
 
   @override

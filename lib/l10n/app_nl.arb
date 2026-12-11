@@ -674,6 +674,7 @@
   "importPlaylistPickFile": "Bestand kiezen",
   "importPlaylistName": "Naam afspeellijst",
   "importPlaylistDefaultName": "Geïmporteerde afspeellijst",
+  "importPlaylistNameHint": "Voer een naam voor de afspeellijst in",
   "importPlaylistMatch": "Koppelen",
   "importPlaylistRematch": "Opnieuw koppelen",
   "importPlaylistLoading": "Nummers laden",

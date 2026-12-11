@@ -2184,6 +2184,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importPlaylistDefaultName => '导入歌单';
 
   @override
+  String get importPlaylistNameHint => '请输入歌单名称';
+
+  @override
   String get importPlaylistMatch => '开始匹配';
 
   @override
@@ -4424,6 +4427,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get importPlaylistDefaultName => '匯入歌單';
+
+  @override
+  String get importPlaylistNameHint => '請輸入歌單名稱';
 
   @override
   String get importPlaylistMatch => '開始比對';

@@ -662,6 +662,7 @@
   "importPlaylistPickFile": "ファイルを選択",
   "importPlaylistName": "プレイリスト名",
   "importPlaylistDefaultName": "インポートしたプレイリスト",
+  "importPlaylistNameHint": "プレイリスト名を入力",
   "importPlaylistMatch": "照合する",
   "importPlaylistRematch": "もう一度照合",
   "importPlaylistLoading": "曲を読み込み中",

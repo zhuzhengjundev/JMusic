@@ -674,6 +674,7 @@
   "importPlaylistPickFile": "เลือกไฟล์",
   "importPlaylistName": "ชื่อเพลย์ลิสต์",
   "importPlaylistDefaultName": "เพลย์ลิสต์ที่นำเข้า",
+  "importPlaylistNameHint": "ป้อนชื่อเพลย์ลิสต์",
   "importPlaylistMatch": "เริ่มจับคู่",
   "importPlaylistRematch": "จับคู่ใหม่",
   "importPlaylistLoading": "กำลังโหลดเพลง",

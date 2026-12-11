@@ -2198,6 +2198,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importPlaylistDefaultName => 'インポートしたプレイリスト';
 
   @override
+  String get importPlaylistNameHint => 'プレイリスト名を入力';
+
+  @override
   String get importPlaylistMatch => '照合する';
 
   @override

@@ -674,6 +674,7 @@
   "importPlaylistPickFile": "Pilih file",
   "importPlaylistName": "Nama playlist",
   "importPlaylistDefaultName": "Playlist impor",
+  "importPlaylistNameHint": "Masukkan nama playlist",
   "importPlaylistMatch": "Cocokkan",
   "importPlaylistRematch": "Cocokkan ulang",
   "importPlaylistLoading": "Memuat lagu",

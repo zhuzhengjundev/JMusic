@@ -1589,6 +1589,8 @@
   "@importPlaylistName": {"description": "Label above the text field for the name of the playlist being created"},
   "importPlaylistDefaultName": "导入歌单",
   "@importPlaylistDefaultName": {"description": "Default playlist name used when the name field is empty"},
+  "importPlaylistNameHint": "请输入歌单名称",
+  "@importPlaylistNameHint": {"description": "Placeholder of the playlist name field in the match sheet"},
   "importPlaylistMatch": "开始匹配",
   "@importPlaylistMatch": {"description": "Button that starts matching the pasted songs against the source"},
   "importPlaylistRematch": "重新匹配",

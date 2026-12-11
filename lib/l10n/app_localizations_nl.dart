@@ -2254,6 +2254,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importPlaylistDefaultName => 'Geïmporteerde afspeellijst';
 
   @override
+  String get importPlaylistNameHint => 'Voer een naam voor de afspeellijst in';
+
+  @override
   String get importPlaylistMatch => 'Koppelen';
 
   @override

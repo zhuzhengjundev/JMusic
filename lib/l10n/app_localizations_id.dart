@@ -2238,6 +2238,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get importPlaylistDefaultName => 'Playlist impor';
 
   @override
+  String get importPlaylistNameHint => 'Masukkan nama playlist';
+
+  @override
   String get importPlaylistMatch => 'Cocokkan';
 
   @override

@@ -662,6 +662,7 @@
   "importPlaylistPickFile": "파일 선택",
   "importPlaylistName": "플레이리스트 이름",
   "importPlaylistDefaultName": "가져온 플레이리스트",
+  "importPlaylistNameHint": "플레이리스트 이름 입력",
   "importPlaylistMatch": "매칭 시작",
   "importPlaylistRematch": "다시 매칭",
   "importPlaylistLoading": "곡 불러오는 중",

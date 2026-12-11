@@ -662,6 +662,7 @@
   "importPlaylistPickFile": "Выбрать файл",
   "importPlaylistName": "Название плейлиста",
   "importPlaylistDefaultName": "Импортированный плейлист",
+  "importPlaylistNameHint": "Введите название плейлиста",
   "importPlaylistMatch": "Сопоставить",
   "importPlaylistRematch": "Сопоставить заново",
   "importPlaylistLoading": "Загрузка песен",

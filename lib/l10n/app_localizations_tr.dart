@@ -2239,6 +2239,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get importPlaylistDefaultName => 'İçe aktarılan çalma listesi';
 
   @override
+  String get importPlaylistNameHint => 'Çalma listesi adı girin';
+
+  @override
   String get importPlaylistMatch => 'Eşleştir';
 
   @override

@@ -143,13 +143,16 @@ class _ImportPlaylistPageState extends State<ImportPlaylistPage> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Btn(
-                    label: l.importPlaylistMatch,
-                    icon: 'search',
-                    kind: BtnKind.accent,
-                    expand: true,
-                    enabled: supported,
-                    onTap: _open,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _list,
+                    builder: (_, value, _) => Btn(
+                      label: l.importPlaylistMatch,
+                      icon: 'search',
+                      kind: BtnKind.accent,
+                      expand: true,
+                      enabled: supported && value.text.trim().isNotEmpty,
+                      onTap: _open,
+                    ),
                   ),
                 ),
               ],
@@ -420,7 +423,7 @@ class _ImportDialogState extends State<_ImportDialog> {
                         child: InputBox(
                           controller: _name,
                           focusNode: _nameFocus,
-                          placeholder: l.importPlaylistDefaultName,
+                          placeholder: l.importPlaylistNameHint,
                           size: 14,
                         ),
                       ),
