@@ -1811,23 +1811,34 @@ class _PhoneHeader extends StatelessWidget {
                       'chevron-down',
                       l.actionCollapse,
                       app.closeNowPlaying,
+                      size: 20,
+                      glass: true,
                     ),
                     const Spacer(),
                     _PhoneIcon(
                       app.isLiked ? 'heart-filled' : 'heart',
                       app.isLiked ? l.actionUnlike : l.actionLike,
                       app.toggleLike,
+                      size: 20,
+                      glass: true,
                       color: app.isLiked ? heart : wa(0.85),
                     ),
                     Builder(
-                      builder: (ctx) => _PhoneIcon('more', l.actionMore, () {
-                        final box = ctx.findRenderObject() as RenderBox;
-                        showMenu(
-                          ctx,
-                          box.localToGlobal(Offset(0, box.size.height + 4)),
-                          npMoreMenu(ctx),
-                        );
-                      }, color: wa(0.85)),
+                      builder: (ctx) => _PhoneIcon(
+                        'more',
+                        l.actionMore,
+                        () {
+                          final box = ctx.findRenderObject() as RenderBox;
+                          showMenu(
+                            ctx,
+                            box.localToGlobal(Offset(0, box.size.height + 4)),
+                            npMoreMenu(ctx),
+                          );
+                        },
+                        size: 20,
+                        glass: true,
+                        color: wa(0.85),
+                      ),
                     ),
                   ],
                 ),
@@ -2312,6 +2323,16 @@ class _BeatBarsPainter extends CustomPainter {
   bool shouldRepaint(_BeatBarsPainter old) => false;
 }
 
+/// The play-mode button's icon, and the label its toast repeats.
+({String icon, String tip}) _playMode(AppState app, AppLocalizations l) =>
+    app.shuffle
+    ? (icon: 'shuffle', tip: l.miniShuffleOn)
+    : switch (app.repeatMode) {
+        LoopMode.off => (icon: 'repeat', tip: l.miniRepeatOff),
+        LoopMode.all => (icon: 'repeat', tip: l.miniRepeatOn),
+        LoopMode.one => (icon: 'repeat-one', tip: l.miniRepeatOne),
+      };
+
 class _PhoneControls extends StatelessWidget {
   const _PhoneControls();
 
@@ -2320,13 +2341,7 @@ class _PhoneControls extends StatelessWidget {
     final app = context.app;
     final l = context.l10n;
     // One button for the play mode: it cycles through the modes on tap
-    final mode = app.shuffle
-        ? (icon: 'shuffle', tip: l.miniShuffleOn)
-        : switch (app.repeatMode) {
-            LoopMode.off => (icon: 'repeat', tip: l.miniRepeatOff),
-            LoopMode.all => (icon: 'repeat', tip: l.miniRepeatOn),
-            LoopMode.one => (icon: 'repeat-one', tip: l.miniRepeatOne),
-          };
+    final mode = _playMode(app, l);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 22),
       child: Column(
@@ -2339,11 +2354,21 @@ class _PhoneControls extends StatelessWidget {
               _PhoneIcon(
                 mode.icon,
                 mode.tip,
-                () => _cycleMode(app),
+                () {
+                  _cycleMode(app);
+                  // Say which mode is on now: the icon alone is easy to misread
+                  showToast(_playMode(app, l).tip);
+                },
                 size: 20,
                 color: white,
               ),
-              _PhoneIcon('previous', l.actionPrev, app.prev, size: 30),
+              _PhoneIcon(
+                'previous',
+                l.actionPrev,
+                app.prev,
+                size: 30,
+                glass: true,
+              ),
               Tap(
                 key: const ValueKey('np-phone-play'),
                 tip: app.playing ? l.actionPause : l.actionPlay,
@@ -2356,19 +2381,27 @@ class _PhoneControls extends StatelessWidget {
                     width: 60,
                     height: 60,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      color: white,
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
+                      color: wa(p ? 0.24 : (h ? 0.18 : 0.12)),
+                      border: Border.all(color: wa(0.24), width: 0.8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: ba(0.22),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
                     child: Ico(
                       app.playing ? 'pause' : 'play',
                       size: 30,
-                      color: darkInk,
+                      color: white,
                     ),
                   ),
                 ),
               ),
-              _PhoneIcon('next', l.actionNext, app.next, size: 30),
+              _PhoneIcon('next', l.actionNext, app.next, size: 30, glass: true),
               _PhoneIcon(
                 'queue',
                 l.miniQueue,
@@ -2458,64 +2491,74 @@ class _QueueSheet extends StatelessWidget {
               offset: Offset(0, (1 - t) * 40),
               child: Opacity(opacity: t, child: child),
             ),
-            child: Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.62,
-              ),
-              decoration: BoxDecoration(
-                color: P.floating,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
+            child: GlassSheet(
+              child: Container(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.62,
                 ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 10),
-                  Container(
-                    width: 36,
-                    height: 4,
-                    decoration: squircle(2, color: P.line),
+                decoration: BoxDecoration(
+                  // Frosted, not solid: the page's colours show through the blur
+                  color: P.dark
+                      ? const Color(0xB81C1C1F)
+                      : const Color(0xABFFFFFF),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 8, 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: tx(l.miniQueue, 16, w: w800, c: P.ink),
-                        ),
-                        _PhoneIcon(
-                          'close',
-                          l.actionClose,
-                          onClose,
-                          size: 20,
-                          color: P.muted,
-                        ),
-                      ],
+                  // A lit top edge is what makes a pane read as glass rather
+                  // than as a washed-out solid
+                  border: Border(
+                    top: BorderSide(color: P.dark ? wa(0.16) : wa(0.9)),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 10),
+                    Container(
+                      width: 36,
+                      height: 4,
+                      decoration: squircle(2, color: P.line),
                     ),
-                  ),
-                  if (app.queue.isEmpty)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottom),
-                      child: tx(l.npQueueEmpty, 14, w: w600, c: P.faint),
-                    )
-                  else
-                    Flexible(
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        padding: EdgeInsets.only(top: 4, bottom: 8 + bottom),
-                        itemCount: app.queue.length,
-                        itemBuilder: (context, i) => _QueueRow(
-                          track: app.queue[i],
-                          current: i == app.index,
-                          onTap: () {
-                            onClose();
-                            app.playQueueAt(i);
-                          },
-                        ),
+                      padding: const EdgeInsets.fromLTRB(20, 10, 8, 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: tx(l.miniQueue, 16, w: w800, c: P.ink),
+                          ),
+                          _PhoneIcon(
+                            'close',
+                            l.actionClose,
+                            onClose,
+                            size: 20,
+                            color: P.muted,
+                          ),
+                        ],
                       ),
                     ),
-                ],
+                    if (app.queue.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottom),
+                        child: tx(l.npQueueEmpty, 14, w: w600, c: P.faint),
+                      )
+                    else
+                      Flexible(
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.only(top: 4, bottom: 8 + bottom),
+                          itemCount: app.queue.length,
+                          itemBuilder: (context, i) => _QueueRow(
+                            track: app.queue[i],
+                            current: i == app.index,
+                            onTap: () {
+                              onClose();
+                              app.playQueueAt(i);
+                            },
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -2667,12 +2710,17 @@ class _PhoneIcon extends StatelessWidget {
     this.onTap, {
     this.size = 22,
     this.color,
+    this.glass = false,
   });
 
   final String icon, tip;
   final VoidCallback onTap;
   final double size;
   final Color? color;
+
+  /// Sets the icon on a frosted disc, for buttons that stay over the page's
+  /// colour instead of sitting in the controls row with the transport keys.
+  final bool glass;
 
   @override
   Widget build(BuildContext context) {
@@ -2681,17 +2729,43 @@ class _PhoneIcon extends StatelessWidget {
       tip: tip,
       tipOnCover: true,
       onTap: onTap,
-      builder: (_, h, p) => SizedBox(
-        width: 44,
-        height: 44,
-        child: Center(
-          child: PressScale(
-            pressed: p,
-            down: 0.86,
-            child: Ico(icon, size: size, color: color ?? white),
+      builder: (_, h, p) {
+        // Glass sizes the disc to its icon, so the transport keys get the same
+        // pane as the buttons in the header
+        final disc = size + 18;
+        return SizedBox(
+          width: glass ? disc + 6 : 44,
+          height: glass ? disc + 6 : 44,
+          child: Center(
+            child: PressScale(
+              pressed: p,
+              down: 0.86,
+              child: glass
+                  ? Container(
+                      width: disc,
+                      height: disc,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: wa(p ? 0.24 : (h ? 0.18 : 0.12)),
+                        // Rim and drop shadow, so the disc reads as glass on the
+                        // flat colour behind it
+                        border: Border.all(color: wa(0.22), width: 0.8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: ba(0.2),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Ico(icon, size: size, color: color ?? white),
+                    )
+                  : Ico(icon, size: size, color: color ?? white),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

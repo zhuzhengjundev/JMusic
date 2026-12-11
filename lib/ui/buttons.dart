@@ -1,11 +1,31 @@
 // Common widgets: buttons.
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
 
 import '../l10n/l10n.dart';
 import '../theme.dart';
 import 'icons.dart';
 import 'tap.dart';
+
+/// Frosts what is behind [child], clipped to a rounded rectangle: a button on
+/// artwork then reads as a pane of glass instead of a flat translucent chip.
+Widget _frost(Widget child, double radius) => ClipPath(
+  clipper: ShapeBorderClipper(
+    shape: RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  ),
+  child: BackdropFilter(
+    filter: ui.ImageFilter.blur(
+      sigmaX: 6,
+      sigmaY: 6,
+      tileMode: ui.TileMode.clamp,
+    ),
+    child: child,
+  ),
+);
 
 // ───────────── Buttons (Sketch component spec: L 48 / M 40 / S 32 × primary / secondary) ─────────────
 
@@ -119,21 +139,23 @@ class Btn extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = enabled && onTap != null;
     final c = _btnColors(kind, onCover: onCover, onLightCover: onLightCover);
+    // Buttons on artwork frost what is behind them instead of only tinting it;
+    // the rim says where the glass ends.
+    final rim = onLightCover ? ba(0.14) : wa(0.22);
     Widget w = Tap(
       onTap: active ? onTap : null,
       cursor: active ? SystemMouseCursors.click : SystemMouseCursors.basic,
       tip: tip,
       tipOnCover: tipOnCover || onCover,
-      builder: (_, h, p) => PressScale(
-        pressed: p && active,
-        down: 0.95,
-        child: AnimatedContainer(
+      builder: (_, h, p) {
+        Widget surface = AnimatedContainer(
           duration: fast,
           height: size.height,
           padding: EdgeInsets.symmetric(horizontal: size.padH),
           decoration: squircle(
             size.height / 2,
             color: active ? (p ? c.press : (h ? c.hover : c.bg)) : c.bg,
+            side: onCover ? BorderSide(color: rim, width: 0.8) : null,
           ),
           child: Row(
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -160,8 +182,10 @@ class Btn extends StatelessWidget {
                   : tx(label, size.font, w: w700, c: c.fg, f: F.semi),
             ],
           ),
-        ),
-      ),
+        );
+        if (onCover) surface = _frost(surface, size.height / 2);
+        return PressScale(pressed: p && active, down: 0.95, child: surface);
+      },
     );
     if (!enabled) w = Opacity(opacity: 0.4, child: w);
     return w;
@@ -203,6 +227,7 @@ class IconBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = enabled && onTap != null;
     final c = _btnColors(kind, onCover: onCover, onLightCover: onLightCover);
+    final rim = onLightCover ? ba(0.14) : wa(0.22);
     final dx = _opticalDx(icon);
     Widget ico = Ico(icon, size: size.icon, color: fg ?? c.fg);
     if (dx != 0) ico = Transform.translate(offset: Offset(dx, 0), child: ico);
@@ -211,9 +236,8 @@ class IconBtn extends StatelessWidget {
       cursor: active ? SystemMouseCursors.click : SystemMouseCursors.basic,
       tip: tip,
       tipOnCover: tipOnCover || onCover,
-      builder: (_, h, p) => PressScale(
-        pressed: p && active,
-        child: AnimatedContainer(
+      builder: (_, h, p) {
+        Widget circle = AnimatedContainer(
           duration: fast,
           width: size.height,
           height: size.height,
@@ -221,10 +245,13 @@ class IconBtn extends StatelessWidget {
           decoration: BoxDecoration(
             color: active ? (p ? c.press : (h ? c.hover : c.bg)) : c.bg,
             shape: BoxShape.circle,
+            border: onCover ? Border.all(color: rim, width: 0.8) : null,
           ),
           child: ico,
-        ),
-      ),
+        );
+        if (onCover) circle = _frost(circle, size.height / 2);
+        return PressScale(pressed: p && active, child: circle);
+      },
     );
     if (!enabled) w = Opacity(opacity: 0.4, child: w);
     return w;

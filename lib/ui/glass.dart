@@ -28,6 +28,39 @@ double phoneChromeHeight(BuildContext context) =>
 
 // ───────────── Frosted glass ─────────────
 
+/// A bottom sheet's frost: rounds the sheet's top corners, blurs the page
+/// behind it and lets the caller keep its own tint, so dense text stays
+/// readable over whatever is underneath.
+class GlassSheet extends StatelessWidget {
+  const GlassSheet({
+    super.key,
+    required this.child,
+    this.radius = 24,
+    this.sigma = 22,
+  });
+
+  final Widget child;
+  final double radius;
+
+  /// Blur strength; larger reads as thicker glass and costs more.
+  final double sigma;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: ui.TileMode.clamp,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// A frosted panel: blurs whatever is painted beneath it, then tints it and
 /// adds the rim highlight and shadow that make it read as glass rather than a
 /// flat translucent block. Needs content drawn underneath to be worth it.

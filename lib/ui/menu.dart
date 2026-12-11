@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/l10n.dart';
 import '../theme.dart';
+import 'glass.dart';
 import 'modal_depth.dart';
 import 'icons.dart';
 import 'scroll_edge_fade.dart';
@@ -596,48 +597,54 @@ class _MenuPanelState extends State<_MenuPanel> {
         onHover: (e) {
           if (_hasPending) _handlePendingMove(e.position);
         },
-        child: Container(
-          width: widget.sheet ? double.infinity : 248,
-          constraints: BoxConstraints(
-            maxHeight:
-                (widget.maxHeight ?? MediaQuery.sizeOf(context).height - 16)
-                    .clamp(0.0, double.infinity),
-          ),
-          padding: widget.sheet
-              ? EdgeInsets.only(
-                  top: 6,
-                  bottom: 6 + MediaQuery.paddingOf(context).bottom,
-                )
-              : const EdgeInsets.symmetric(vertical: 6),
-          decoration: widget.sheet
-              ? BoxDecoration(
-                  color: P.dark ? const Color(0xFF17171A) : white,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
-                  ),
-                  border: Border(
-                    top: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
-                  ),
-                )
-              : squircle(
-                  14,
-                  color: P.dark ? const Color(0xFF17171A) : white,
-                  side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
-                  shadows: [
-                    BoxShadow(
-                      color: ba(P.dark ? 0.5 : 0.18),
-                      blurRadius: 32,
-                      offset: const Offset(0, 12),
+        child: _sheet(
+          Container(
+            width: widget.sheet ? double.infinity : 248,
+            constraints: BoxConstraints(
+              maxHeight:
+                  (widget.maxHeight ?? MediaQuery.sizeOf(context).height - 16)
+                      .clamp(0.0, double.infinity),
+            ),
+            padding: widget.sheet
+                ? EdgeInsets.only(
+                    top: 6,
+                    bottom: 6 + MediaQuery.paddingOf(context).bottom,
+                  )
+                : const EdgeInsets.symmetric(vertical: 6),
+            decoration: widget.sheet
+                ? BoxDecoration(
+                    // Frosted by _sheet: the page shows through the blur while
+                    // the row labels keep their contrast
+                    color: P.dark
+                        ? const Color(0xC217171A)
+                        : const Color(0xC4FFFFFF),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
                     ),
-                  ],
+                    border: Border(
+                      top: BorderSide(color: P.dark ? wa(0.16) : wa(0.9)),
+                    ),
+                  )
+                : squircle(
+                    14,
+                    color: P.dark ? const Color(0xFF17171A) : white,
+                    side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
+                    shadows: [
+                      BoxShadow(
+                        color: ba(P.dark ? 0.5 : 0.18),
+                        blurRadius: 32,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+            child: ScrollEdgeFade(
+              fadeSize: 16,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
                 ),
-          child: ScrollEdgeFade(
-            fadeSize: 16,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
               ),
             ),
           ),
@@ -645,6 +652,11 @@ class _MenuPanelState extends State<_MenuPanel> {
       ),
     );
   }
+
+  /// Frosts the bottom sheet so the page shows through it; inline menus keep
+  /// their own popup surface.
+  Widget _sheet(Widget child) =>
+      widget.sheet ? GlassSheet(child: child) : child;
 
   /// Sheet mode: the back row that returns from a submenu to its parent.
   Widget _sheetBackRow(String label) => Tap(
