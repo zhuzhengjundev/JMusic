@@ -755,7 +755,9 @@ class _ShelfState extends State<Shelf> {
       final cols = (cards.length / rows).ceil();
       final scrolls = cols * (w + gap) - gap > c.maxWidth;
       final step = (w + gap) * n;
-      final fade = w / 2 + gap;
+      // A short fade on the scrolled edge, not half a card: the cards keep their
+      // own shadows, so a wide fade reads as a grey smear beside them
+      final fade = w / 4;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
