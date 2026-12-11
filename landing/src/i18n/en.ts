@@ -12,6 +12,7 @@ export default {
     download: 'Download APK',
     github: 'GitHub',
     note: 'arm64 · debug-signed · GPL-3.0',
+    chips: ['Local library', 'Discover and search', 'Lyrics', 'Background play', 'Plugin sources'],
   },
   features: {
     label: 'FEATURES',

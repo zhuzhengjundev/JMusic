@@ -38,14 +38,31 @@ const featureIcons = ['library', 'broadcast', 'grid', 'volume', 'plugin', 'moon'
 
   <main>
     <section class="hero">
-      <img class="hero-icon" src={appIcon.src} width="88" height="88" alt="" />
-      <h1>JMusic</h1>
-      <p class="hero-sub">{d.hero.tagline}</p>
-      <div class="hero-cta">
-        <a class="btn btn-white" href={links.latestRelease}><Icon name="download" size={20} />{d.hero.download}</a>
-        <a class="btn btn-ghost" href={links.repo}><Icon name="github" size={20} />{d.hero.github}</a>
+      <div class="hero-inner">
+        <img class="hero-icon" src={appIcon.src} width="76" height="76" alt="" />
+        <h1>JMusic</h1>
+        <p class="hero-sub">{d.hero.tagline}</p>
+        <div class="hero-cta">
+          <a class="btn btn-white" href={links.latestRelease}><Icon name="download" size={20} />{d.hero.download}</a>
+          <a class="btn btn-ghost" href={links.repo}><Icon name="github" size={20} />{d.hero.github}</a>
+        </div>
+        <p class="hero-note">{d.hero.note}</p>
+        <ul class="hero-chips">
+          {d.hero.chips.map((c) => <li>{c}</li>)}
+        </ul>
       </div>
-      <p class="hero-note">{d.hero.note}</p>
+      {/* 展台：首页、音乐库、播放页三张截图，纯装饰，正文里另有完整截图区 */}
+      <div class="stage" aria-hidden="true">
+        <figure class="phone phone-side phone-left">
+          <img src={shots[2].src} width={shots[2].width} height={shots[2].height} alt="" />
+        </figure>
+        <figure class="phone phone-center">
+          <img src={shots[0].src} width={shots[0].width} height={shots[0].height} alt="" />
+        </figure>
+        <figure class="phone phone-side phone-right">
+          <img src={shots[3].src} width={shots[3].width} height={shots[3].height} alt="" />
+        </figure>
+      </div>
     </section>
 
     <section class="section" id="features">

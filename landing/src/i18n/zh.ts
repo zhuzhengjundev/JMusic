@@ -13,6 +13,7 @@ export default {
     download: '下载 APK',
     github: 'GitHub',
     note: 'arm64 · 调试证书签名 · GPL-3.0 开源',
+    chips: ['本地曲库', '发现与搜索', '播放页歌词', '后台播放', '插件音源'],
   },
   features: {
     label: 'FEATURES',

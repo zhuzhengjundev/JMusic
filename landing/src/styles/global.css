@@ -1,9 +1,37 @@
 /* Fonts are bundled through Vite, so url() resolves under the GitHub Pages base path */
 @font-face { font-family: 'Archivo Expanded'; src: url('../assets/fonts/archivo-expanded-900.woff2') format('woff2'); font-weight: 900; font-display: swap; }
 
-/* 主题：默认亮色，右上角开关切到暗色；--white 是"最强对比色"（正文/主按钮底色），
-   --ink 是主按钮上的文字色，两个主题各取反 */
+/* 主题：默认深色（电影感黑底），右上角开关切到亮色；--white 是"最强对比色"
+   （正文/主按钮底色），--ink 是主按钮上的文字色，两个主题各取反 */
 :root {
+  --bg: #080607;
+  --card: #141011;
+  --card-2: #0d0b0c;
+  --menu: #1a1517;
+  --line: rgba(255, 255, 255, 0.08);
+  --white: #fff;
+  --w80: rgba(255, 255, 255, 0.8);
+  --w72: rgba(255, 255, 255, 0.72);
+  --w56: rgba(255, 255, 255, 0.56);
+  --w48: rgba(255, 255, 255, 0.45);
+  --w12: rgba(255, 255, 255, 0.12);
+  --w08: rgba(255, 255, 255, 0.07);
+  --ink: #100d0e;
+  --hero-glow: rgba(249, 126, 93, 0.3);
+  --hero-top: #2b0e15;
+  --hero-mid: #120709;
+  --accent: #f97e5d;
+  --accent-soft: rgba(249, 126, 93, 0.14);
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  --zh: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --en: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --wide: 'Archivo Expanded', system-ui, sans-serif;
+  --content: 1200px;
+  --gap: 24px;
+  --radius: 24px;
+}
+
+[data-theme='light'] {
   --bg: #ffffff;
   --card: #f5f4f5;
   --card-2: #eceaf0;
@@ -17,38 +45,12 @@
   --w12: rgba(11, 11, 13, 0.12);
   --w08: rgba(11, 11, 13, 0.07);
   --ink: #ffffff;
-  --hero-glow: rgba(249, 126, 93, 0.16);
-  --hero-top: #fff4ef;
+  --hero-glow: rgba(249, 126, 93, 0.18);
+  --hero-top: #fff5ef;
+  --hero-mid: #ffe9e0;
   --accent: #e8613c;
   --accent-soft: rgba(232, 97, 60, 0.12);
-  --shadow: 0 22px 50px rgba(11, 11, 13, 0.14);
-  --zh: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --en: 'Inter Variable', 'Inter', system-ui, sans-serif;
-  --wide: 'Archivo Expanded', system-ui, sans-serif;
-  --content: 1200px;
-  --gap: 24px;
-  --radius: 24px;
-}
-
-[data-theme='dark'] {
-  --bg: #0a0808;
-  --card: #171314;
-  --card-2: #100d0e;
-  --menu: #1c1818;
-  --line: rgba(255, 255, 255, 0.08);
-  --white: #fff;
-  --w80: rgba(255, 255, 255, 0.8);
-  --w72: rgba(255, 255, 255, 0.72);
-  --w56: rgba(255, 255, 255, 0.56);
-  --w48: rgba(255, 255, 255, 0.48);
-  --w12: rgba(255, 255, 255, 0.12);
-  --w08: rgba(255, 255, 255, 0.08);
-  --ink: #171314;
-  --hero-glow: rgba(249, 126, 93, 0.32);
-  --hero-top: #1b0d0b;
-  --accent: #f97e5d;
-  --accent-soft: rgba(249, 126, 93, 0.14);
-  --shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+  --shadow: 0 24px 60px rgba(11, 11, 13, 0.16);
 }
 /* Chinese pages fall back to Chinese system fonts for CJK glyphs */
 :root:lang(zh) {
@@ -96,22 +98,40 @@ ul, ol { list-style: none; }
 .lang-menu a { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; border-radius: 10px; font-size: 15px; color: var(--w72); }
 .lang-menu a:hover, .lang-menu a.on { background: var(--w08); color: var(--white); }
 
-/* 主题开关：亮色时显示月亮（点了变暗），暗色时显示太阳 */
+/* 主题开关：暗色时显示太阳（点了变亮），亮色时显示月亮 */
 .theme-toggle { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--w80); transition: color .15s, background-color .15s; }
 .theme-toggle:hover { color: var(--white); background: var(--w08); }
 .theme-icon { display: grid; place-items: center; }
-.theme-toggle .sun { display: none; }
-[data-theme='dark'] .theme-toggle .moon { display: none; }
-[data-theme='dark'] .theme-toggle .sun { display: grid; }
+.theme-toggle .moon { display: none; }
+[data-theme='light'] .theme-toggle .moon { display: grid; }
+[data-theme='light'] .theme-toggle .sun { display: none; }
 
-/* Hero */
-.hero { padding: 148px 24px 104px; text-align: center; overflow: hidden; background: radial-gradient(900px 520px at 50% -140px, var(--hero-glow), transparent 68%), linear-gradient(var(--hero-top), var(--bg) 64%, var(--bg)); }
-.hero-icon { width: 88px; height: 88px; margin: 0 auto; border-radius: 22px; box-shadow: var(--shadow); }
-.hero h1 { margin-top: 28px; font-family: var(--wide); font-weight: 900; font-size: clamp(52px, 9vw, 112px); line-height: 1; letter-spacing: -0.02em; }
-.hero-sub { max-width: 760px; margin: 26px auto 0; font-size: 20px; line-height: 1.65; color: var(--w72); text-wrap: balance; }
-.hero-cta { display: flex; justify-content: center; gap: 16px; margin-top: 36px; }
-.hero-cta .btn { min-width: 184px; }
+/* Hero：深色电影感渐变 + 超大标题 + 三台手机展台 */
+.hero { position: relative; padding: 168px 24px 0; text-align: center; overflow: hidden; background: radial-gradient(1100px 640px at 50% -240px, var(--hero-glow), transparent 70%), linear-gradient(180deg, var(--hero-top), var(--hero-mid) 46%, var(--bg) 88%); }
+.hero-inner { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; }
+.hero-icon { width: 76px; height: 76px; margin: 0 auto; border-radius: 20px; box-shadow: 0 18px 44px rgba(0, 0, 0, .45); }
+.hero h1 { margin-top: 26px; font-family: var(--wide); font-weight: 900; font-size: clamp(64px, 12vw, 140px); line-height: .92; letter-spacing: -0.03em; }
+.hero-sub { max-width: 640px; margin: 28px auto 0; font-size: 20px; line-height: 1.65; color: var(--w72); text-wrap: balance; }
+.hero-cta { display: flex; justify-content: center; gap: 14px; margin-top: 38px; }
+.hero-cta .btn { min-width: 188px; }
 .hero-note { margin-top: 18px; font: 500 13px/18px var(--en); letter-spacing: .2px; color: var(--w48); }
+/* 能力 chip 行，呼应上游的插件图标条 */
+.hero-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 34px; }
+.hero-chips li { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--w08); font-size: 13px; line-height: 1; color: var(--w72); }
+
+/* 三台手机：中间大、两侧小且微微内倾，底部渐隐进页面背景 */
+.stage { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; margin: 76px auto 0; padding-bottom: 96px; max-width: 1000px; }
+.phone { position: relative; flex: none; overflow: hidden; border: 1px solid var(--w12); border-radius: 30px; background: var(--card-2); box-shadow: 0 40px 100px rgba(0, 0, 0, .62); }
+.phone img { display: block; width: 100%; height: auto; }
+.phone-center { width: 292px; z-index: 3; }
+.phone-side { width: 232px; opacity: .86; }
+.phone-left { transform: translate(40px, 50px) rotate(-7deg); }
+.phone-right { transform: translate(-40px, 50px) rotate(7deg); }
+.phone { animation: phone-float 9s ease-in-out infinite; }
+.phone-left { animation-delay: -3s; }
+.phone-right { animation-delay: -6s; }
+.hero::after { content: ''; position: absolute; inset: auto 0 0; z-index: 4; height: 220px; background: linear-gradient(to bottom, transparent, var(--bg) 84%); pointer-events: none; }
+@keyframes phone-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
 
 /* 通用区块 */
 .section { width: min(var(--content), calc(100% - 48px)); margin: 0 auto; padding: 100px 0 120px; }
@@ -193,13 +213,20 @@ ul, ol { list-style: none; }
   .nav-right { gap: 20px; }
   .lang .label, .lang .faint, .github .label { display: none; }
   .btn-sm { height: 36px; padding: 0 16px; font-size: 14px; }
-  .hero { padding: 120px 20px 76px; }
-  .hero-icon { width: 72px; height: 72px; border-radius: 18px; }
-  .hero h1 { margin-top: 22px; font-size: clamp(46px, 16vw, 64px); }
+  .hero { padding: 116px 20px 0; }
+  .hero-icon { width: 64px; height: 64px; border-radius: 18px; }
+  .hero h1 { margin-top: 20px; font-size: clamp(56px, 20vw, 88px); }
   .hero-sub { margin-top: 18px; font-size: 15px; line-height: 1.7; }
-  .hero-cta { flex-direction: column; align-items: stretch; margin-top: 32px; }
-  .hero-cta .btn { height: 52px; }
+  .hero-cta { flex-direction: column; align-items: stretch; margin-top: 30px; }
+  .hero-cta .btn { height: 52px; min-width: 0; }
   .hero-note { margin-top: 16px; font-size: 12px; }
+  .hero-chips { margin-top: 24px; gap: 6px; }
+  .hero-chips li { height: 30px; padding: 0 12px; font-size: 12px; }
+  .stage { margin-top: 48px; padding-bottom: 52px; }
+  /* 窄屏只留中间那台手机，两侧的斜置机位隐藏 */
+  .phone-side { display: none; }
+  .phone-center { width: min(214px, 64vw); }
+  .hero::after { height: 140px; }
 
   .section { width: calc(100% - 40px); padding: 56px 0 72px; }
   .section > h2 { margin-top: 12px; }

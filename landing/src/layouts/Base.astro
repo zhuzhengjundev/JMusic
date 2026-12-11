@@ -36,13 +36,13 @@ const ldJson = JSON.stringify({
     {/* Baidu: states the page works on phones, which it prefers over a separate mobile URL */}
     <meta name="applicable-device" content="pc,mobile" />
     <link rel="sitemap" type="application/xml" href={new URL(`${base}sitemap.xml`, site).href} />
-    <meta name="theme-color" content="#ffffff" />
-    {/* Light is the default; a saved choice is applied before the first paint */}
+    <meta name="theme-color" content="#080607" />
+    {/* Dark is the default; a saved choice of light is applied before the first paint */}
     <script is:inline>
       try {
-        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
       } catch (e) {
-        // Private mode: stay on the default light theme
+        // Private mode: stay on the default dark theme
       }
     </script>
     <link rel="icon" type="image/png" href={favicon} />
