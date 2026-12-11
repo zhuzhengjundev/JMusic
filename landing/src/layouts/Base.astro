@@ -39,6 +39,8 @@ const ldJson = JSON.stringify({
     <meta name="theme-color" content="#080607" />
     {/* Dark is the default; a saved choice of light is applied before the first paint */}
     <script is:inline>
+      // Marks scripts as available so scroll-in sections may start hidden
+      document.documentElement.classList.add('js');
       try {
         if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
       } catch (e) {
@@ -62,5 +64,6 @@ const ldJson = JSON.stringify({
   </head>
   <body>
     <slot />
+    <div class="grain" aria-hidden="true"></div>
   </body>
 </html>
