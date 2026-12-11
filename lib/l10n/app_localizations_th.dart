@@ -2198,4 +2198,90 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'ข้อความคอนโซล เหตุการณ์วงจรชีวิต และผลลัพธ์การเรียกใช้งานในเซสชันนี้จะแสดงที่นี่';
+
+  @override
+  String get importPlaylistTitle => 'นำเข้าเพลย์ลิสต์ภายนอก';
+
+  @override
+  String get importPlaylistHint => 'นำเข้าจากข้อความหรือไฟล์';
+
+  @override
+  String get importPlaylistSource => 'รายชื่อเพลง';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'หนึ่งเพลงต่อบรรทัด เช่น Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'เลือกไฟล์';
+
+  @override
+  String get importPlaylistName => 'ชื่อเพลย์ลิสต์';
+
+  @override
+  String get importPlaylistDefaultName => 'เพลย์ลิสต์ที่นำเข้า';
+
+  @override
+  String get importPlaylistMatch => 'เริ่มจับคู่';
+
+  @override
+  String get importPlaylistRematch => 'จับคู่ใหม่';
+
+  @override
+  String get importPlaylistLoading => 'กำลังโหลดเพลง';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'กำลังจับคู่ $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return 'จับคู่แล้ว $count เพลง';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return 'ยังไม่จับคู่ $count เพลง';
+  }
+
+  @override
+  String get importPlaylistCreate => 'สร้างเพลย์ลิสต์';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'สร้างเพลย์ลิสต์ \"$name\" แล้ว';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'สร้างเพลย์ลิสต์ไม่สำเร็จ';
+
+  @override
+  String get importPlaylistEmpty => 'วางรายชื่อเพลงก่อน';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'แหล่งเพลงนี้ไม่รองรับการสร้างเพลย์ลิสต์';
+
+  @override
+  String get importPlaylistFileFailed => 'อ่านไฟล์นี้ไม่ได้';
+
+  @override
+  String get importPlaylistSameNameTitle => 'มีชื่อเพลย์ลิสต์อยู่แล้ว';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'มีเพลย์ลิสต์ชื่อ “$name” อยู่แล้ว ต้องการรวมเพลงเข้าไปหรือสร้าง “$next” แทน?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'รวม';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'รวมเข้า “$name” แล้ว';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'รวมเข้าเพลย์ลิสต์ไม่สำเร็จ';
 }

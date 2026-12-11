@@ -4134,6 +4134,40 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Creates a playlist in the current source from track ids found elsewhere
+  /// (the import page searches the names first), and fills it in one request.
+  Future<bool> createPlaylistFrom(String name, List<String> trackIds) async {
+    final s = sources[sourceId];
+    if (s == null || !s.can(Op.createPlaylist)) return false;
+    try {
+      final p = await s.createPlaylist(name);
+      _editable.remove(sourceId);
+      _libraries.remove(sourceId);
+      if (trackIds.isNotEmpty && s.can(Op.addToPlaylist)) {
+        await s.addToPlaylist(p.id, trackIds);
+      }
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Adds track ids found elsewhere to an existing playlist of the current
+  /// source (the import page merges into a playlist with the same name).
+  Future<bool> addTracksToPlaylist(String id, List<String> trackIds) async {
+    final s = sources[sourceId];
+    if (s == null || !s.can(Op.addToPlaylist) || trackIds.isEmpty) return false;
+    try {
+      await s.addToPlaylist(id, trackIds);
+      _playlistChanged(sourceId, id);
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _renameCachedPlaylist(String source, String id, String name) {
     final s = sources[source];
     if (s is PluginSource) {

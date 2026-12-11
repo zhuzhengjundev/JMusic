@@ -2215,4 +2215,90 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Bu oturumdaki konsol çıktıları, yaşam döngüsü olayları ve çağrı sonuçları burada görünür';
+
+  @override
+  String get importPlaylistTitle => 'Çalma listesi içe aktar';
+
+  @override
+  String get importPlaylistHint => 'Metinden veya dosyadan içe aktar';
+
+  @override
+  String get importPlaylistSource => 'Şarkı listesi';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Her satıra bir şarkı, ör. Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Dosya seç';
+
+  @override
+  String get importPlaylistName => 'Çalma listesi adı';
+
+  @override
+  String get importPlaylistDefaultName => 'İçe aktarılan çalma listesi';
+
+  @override
+  String get importPlaylistMatch => 'Eşleştir';
+
+  @override
+  String get importPlaylistRematch => 'Yeniden eşleştir';
+
+  @override
+  String get importPlaylistLoading => 'Şarkılar yükleniyor';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Eşleştiriliyor $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '$count parça eşleşti';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count parça eşleşmedi';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Çalma listesi oluştur';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return '\"$name\" çalma listesi oluşturuldu';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Çalma listesi oluşturulamadı';
+
+  @override
+  String get importPlaylistEmpty => 'Önce bir şarkı listesi yapıştır';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'Bu müzik kaynağı çalma listesi oluşturmayı desteklemiyor';
+
+  @override
+  String get importPlaylistFileFailed => 'Bu dosya okunamadı';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Çalma listesi adı zaten var';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return '“$name” adlı bir çalma listesi zaten var. Şarkılar bu listeye birleştirilsin mi, yoksa “$next” mi oluşturulsun?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Birleştir';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return '“$name” listesine birleştirildi';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'Çalma listesine birleştirilemedi';
 }

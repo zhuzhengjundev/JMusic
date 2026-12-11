@@ -129,10 +129,14 @@ class InputBox extends StatefulWidget {
     this.autofocus = false,
     this.color,
     this.maxLength,
+    this.maxLines = 1,
   });
 
   /// Maximum number of characters (counted as characters, not UTF-16 units).
   final int? maxLength;
+
+  /// Lines to show; more than one turns the box into a wrapping text area.
+  final int maxLines;
   final TextEditingController controller;
   final FocusNode focusNode;
   final String placeholder;
@@ -150,7 +154,9 @@ class _InputBoxState extends State<InputBox> {
   @override
   Widget build(BuildContext context) {
     return Stack(
-      alignment: Alignment.centerLeft,
+      alignment: widget.maxLines == 1
+          ? Alignment.centerLeft
+          : Alignment.topLeft,
       children: [
         ListenableBuilder(
           listenable: widget.controller,
@@ -184,7 +190,7 @@ class _InputBoxState extends State<InputBox> {
             cursorRadius: const Radius.circular(1),
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,
-            maxLines: 1,
+            maxLines: widget.maxLines,
           ),
         ),
       ],

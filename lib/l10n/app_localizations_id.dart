@@ -2214,4 +2214,91 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Output konsol, peristiwa siklus hidup, dan hasil panggilan dari sesi ini akan muncul di sini';
+
+  @override
+  String get importPlaylistTitle => 'Impor playlist';
+
+  @override
+  String get importPlaylistHint => 'Impor dari teks atau file';
+
+  @override
+  String get importPlaylistSource => 'Daftar lagu';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Satu lagu per baris, mis. Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Pilih file';
+
+  @override
+  String get importPlaylistName => 'Nama playlist';
+
+  @override
+  String get importPlaylistDefaultName => 'Playlist impor';
+
+  @override
+  String get importPlaylistMatch => 'Cocokkan';
+
+  @override
+  String get importPlaylistRematch => 'Cocokkan ulang';
+
+  @override
+  String get importPlaylistLoading => 'Memuat lagu';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Mencocokkan $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '$count lagu cocok';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count lagu tidak cocok';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Buat playlist';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Playlist \"$name\" dibuat';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Gagal membuat playlist';
+
+  @override
+  String get importPlaylistEmpty => 'Tempel daftar lagu dulu';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'Sumber musik ini tidak mendukung pembuatan playlist';
+
+  @override
+  String get importPlaylistFileFailed => 'File tidak dapat dibaca';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Nama playlist sudah ada';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'Playlist bernama “$name” sudah ada. Gabungkan lagu ke dalamnya, atau buat “$next” sebagai gantinya?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Gabungkan';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Digabungkan ke “$name”';
+  }
+
+  @override
+  String get importPlaylistMergeFailed =>
+      'Tidak dapat menggabungkan ke playlist';
 }

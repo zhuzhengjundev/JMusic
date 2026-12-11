@@ -2215,4 +2215,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Console output, lifecycle events, and call results from this app session will appear here';
+
+  @override
+  String get importPlaylistTitle => 'Import playlist';
+
+  @override
+  String get importPlaylistHint => 'Import from text or a file';
+
+  @override
+  String get importPlaylistSource => 'Song list';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'One song per line, e.g. Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Choose file';
+
+  @override
+  String get importPlaylistName => 'Playlist name';
+
+  @override
+  String get importPlaylistDefaultName => 'Imported playlist';
+
+  @override
+  String get importPlaylistMatch => 'Match';
+
+  @override
+  String get importPlaylistRematch => 'Match again';
+
+  @override
+  String get importPlaylistLoading => 'Loading songs';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Matching $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return 'Matched $count songs';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count unmatched';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Create playlist';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Created “$name”';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Could not create playlist';
+
+  @override
+  String get importPlaylistEmpty => 'Paste a song list first';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'This music source cannot create playlists';
+
+  @override
+  String get importPlaylistFileFailed => 'Couldn’t read that file';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Playlist name already exists';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'A playlist named “$name” already exists. Merge the songs into it or create “$next” instead?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Merge';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Merged into “$name”';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'Couldn’t merge into the playlist';
 }

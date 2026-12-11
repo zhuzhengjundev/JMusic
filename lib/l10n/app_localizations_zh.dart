@@ -2161,6 +2161,90 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsEmptySub => '本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里';
+
+  @override
+  String get importPlaylistTitle => '导入外部歌单';
+
+  @override
+  String get importPlaylistHint => '支持文字、文件导入';
+
+  @override
+  String get importPlaylistSource => '歌曲清单';
+
+  @override
+  String get importPlaylistPlaceholder => '每行一首，例如：晴天 - 周杰伦';
+
+  @override
+  String get importPlaylistPickFile => '选择文件';
+
+  @override
+  String get importPlaylistName => '歌单名称';
+
+  @override
+  String get importPlaylistDefaultName => '导入歌单';
+
+  @override
+  String get importPlaylistMatch => '开始匹配';
+
+  @override
+  String get importPlaylistRematch => '重新匹配';
+
+  @override
+  String get importPlaylistLoading => '加载歌单中';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return '正在匹配 $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '已匹配 $count 首';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '未匹配 $count 首';
+  }
+
+  @override
+  String get importPlaylistCreate => '创建歌单';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return '已创建「$name」';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => '创建歌单失败';
+
+  @override
+  String get importPlaylistEmpty => '先粘贴歌曲清单';
+
+  @override
+  String get importPlaylistUnsupported => '当前音源不支持创建歌单';
+
+  @override
+  String get importPlaylistFileFailed => '无法读取该文件';
+
+  @override
+  String get importPlaylistSameNameTitle => '歌单名称已存在';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return '当前已有歌单「$name」。是否把歌曲合并进去？不合并将新建「$next」。';
+  }
+
+  @override
+  String get importPlaylistMerge => '合并';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return '已合并到「$name」';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => '合并歌单失败';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4319,4 +4403,88 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginDiagnosticsEmptySub => '本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡';
+
+  @override
+  String get importPlaylistTitle => '匯入外部歌單';
+
+  @override
+  String get importPlaylistHint => '支援文字、檔案匯入';
+
+  @override
+  String get importPlaylistSource => '歌曲清單';
+
+  @override
+  String get importPlaylistPlaceholder => '每行一首，例如：晴天 - 周杰倫';
+
+  @override
+  String get importPlaylistPickFile => '選擇檔案';
+
+  @override
+  String get importPlaylistName => '歌單名稱';
+
+  @override
+  String get importPlaylistDefaultName => '匯入歌單';
+
+  @override
+  String get importPlaylistMatch => '開始比對';
+
+  @override
+  String get importPlaylistRematch => '重新比對';
+
+  @override
+  String get importPlaylistLoading => '載入歌單中';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return '正在比對 $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '已比對 $count 首';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '未比對 $count 首';
+  }
+
+  @override
+  String get importPlaylistCreate => '建立歌單';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return '已建立「$name」';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => '建立歌單失敗';
+
+  @override
+  String get importPlaylistEmpty => '先貼上歌曲清單';
+
+  @override
+  String get importPlaylistUnsupported => '目前的音樂來源不支援建立歌單';
+
+  @override
+  String get importPlaylistFileFailed => '無法讀取這個檔案';
+
+  @override
+  String get importPlaylistSameNameTitle => '歌單名稱已存在';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return '目前已有歌單「$name」。要將歌曲合併進去嗎？不合併將建立「$next」。';
+  }
+
+  @override
+  String get importPlaylistMerge => '合併';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return '已合併到「$name」';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => '合併歌單失敗';
 }

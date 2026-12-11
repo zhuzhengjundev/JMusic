@@ -1574,5 +1574,74 @@
   "pluginDiagnosticsEmpty": "还没有诊断记录",
   "@pluginDiagnosticsEmpty": {"description": "Empty state title in the plugin diagnostics dialog"},
   "pluginDiagnosticsEmptySub": "本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里",
-  "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"}
+  "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"},
+  "importPlaylistTitle": "导入外部歌单",
+  "@importPlaylistTitle": {"description": "Settings row and page title for importing a playlist from text or a file"},
+  "importPlaylistHint": "支持文字、文件导入",
+  "@importPlaylistHint": {"description": "Settings row subtitle and page subtitle explaining how a playlist can be imported"},
+  "importPlaylistSource": "歌曲清单",
+  "@importPlaylistSource": {"description": "Label above the text field where the song list is pasted"},
+  "importPlaylistPlaceholder": "每行一首，例如：晴天 - 周杰伦",
+  "@importPlaylistPlaceholder": {"description": "Placeholder of the song list text field showing the one song per line format"},
+  "importPlaylistPickFile": "选择文件",
+  "@importPlaylistPickFile": {"description": "Button that opens the file picker to load a song list from a file"},
+  "importPlaylistName": "歌单名称",
+  "@importPlaylistName": {"description": "Label above the text field for the name of the playlist being created"},
+  "importPlaylistDefaultName": "导入歌单",
+  "@importPlaylistDefaultName": {"description": "Default playlist name used when the name field is empty"},
+  "importPlaylistMatch": "开始匹配",
+  "@importPlaylistMatch": {"description": "Button that starts matching the pasted songs against the source"},
+  "importPlaylistRematch": "重新匹配",
+  "@importPlaylistRematch": {"description": "Button that runs the matching again after results are shown"},
+  "importPlaylistLoading": "加载歌单中",
+  "@importPlaylistLoading": {"description": "Placeholder shown while the pasted song list is being searched"},
+  "importPlaylistProgress": "正在匹配 {done}/{total}",
+  "@importPlaylistProgress": {
+    "description": "Progress text while matching songs, e.g. 12/40",
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "importPlaylistMatched": "已匹配 {count} 首",
+  "@importPlaylistMatched": {
+    "description": "Number of songs that were matched against the source",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "importPlaylistUnmatched": "未匹配 {count} 首",
+  "@importPlaylistUnmatched": {
+    "description": "Number of songs that could not be matched against the source",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "importPlaylistCreate": "创建歌单",
+  "@importPlaylistCreate": {"description": "Button that creates the playlist from the matched songs"},
+  "importPlaylistCreated": "已创建「{name}」",
+  "@importPlaylistCreated": {
+    "description": "Toast after the imported playlist was created",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "importPlaylistCreateFailed": "创建歌单失败",
+  "@importPlaylistCreateFailed": {"description": "Toast when the imported playlist could not be created"},
+  "importPlaylistEmpty": "先粘贴歌曲清单",
+  "@importPlaylistEmpty": {"description": "Toast when matching is started with an empty song list"},
+  "importPlaylistUnsupported": "当前音源不支持创建歌单",
+  "@importPlaylistUnsupported": {"description": "Notice shown when the current source cannot create playlists"},
+  "importPlaylistFileFailed": "无法读取该文件",
+  "@importPlaylistFileFailed": {"description": "Toast when the chosen file cannot be read"},
+  "importPlaylistSameNameTitle": "歌单名称已存在",
+  "@importPlaylistSameNameTitle": {"description": "Title of the dialog shown when the default playlist name is already taken"},
+  "importPlaylistSameNameMessage": "当前已有歌单「{name}」。是否把歌曲合并进去？不合并将新建「{next}」。",
+  "@importPlaylistSameNameMessage": {
+    "description": "Asks whether to merge into an existing same-name playlist or create a numbered copy",
+    "placeholders": {"name": {"type": "String"}, "next": {"type": "String"}}
+  },
+  "importPlaylistMerge": "合并",
+  "@importPlaylistMerge": {"description": "Button that adds the imported songs to the existing playlist"},
+  "importPlaylistMerged": "已合并到「{name}」",
+  "@importPlaylistMerged": {
+    "description": "Toast after the imported songs were added to an existing playlist",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "importPlaylistMergeFailed": "合并歌单失败",
+  "@importPlaylistMergeFailed": {"description": "Toast when the imported songs could not be added to the existing playlist"}
 }

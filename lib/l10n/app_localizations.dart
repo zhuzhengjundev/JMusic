@@ -3885,6 +3885,150 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里'**
   String get pluginDiagnosticsEmptySub;
+
+  /// Settings row and page title for importing a playlist from text or a file
+  ///
+  /// In zh, this message translates to:
+  /// **'导入外部歌单'**
+  String get importPlaylistTitle;
+
+  /// Settings row subtitle and page subtitle explaining how a playlist can be imported
+  ///
+  /// In zh, this message translates to:
+  /// **'支持文字、文件导入'**
+  String get importPlaylistHint;
+
+  /// Label above the text field where the song list is pasted
+  ///
+  /// In zh, this message translates to:
+  /// **'歌曲清单'**
+  String get importPlaylistSource;
+
+  /// Placeholder of the song list text field showing the one song per line format
+  ///
+  /// In zh, this message translates to:
+  /// **'每行一首，例如：晴天 - 周杰伦'**
+  String get importPlaylistPlaceholder;
+
+  /// Button that opens the file picker to load a song list from a file
+  ///
+  /// In zh, this message translates to:
+  /// **'选择文件'**
+  String get importPlaylistPickFile;
+
+  /// Label above the text field for the name of the playlist being created
+  ///
+  /// In zh, this message translates to:
+  /// **'歌单名称'**
+  String get importPlaylistName;
+
+  /// Default playlist name used when the name field is empty
+  ///
+  /// In zh, this message translates to:
+  /// **'导入歌单'**
+  String get importPlaylistDefaultName;
+
+  /// Button that starts matching the pasted songs against the source
+  ///
+  /// In zh, this message translates to:
+  /// **'开始匹配'**
+  String get importPlaylistMatch;
+
+  /// Button that runs the matching again after results are shown
+  ///
+  /// In zh, this message translates to:
+  /// **'重新匹配'**
+  String get importPlaylistRematch;
+
+  /// Placeholder shown while the pasted song list is being searched
+  ///
+  /// In zh, this message translates to:
+  /// **'加载歌单中'**
+  String get importPlaylistLoading;
+
+  /// Progress text while matching songs, e.g. 12/40
+  ///
+  /// In zh, this message translates to:
+  /// **'正在匹配 {done}/{total}'**
+  String importPlaylistProgress(int done, int total);
+
+  /// Number of songs that were matched against the source
+  ///
+  /// In zh, this message translates to:
+  /// **'已匹配 {count} 首'**
+  String importPlaylistMatched(int count);
+
+  /// Number of songs that could not be matched against the source
+  ///
+  /// In zh, this message translates to:
+  /// **'未匹配 {count} 首'**
+  String importPlaylistUnmatched(int count);
+
+  /// Button that creates the playlist from the matched songs
+  ///
+  /// In zh, this message translates to:
+  /// **'创建歌单'**
+  String get importPlaylistCreate;
+
+  /// Toast after the imported playlist was created
+  ///
+  /// In zh, this message translates to:
+  /// **'已创建「{name}」'**
+  String importPlaylistCreated(String name);
+
+  /// Toast when the imported playlist could not be created
+  ///
+  /// In zh, this message translates to:
+  /// **'创建歌单失败'**
+  String get importPlaylistCreateFailed;
+
+  /// Toast when matching is started with an empty song list
+  ///
+  /// In zh, this message translates to:
+  /// **'先粘贴歌曲清单'**
+  String get importPlaylistEmpty;
+
+  /// Notice shown when the current source cannot create playlists
+  ///
+  /// In zh, this message translates to:
+  /// **'当前音源不支持创建歌单'**
+  String get importPlaylistUnsupported;
+
+  /// Toast when the chosen file cannot be read
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取该文件'**
+  String get importPlaylistFileFailed;
+
+  /// Title of the dialog shown when the default playlist name is already taken
+  ///
+  /// In zh, this message translates to:
+  /// **'歌单名称已存在'**
+  String get importPlaylistSameNameTitle;
+
+  /// Asks whether to merge into an existing same-name playlist or create a numbered copy
+  ///
+  /// In zh, this message translates to:
+  /// **'当前已有歌单「{name}」。是否把歌曲合并进去？不合并将新建「{next}」。'**
+  String importPlaylistSameNameMessage(String name, String next);
+
+  /// Button that adds the imported songs to the existing playlist
+  ///
+  /// In zh, this message translates to:
+  /// **'合并'**
+  String get importPlaylistMerge;
+
+  /// Toast after the imported songs were added to an existing playlist
+  ///
+  /// In zh, this message translates to:
+  /// **'已合并到「{name}」'**
+  String importPlaylistMerged(String name);
+
+  /// Toast when the imported songs could not be added to the existing playlist
+  ///
+  /// In zh, this message translates to:
+  /// **'合并歌单失败'**
+  String get importPlaylistMergeFailed;
 }
 
 class _AppLocalizationsDelegate

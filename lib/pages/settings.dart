@@ -292,6 +292,18 @@ class _GeneralTab extends StatelessWidget {
         _Section(title: l.settingsAppearance, child: const _Appearance()),
         const SizedBox(height: 28),
         _Section(
+          title: l.importPlaylistTitle,
+          child: Tap(
+            onTap: () => context.app.go('/import'),
+            builder: (_, h, _) => _row(
+              56,
+              l.importPlaylistHint,
+              Ico('chevron-right', size: 18, color: P.faint),
+            ),
+          ),
+        ),
+        const SizedBox(height: 28),
+        _Section(
           title: l.settingsStorage,
           child: _Storage(
             isWindows: isWindows,

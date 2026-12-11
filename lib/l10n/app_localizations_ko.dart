@@ -2176,4 +2176,88 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       '이 앱 세션의 콘솔 출력, 수명 주기 이벤트, 호출 결과가 여기에 표시됩니다';
+
+  @override
+  String get importPlaylistTitle => '외부 플레이리스트 가져오기';
+
+  @override
+  String get importPlaylistHint => '텍스트 또는 파일에서 가져오기';
+
+  @override
+  String get importPlaylistSource => '노래 목록';
+
+  @override
+  String get importPlaylistPlaceholder => '한 줄에 한 곡, 예: Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => '파일 선택';
+
+  @override
+  String get importPlaylistName => '플레이리스트 이름';
+
+  @override
+  String get importPlaylistDefaultName => '가져온 플레이리스트';
+
+  @override
+  String get importPlaylistMatch => '매칭 시작';
+
+  @override
+  String get importPlaylistRematch => '다시 매칭';
+
+  @override
+  String get importPlaylistLoading => '곡 불러오는 중';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return '매칭 중 $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '$count곡 매칭됨';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count곡 매칭 안 됨';
+  }
+
+  @override
+  String get importPlaylistCreate => '플레이리스트 만들기';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return '플레이리스트 \"$name\" 생성됨';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => '플레이리스트를 만들지 못했습니다';
+
+  @override
+  String get importPlaylistEmpty => '먼저 노래 목록을 붙여넣으세요';
+
+  @override
+  String get importPlaylistUnsupported => '이 음악 소스는 플레이리스트 만들기를 지원하지 않습니다';
+
+  @override
+  String get importPlaylistFileFailed => '파일을 읽을 수 없습니다';
+
+  @override
+  String get importPlaylistSameNameTitle => '플레이리스트 이름이 이미 있습니다';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return '「$name」 플레이리스트가 이미 있습니다. 곡을 합칠까요? 합치지 않으면 「$next」를 새로 만듭니다.';
+  }
+
+  @override
+  String get importPlaylistMerge => '합치기';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return '「$name」에 합쳤습니다';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => '플레이리스트에 합치지 못했습니다';
 }

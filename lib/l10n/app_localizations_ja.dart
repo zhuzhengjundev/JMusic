@@ -2175,4 +2175,88 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'このアプリセッションのコンソール出力、ライフサイクルイベント、呼び出し結果がここに表示されます';
+
+  @override
+  String get importPlaylistTitle => '外部プレイリストをインポート';
+
+  @override
+  String get importPlaylistHint => 'テキストまたはファイルからインポート';
+
+  @override
+  String get importPlaylistSource => '曲のリスト';
+
+  @override
+  String get importPlaylistPlaceholder => '1 行に 1 曲、例：Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'ファイルを選択';
+
+  @override
+  String get importPlaylistName => 'プレイリスト名';
+
+  @override
+  String get importPlaylistDefaultName => 'インポートしたプレイリスト';
+
+  @override
+  String get importPlaylistMatch => '照合する';
+
+  @override
+  String get importPlaylistRematch => 'もう一度照合';
+
+  @override
+  String get importPlaylistLoading => '曲を読み込み中';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return '照合中 $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '$count 曲が一致';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count 曲が一致せず';
+  }
+
+  @override
+  String get importPlaylistCreate => 'プレイリストを作成';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return '「$name」を作成しました';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'プレイリストを作成できませんでした';
+
+  @override
+  String get importPlaylistEmpty => '先に曲のリストを貼り付けてください';
+
+  @override
+  String get importPlaylistUnsupported => 'この音楽ソースはプレイリストの作成に対応していません';
+
+  @override
+  String get importPlaylistFileFailed => 'このファイルを読み込めませんでした';
+
+  @override
+  String get importPlaylistSameNameTitle => 'プレイリスト名が重複しています';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return '「$name」というプレイリストがすでにあります。曲を統合しますか？統合しない場合は「$next」を新規作成します。';
+  }
+
+  @override
+  String get importPlaylistMerge => '統合';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return '「$name」に統合しました';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'プレイリストに統合できませんでした';
 }

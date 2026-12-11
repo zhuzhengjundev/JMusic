@@ -2213,4 +2213,90 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây';
+
+  @override
+  String get importPlaylistTitle => 'Nhập danh sách phát bên ngoài';
+
+  @override
+  String get importPlaylistHint => 'Nhập từ văn bản hoặc tệp';
+
+  @override
+  String get importPlaylistSource => 'Danh sách bài hát';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Mỗi dòng một bài, ví dụ: Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Chọn tệp';
+
+  @override
+  String get importPlaylistName => 'Tên danh sách phát';
+
+  @override
+  String get importPlaylistDefaultName => 'Danh sách phát đã nhập';
+
+  @override
+  String get importPlaylistMatch => 'Bắt đầu ghép';
+
+  @override
+  String get importPlaylistRematch => 'Ghép lại';
+
+  @override
+  String get importPlaylistLoading => 'Đang tải bài hát';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Đang ghép $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return 'Đã ghép $count bài';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return 'Chưa ghép $count bài';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Tạo danh sách phát';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Đã tạo \"$name\"';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Tạo danh sách phát thất bại';
+
+  @override
+  String get importPlaylistEmpty => 'Hãy dán danh sách bài hát trước';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'Nguồn nhạc này không hỗ trợ tạo danh sách phát';
+
+  @override
+  String get importPlaylistFileFailed => 'Không đọc được tệp này';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Tên danh sách phát đã tồn tại';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'Đã có danh sách phát tên “$name”. Gộp các bài hát vào đó hay tạo “$next”?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Gộp';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Đã gộp vào “$name”';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'Không thể gộp vào danh sách phát';
 }

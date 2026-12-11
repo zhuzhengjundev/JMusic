@@ -2222,4 +2222,90 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь';
+
+  @override
+  String get importPlaylistTitle => 'Импорт плейлиста';
+
+  @override
+  String get importPlaylistHint => 'Импорт из текста или файла';
+
+  @override
+  String get importPlaylistSource => 'Список песен';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Одна песня в строке, напр.: Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Выбрать файл';
+
+  @override
+  String get importPlaylistName => 'Название плейлиста';
+
+  @override
+  String get importPlaylistDefaultName => 'Импортированный плейлист';
+
+  @override
+  String get importPlaylistMatch => 'Сопоставить';
+
+  @override
+  String get importPlaylistRematch => 'Сопоставить заново';
+
+  @override
+  String get importPlaylistLoading => 'Загрузка песен';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Сопоставление $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return 'Сопоставлено: $count';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return 'Не сопоставлено: $count';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Создать плейлист';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Плейлист «$name» создан';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Не удалось создать плейлист';
+
+  @override
+  String get importPlaylistEmpty => 'Сначала вставьте список песен';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'Этот источник музыки не поддерживает создание плейлистов';
+
+  @override
+  String get importPlaylistFileFailed => 'Не удалось прочитать файл';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Такое название плейлиста уже есть';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'Плейлист «$name» уже существует. Объединить треки с ним или создать «$next»?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Объединить';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Объединено с «$name»';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'Не удалось объединить с плейлистом';
 }

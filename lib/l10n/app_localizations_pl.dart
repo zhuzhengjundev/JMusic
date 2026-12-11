@@ -2233,4 +2233,90 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Wyjście konsoli, zdarzenia cyklu życia i wyniki wywołań z tej sesji pojawią się tutaj';
+
+  @override
+  String get importPlaylistTitle => 'Importuj playlistę';
+
+  @override
+  String get importPlaylistHint => 'Importuj z tekstu lub pliku';
+
+  @override
+  String get importPlaylistSource => 'Lista utworów';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Jeden utwór w wierszu, np. Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Wybierz plik';
+
+  @override
+  String get importPlaylistName => 'Nazwa playlisty';
+
+  @override
+  String get importPlaylistDefaultName => 'Zaimportowana playlista';
+
+  @override
+  String get importPlaylistMatch => 'Dopasuj';
+
+  @override
+  String get importPlaylistRematch => 'Dopasuj ponownie';
+
+  @override
+  String get importPlaylistLoading => 'Wczytywanie utworów';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Dopasowywanie $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return 'Dopasowano: $count';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return 'Nie dopasowano: $count';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Utwórz playlistę';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Utworzono playlistę \"$name\"';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Nie udało się utworzyć playlisty';
+
+  @override
+  String get importPlaylistEmpty => 'Najpierw wklej listę utworów';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'To źródło muzyki nie obsługuje tworzenia playlist';
+
+  @override
+  String get importPlaylistFileFailed => 'Nie udało się odczytać pliku';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Nazwa playlisty już istnieje';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'Playlista o nazwie „$name” już istnieje. Scalić utwory czy utworzyć „$next”?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Scal';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Scalono z „$name”';
+  }
+
+  @override
+  String get importPlaylistMergeFailed => 'Nie udało się scalić z playlistą';
 }

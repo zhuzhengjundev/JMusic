@@ -2230,4 +2230,91 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Console-uitvoer, levenscyclusgebeurtenissen en aanroepresultaten van deze sessie verschijnen hier';
+
+  @override
+  String get importPlaylistTitle => 'Afspeellijst importeren';
+
+  @override
+  String get importPlaylistHint => 'Importeren uit tekst of een bestand';
+
+  @override
+  String get importPlaylistSource => 'Nummerslijst';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Eén nummer per regel, bijv. Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Bestand kiezen';
+
+  @override
+  String get importPlaylistName => 'Naam afspeellijst';
+
+  @override
+  String get importPlaylistDefaultName => 'Geïmporteerde afspeellijst';
+
+  @override
+  String get importPlaylistMatch => 'Koppelen';
+
+  @override
+  String get importPlaylistRematch => 'Opnieuw koppelen';
+
+  @override
+  String get importPlaylistLoading => 'Nummers laden';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Koppelen $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '$count nummers gekoppeld';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count nummers niet gekoppeld';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Afspeellijst maken';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Afspeellijst \"$name\" gemaakt';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Afspeellijst maken mislukt';
+
+  @override
+  String get importPlaylistEmpty => 'Plak eerst een nummerslijst';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'Deze muziekbron ondersteunt geen nieuwe afspeellijsten';
+
+  @override
+  String get importPlaylistFileFailed => 'Kan dat bestand niet lezen';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Afspeellijstnaam bestaat al';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'Er bestaat al een afspeellijst met de naam ‘$name’. Nummers samenvoegen of in plaats daarvan ‘$next’ maken?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Samenvoegen';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Samengevoegd in ‘$name’';
+  }
+
+  @override
+  String get importPlaylistMergeFailed =>
+      'Kan niet samenvoegen in de afspeellijst';
 }

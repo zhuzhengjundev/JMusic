@@ -2236,4 +2236,91 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Les messages console, événements de cycle de vie et résultats d’appels de cette session apparaîtront ici';
+
+  @override
+  String get importPlaylistTitle => 'Importer une playlist';
+
+  @override
+  String get importPlaylistHint => 'Importer depuis du texte ou un fichier';
+
+  @override
+  String get importPlaylistSource => 'Liste de titres';
+
+  @override
+  String get importPlaylistPlaceholder =>
+      'Un titre par ligne, par ex. : Sunny Day - Jay Chou';
+
+  @override
+  String get importPlaylistPickFile => 'Choisir un fichier';
+
+  @override
+  String get importPlaylistName => 'Nom de la playlist';
+
+  @override
+  String get importPlaylistDefaultName => 'Playlist importée';
+
+  @override
+  String get importPlaylistMatch => 'Associer';
+
+  @override
+  String get importPlaylistRematch => 'Réassocier';
+
+  @override
+  String get importPlaylistLoading => 'Chargement des titres';
+
+  @override
+  String importPlaylistProgress(int done, int total) {
+    return 'Association $done/$total';
+  }
+
+  @override
+  String importPlaylistMatched(int count) {
+    return '$count titres associés';
+  }
+
+  @override
+  String importPlaylistUnmatched(int count) {
+    return '$count titres non associés';
+  }
+
+  @override
+  String get importPlaylistCreate => 'Créer la playlist';
+
+  @override
+  String importPlaylistCreated(String name) {
+    return 'Playlist « $name » créée';
+  }
+
+  @override
+  String get importPlaylistCreateFailed => 'Impossible de créer la playlist';
+
+  @override
+  String get importPlaylistEmpty => 'Collez d’abord une liste de titres';
+
+  @override
+  String get importPlaylistUnsupported =>
+      'Cette source ne permet pas de créer des playlists';
+
+  @override
+  String get importPlaylistFileFailed => 'Impossible de lire ce fichier';
+
+  @override
+  String get importPlaylistSameNameTitle => 'Nom déjà utilisé';
+
+  @override
+  String importPlaylistSameNameMessage(String name, String next) {
+    return 'Une playlist nommée « $name » existe déjà. Fusionner les morceaux ou créer « $next » ?';
+  }
+
+  @override
+  String get importPlaylistMerge => 'Fusionner';
+
+  @override
+  String importPlaylistMerged(String name) {
+    return 'Fusionné dans « $name »';
+  }
+
+  @override
+  String get importPlaylistMergeFailed =>
+      'Impossible de fusionner dans la playlist';
 }
