@@ -23,6 +23,10 @@
 #include <stdint.h>
 #include <string.h>
 
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+
 #include "spectrum.h"
 
 #if defined(_WIN32)
@@ -31,7 +35,9 @@
 #define YPM_EXPORT __attribute__((visibility("default")))
 #endif
 
-#if defined(__APPLE__) || defined(_WIN32)
+// The Apple tap hooks mpv's coreaudio AudioUnit, which is macOS only: iOS
+// builds without one and uses the stubs below.
+#if (defined(__APPLE__) && !TARGET_OS_IPHONE) || defined(_WIN32)
 #include <stdatomic.h>
 
 // ───── Ring buffer (one producer: the capture callback/thread) ─────
@@ -221,7 +227,7 @@ YPM_EXPORT int32_t ypm_tap_bands(double *out) {
 }
 #endif
 
-#if defined(__APPLE__)
+#if defined(__APPLE__) && !TARGET_OS_IPHONE
 // ───── macOS: render notify on mpv's AudioUnit ─────
 
 #include <AudioToolbox/AudioToolbox.h>
@@ -484,7 +490,7 @@ YPM_EXPORT void ypm_tap_active(int32_t on) {
 }
 
 #else
-// ───── Elsewhere (Linux): no native tap ─────
+// ───── Elsewhere (Linux, iOS): no native tap ─────
 
 YPM_EXPORT int32_t ypm_tap_install(void) { return 0; }
 YPM_EXPORT void ypm_tap_active(int32_t on) { (void)on; }
