@@ -18,15 +18,15 @@
 
 ## 界面预览
 
-| 首页 | 专辑 | 正在播放（封面） | 正在播放（歌词） |
-| :---: | :---: | :---: | :---: |
-| <img src="landing/src/assets/shots/home.jpg" width="180" alt="首页"> | <img src="landing/src/assets/shots/album.jpg" width="180" alt="专辑"> | <img src="landing/src/assets/shots/now-playing.jpg" width="180" alt="正在播放（封面）"> | <img src="landing/src/assets/shots/lyrics.jpg" width="180" alt="正在播放（歌词）"> |
-| 每日推荐、排行榜 | 曲目列表、播放全部 | 大封面、三行歌词与声波 | 逐行滚动、当前句高亮 |
+| 首页 | 发现 | 音乐库 | 正在播放（封面） | 正在播放（歌词） |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="landing/src/assets/shots/home.jpg" width="180" alt="首页"> | <img src="landing/src/assets/shots/discover.jpg" width="180" alt="发现"> | <img src="landing/src/assets/shots/library.jpg" width="180" alt="音乐库"> | <img src="landing/src/assets/shots/now-playing.jpg" width="180" alt="正在播放（封面）"> | <img src="landing/src/assets/shots/lyrics.jpg" width="180" alt="正在播放（歌词）"> |
+| 每日推荐、排行榜 | 歌单广场、排行榜 | 年份时间线、排序 | 大封面、三行歌词与声波 | 逐行滚动、当前句高亮 |
 
-| 搜索 | 设置 | 插件 | 关于 |
-| :---: | :---: | :---: | :---: |
-| <img src="landing/src/assets/shots/search.jpg" width="180" alt="搜索"> | <img src="landing/src/assets/shots/settings.jpg" width="180" alt="设置"> | <img src="landing/src/assets/shots/plugins.jpg" width="180" alt="插件"> | <img src="landing/src/assets/shots/about.jpg" width="180" alt="关于"> |
-| 最近搜索、热门搜索 | 主题、语言、存储、均衡器 | 音源选择、已安装与去安装 | 版本、GitHub、官网 |
+| 搜索 | 专辑 | 设置 | 插件 | 关于 |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="landing/src/assets/shots/search.jpg" width="180" alt="搜索"> | <img src="landing/src/assets/shots/album.jpg" width="180" alt="专辑"> | <img src="landing/src/assets/shots/settings.jpg" width="180" alt="设置"> | <img src="landing/src/assets/shots/plugins.jpg" width="180" alt="插件"> | <img src="landing/src/assets/shots/about.jpg" width="180" alt="关于"> |
+| 最近搜索、热门搜索 | 曲目列表、播放全部 | 主题、语言、存储、均衡器 | 音源选择、已安装与去安装 | 版本、GitHub、官网 |
 
 ## 这是什么
 

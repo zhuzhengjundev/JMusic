@@ -46,13 +46,15 @@ export default {
   shots: {
     label: 'SCREENSHOTS',
     title: 'What it looks like',
-    lead: 'Eight screens: home, album, player and lyrics, search, settings, plugins and about.',
+    lead: 'Ten screens: home, discover, library, player and lyrics, search, album, settings, plugins and about.',
     items: [
       'Home',
-      'Album',
+      'Discover',
+      'Library',
       'Now playing (cover)',
       'Now playing (lyrics)',
       'Search',
+      'Album',
       'Settings',
       'Plugins',
       'About',

@@ -130,8 +130,8 @@ ul, ol { list-style: none; }
 :where(:lang(zh)) .feature h3 { font-family: var(--en); font-weight: 600; font-size: 21px; letter-spacing: 0; }
 .feature p { margin-top: 10px; font-size: 15px; line-height: 24px; color: var(--w72); }
 
-/* 截图：八个手机画框；换图只需替换 src/assets/shots/ 下的同名文件 */
-.shots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px; margin-top: 56px; }
+/* 截图：十个手机画框，桌面端排成两行五列；换图只需替换 src/assets/shots/ 下的同名文件 */
+.shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 16px; margin-top: 56px; }
 .frame { position: relative; display: grid; place-items: center; aspect-ratio: 9 / 19.5; padding: 0; overflow: hidden; border-radius: 20px; border: 1px solid var(--line); background: var(--card-2); box-shadow: var(--shadow); cursor: zoom-in; transition: border-color .15s, transform .15s; }
 .frame:hover { border-color: var(--accent); transform: translateY(-2px); }
 .frame:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
