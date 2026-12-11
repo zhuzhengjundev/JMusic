@@ -969,33 +969,45 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
                     // left and the arrow that jumps there on the right. A hairline
                     // while the lines move, a band once they settle; both go away
                     // when the view returns to the sung line (or the arrow is used).
+                    // Its own position tweens, so the hairline glides across the
+                    // gap instead of jumping a whole row when the anchor changes.
                     Positioned(
                       left: 0,
                       width: maxW,
-                      top:
-                          geometry.top(hoverRow, activeRow: activeRow) -
-                          offset +
-                          geometry.mainHeight(hoverRow) * spec.small / 2 -
-                          20,
+                      top: 0,
                       height: 40,
-                      child: IgnorePointer(
-                        ignoring: !_scrolling,
-                        child: AnimatedOpacity(
-                          duration: fast,
-                          opacity: _scrolling ? 1 : 0,
-                          child: _SeekRow(
-                            time: formatSleepLeft(
-                              Duration(milliseconds: ls[hoverRow].start),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(
+                          end:
+                              geometry.top(hoverRow, activeRow: activeRow) -
+                              offset +
+                              geometry.mainHeight(hoverRow) * spec.small / 2 -
+                              20,
+                        ),
+                        duration: fast,
+                        curve: Curves.easeOutCubic,
+                        builder: (_, top, _) => Transform.translate(
+                          offset: Offset(0, top),
+                          child: IgnorePointer(
+                            ignoring: !_scrolling,
+                            child: AnimatedOpacity(
+                              duration: fast,
+                              opacity: _scrolling ? 1 : 0,
+                              child: _SeekRow(
+                                time: formatSleepLeft(
+                                  Duration(milliseconds: ls[hoverRow].start),
+                                ),
+                                dragging: _dragging,
+                                onSeek: () {
+                                  // Seek first: resuming computes the follow
+                                  // position from the line being sung, so doing it
+                                  // the other way round aimed the view at the old
+                                  // line for a frame and it visibly swung back.
+                                  app.seekLyric(hoverRow);
+                                  _resume();
+                                },
+                              ),
                             ),
-                            dragging: _dragging,
-                            onSeek: () {
-                              // Seek first: resuming computes the follow
-                              // position from the line being sung, so doing it
-                              // the other way round aimed the view at the old
-                              // line for a frame and it visibly swung back.
-                              app.seekLyric(hoverRow);
-                              _resume();
-                            },
                           ),
                         ),
                       ),
@@ -1128,8 +1140,17 @@ class _SeekRow extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (dragging)
-          Align(
+        // The hairline and the band cross-fade as the lines settle, instead of
+        // swapping in one frame
+        AnimatedOpacity(
+          duration: fast,
+          opacity: dragging ? 0 : 1,
+          child: DecoratedBox(decoration: squircle(10, color: wa(0.1))),
+        ),
+        AnimatedOpacity(
+          duration: fast,
+          opacity: dragging ? 1 : 0,
+          child: Align(
             child: Padding(
               // Stop short of the time on the left and the arrow on the right
               padding: const EdgeInsets.only(left: 56, right: 48),
@@ -1139,9 +1160,8 @@ class _SeekRow extends StatelessWidget {
                 child: ColoredBox(color: wa(0.3)),
               ),
             ),
-          )
-        else
-          DecoratedBox(decoration: squircle(10, color: wa(0.1))),
+          ),
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: Padding(
