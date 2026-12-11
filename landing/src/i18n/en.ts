@@ -2,7 +2,7 @@ export default {
   htmlLang: 'en',
   title: 'JMusic — an open-source Android music player with a local library and plugin sources',
   description:
-    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, and a player you swipe between cover and lyrics. Background playback, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, light / dark / system themes, and colors taken from the album art.',
+    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, floating glass chrome and a mini player, and a player you swipe between cover and lyrics. Background playback, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, and light / dark / system themes.',
   keywords:
     'JMusic,Android music player,open-source music player,local music player,local library,online music source,plugin source,APK download,YesPlayMusic',
   nav: { download: 'Download APK' },
@@ -26,8 +26,12 @@ export default {
         body: 'Discover gathers playlist squares, listening history and charts into one feed, filtered by Chinese, Western, Japanese, pop, rock, folk and electronic styles. Search keeps recent queries, recent results and hot searches, and leaves the keyboard down until you tap the field.',
       },
       {
-        title: 'A player built for thumbs',
-        body: 'Tap a track and it plays. Swipe the player between cover and lyrics; the cover page keeps the previous, current and next line plus a waveform that moves with the beat. Dragging the progress bar previews the position and only seeks when you let go.',
+        title: 'A phone-shaped interface',
+        body: 'Bottom navigation, the mini player and sheets float as glass capsules, with the content showing through underneath; the search box and sort strip on playlist pages stay pinned to the top, and a tap plays a track. Pick light, dark or follow-the-system, with system bar icons flipping along, six accent colors and seventeen interface languages.',
+      },
+      {
+        title: 'Player and lyrics',
+        body: 'Swipe the player between cover and lyrics. The cover page keeps the previous, current and next line plus a waveform that moves with the beat, and on the lyrics page the progress line glides between rows. Dragging the progress bar previews the position and only seeks when you let go.',
       },
       {
         title: 'Playback that survives',
@@ -36,10 +40,6 @@ export default {
       {
         title: 'Plugin sources',
         body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically.',
-      },
-      {
-        title: 'Look and feel',
-        body: 'Light, dark or follow the system, with the status and navigation bar icons flipping along. Backgrounds come from the current cover color, with six accent colors and seventeen interface languages, and layouts that hold up when the copy runs long.',
       },
     ],
   },
