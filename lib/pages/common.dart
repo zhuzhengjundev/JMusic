@@ -130,6 +130,7 @@ class InputBox extends StatefulWidget {
     this.color,
     this.maxLength,
     this.maxLines = 1,
+    this.expands = false,
   });
 
   /// Maximum number of characters (counted as characters, not UTF-16 units).
@@ -137,6 +138,10 @@ class InputBox extends StatefulWidget {
 
   /// Lines to show; more than one turns the box into a wrapping text area.
   final int maxLines;
+
+  /// Fills the parent's height (which must be bounded) instead of [maxLines]
+  /// lines, scrolling the text inside it.
+  final bool expands;
   final TextEditingController controller;
   final FocusNode focusNode;
   final String placeholder;
@@ -154,7 +159,10 @@ class _InputBoxState extends State<InputBox> {
   @override
   Widget build(BuildContext context) {
     return Stack(
-      alignment: widget.maxLines == 1
+      // An expanding field needs the card's height; loose constraints would
+      // shrink it to its text.
+      fit: widget.expands ? StackFit.expand : StackFit.loose,
+      alignment: widget.maxLines == 1 && !widget.expands
           ? Alignment.centerLeft
           : Alignment.topLeft,
       children: [
@@ -190,7 +198,8 @@ class _InputBoxState extends State<InputBox> {
             cursorRadius: const Radius.circular(1),
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,
-            maxLines: widget.maxLines,
+            maxLines: widget.expands ? null : widget.maxLines,
+            expands: widget.expands,
           ),
         ),
       ],
