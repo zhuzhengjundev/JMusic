@@ -360,6 +360,15 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
               ),
             ),
           ),
+          // Floating glass capsules stay above the page and the keyboard covers them while typing.
+          // The navigation bar is painted first so its frost only samples the page: painted later,
+          // the mini player's cover would smear down into the navigation bar's selected tab.
+          Positioned(
+            left: phoneChromeEdge,
+            right: phoneChromeEdge,
+            bottom: phoneChromeGap + insets.bottom,
+            child: const MobileNavBar(),
+          ),
           if (app.hasQueue)
             Positioned(
               left: phoneChromeEdge,
@@ -369,13 +378,6 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
                 child: RepaintBoundary(child: MobileMiniPlayer()),
               ),
             ),
-          // Floating glass capsules stay above the page and the keyboard covers them while typing
-          Positioned(
-            left: phoneChromeEdge,
-            right: phoneChromeEdge,
-            bottom: phoneChromeGap + insets.bottom,
-            child: const MobileNavBar(),
-          ),
           Positioned.fill(child: NowPlayingHost(controller: _npController)),
           const Positioned.fill(child: PluginDialogLayer()),
           const Positioned.fill(child: SignInPromptLayer()),
