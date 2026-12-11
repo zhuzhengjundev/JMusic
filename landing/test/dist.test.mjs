@@ -62,8 +62,8 @@ for (const [lang, d] of Object.entries(pages)) {
       assert.ok(html.includes(item.body), `feature copy missing: ${item.body}`);
     }
     const shots = html.slice(html.indexOf('id="screenshots"'), html.indexOf('id="install"'));
-    assert.equal((shots.match(/class="shot"/g) ?? []).length, 10, 'the screenshots section shows ten phone frames');
-    assert.equal((shots.match(/class="frame-shot"/g) ?? []).length, 10, 'each frame holds one screenshot');
+    assert.equal((shots.match(/class="shot"/g) ?? []).length, 12, 'the screenshots section shows twelve phone frames');
+    assert.equal((shots.match(/class="frame-shot"/g) ?? []).length, 12, 'each frame holds one screenshot');
     for (const caption of d.shots.items) assert.ok(shots.includes(caption), `screenshot caption missing: ${caption}`);
     for (const row of d.install.rows) assert.ok(html.includes(row.body), `install note missing: ${row.body}`);
   });

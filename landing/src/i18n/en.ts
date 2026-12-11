@@ -42,6 +42,10 @@ export default {
         title: 'Plugin sources',
         body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically.',
       },
+      {
+        title: 'Playlist import',
+        body: 'Bring a playlist saved elsewhere into JMusic: paste a list with one song per line, or pick a txt, csv, json or m3u file. List numbers and trailing durations are stripped, every line is searched against the current source, entries can be dropped from the match sheet, and the playlist is created in one tap, merging into an existing one of the same name if you choose.',
+      },
     ],
   },
   shots: {
