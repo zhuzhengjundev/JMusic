@@ -47,7 +47,7 @@ export default {
   shots: {
     label: 'SCREENSHOTS',
     title: 'What it looks like',
-    lead: 'Ten screens: home, discover, library, player and lyrics, search, album, settings, plugins and about.',
+    lead: 'Twelve screens: home, discover, library, player and lyrics, search, album, settings, plugins, about, plus importing and matching a playlist.',
     items: [
       'Home',
       'Discover',
@@ -59,6 +59,8 @@ export default {
       'Settings',
       'Plugins',
       'About',
+      'Import playlist',
+      'Match tracks',
     ],
     viewer: {
       close: 'Close',

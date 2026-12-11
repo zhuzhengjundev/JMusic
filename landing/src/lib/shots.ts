@@ -11,8 +11,10 @@ import album from '../assets/shots/album.jpg';
 import settings from '../assets/shots/settings.jpg';
 import plugins from '../assets/shots/plugins.jpg';
 import about from '../assets/shots/about.jpg';
+import importPlaylist from '../assets/shots/import-playlist.jpg';
+import importMatch from '../assets/shots/import-match.jpg';
 
-export const shots = [home, discover, library, nowPlaying, lyrics, search, album, settings, plugins, about].map(({ src, width, height }) => ({
+export const shots = [home, discover, library, nowPlaying, lyrics, search, album, settings, plugins, about, importPlaylist, importMatch].map(({ src, width, height }) => ({
   src,
   width,
   height,
