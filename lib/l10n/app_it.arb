@@ -181,6 +181,10 @@
   "aboutOpen": "Apri",
   "updaterNewVersion": "Nuova versione {version} disponibile",
   "updaterUpToDate": "L'app è già aggiornata",
+  "updaterPromptTitle": "La versione {version} è disponibile. Aggiornare ora?",
+  "updaterSkipVersion": "Non ricordare più",
+  "updaterGoUpdate": "Aggiorna",
+  "updaterInstallFailed": "Download o installazione non riusciti",
   "updaterCheckFailed": "Impossibile controllare gli aggiornamenti",
 
   "storageClearTitle": "Svuotare {size} di cache?",

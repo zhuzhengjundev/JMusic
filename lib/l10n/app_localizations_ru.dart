@@ -540,6 +540,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updaterCheckFailed => 'Не удалось проверить обновления';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'Доступна версия $version. Обновить сейчас?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Больше не напоминать';
+
+  @override
+  String get updaterGoUpdate => 'Обновить';
+
+  @override
+  String get updaterInstallFailed => 'Не удалось скачать или установить';
+
+  @override
   String storageClearTitle(String size) {
     return 'Очистить $size кэша?';
   }

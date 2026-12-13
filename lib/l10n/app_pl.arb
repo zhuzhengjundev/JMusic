@@ -181,6 +181,10 @@
   "aboutOpen": "Otwórz",
   "updaterNewVersion": "Dostępna nowa wersja {version}",
   "updaterUpToDate": "Masz najnowszą wersję",
+  "updaterPromptTitle": "Dostępna jest wersja {version}. Zaktualizować teraz?",
+  "updaterSkipVersion": "Nie przypominaj",
+  "updaterGoUpdate": "Aktualizuj",
+  "updaterInstallFailed": "Pobieranie lub instalacja nie powiodła się",
   "updaterCheckFailed": "Nie udało się sprawdzić aktualizacji",
 
   "storageClearTitle": "Wyczyścić {size} pamięci podręcznej?",

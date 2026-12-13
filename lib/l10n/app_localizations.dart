@@ -1156,6 +1156,30 @@ abstract class AppLocalizations {
   /// **'检查更新失败'**
   String get updaterCheckFailed;
 
+  /// Launch prompt offering the new version
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本 {version}，是否去更新？'**
+  String updaterPromptTitle(String version);
+
+  /// Launch prompt button that stops reminding about this version only
+  ///
+  /// In zh, this message translates to:
+  /// **'不再提示'**
+  String get updaterSkipVersion;
+
+  /// Launch prompt button that opens About and starts the download
+  ///
+  /// In zh, this message translates to:
+  /// **'去更新'**
+  String get updaterGoUpdate;
+
+  /// Toast when the update download or the system installer fails
+  ///
+  /// In zh, this message translates to:
+  /// **'下载或安装失败'**
+  String get updaterInstallFailed;
+
   /// No description provided for @storageClearTitle.
   ///
   /// In zh, this message translates to:

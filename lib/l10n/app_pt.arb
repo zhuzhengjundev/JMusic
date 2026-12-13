@@ -181,6 +181,10 @@
   "aboutOpen": "Abrir",
   "updaterNewVersion": "Nova versão {version} disponível",
   "updaterUpToDate": "Você já está na versão mais recente",
+  "updaterPromptTitle": "A versão {version} está disponível. Atualizar agora?",
+  "updaterSkipVersion": "Não lembrar",
+  "updaterGoUpdate": "Atualizar",
+  "updaterInstallFailed": "Falha ao baixar ou instalar",
   "updaterCheckFailed": "Falha ao verificar atualizações",
 
   "storageClearTitle": "Limpar {size} de cache?",

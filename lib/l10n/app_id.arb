@@ -181,6 +181,10 @@
   "aboutOpen": "Buka",
   "updaterNewVersion": "Versi baru {version} tersedia",
   "updaterUpToDate": "Sudah menggunakan versi terbaru",
+  "updaterPromptTitle": "Versi baru {version} tersedia. Perbarui sekarang?",
+  "updaterSkipVersion": "Jangan ingatkan lagi",
+  "updaterGoUpdate": "Perbarui",
+  "updaterInstallFailed": "Gagal mengunduh atau memasang",
   "updaterCheckFailed": "Gagal memeriksa pembaruan",
 
   "storageClearTitle": "Bersihkan cache {size}?",

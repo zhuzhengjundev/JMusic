@@ -536,6 +536,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updaterCheckFailed => '检查更新失败';
 
   @override
+  String updaterPromptTitle(String version) {
+    return '发现新版本 $version，是否去更新？';
+  }
+
+  @override
+  String get updaterSkipVersion => '不再提示';
+
+  @override
+  String get updaterGoUpdate => '去更新';
+
+  @override
+  String get updaterInstallFailed => '下载或安装失败';
+
+  @override
   String storageClearTitle(String size) {
     return '清除 $size 缓存？';
   }
@@ -2782,6 +2796,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get updaterCheckFailed => '檢查更新失敗';
+
+  @override
+  String updaterPromptTitle(String version) {
+    return '發現新版本 $version，是否前往更新？';
+  }
+
+  @override
+  String get updaterSkipVersion => '不再提示';
+
+  @override
+  String get updaterGoUpdate => '去更新';
+
+  @override
+  String get updaterInstallFailed => '下載或安裝失敗';
 
   @override
   String storageClearTitle(String size) {

@@ -168,6 +168,8 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    // The downloaded update APK goes to the system package installer
+                    "installApk" -> result.success(installApk(call.arguments as? String))
                     else -> result.notImplemented()
                 }
             }
@@ -202,9 +204,50 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * Opens the system installer for a downloaded APK. From Android 8 on this
+     * needs the "install unknown apps" grant, which lives on a settings screen
+     * the user has to visit once; without it we send them there.
+     */
+    private fun installApk(path: String?): Boolean {
+        if (path.isNullOrEmpty()) return false
+        val file = java.io.File(path)
+        if (!file.exists()) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !packageManager.canRequestPackageInstalls()
+        ) {
+            try {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName"),
+                    )
+                )
+            } catch (_: Exception) {
+                // Some OEM builds don't have the per-app page
+            }
+            return false
+        }
+        return try {
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                this,
+                "$packageName.fileprovider",
+                file,
+            )
+            startActivity(
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            )
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /** The media notification needs its own permission on Android 13+. */
-    private fun permissionsToRequest(): Array<String> {
-        val out = mutableListOf(audioPermission)
+    private fun permissionsToRequest(): Array<String> {        val out = mutableListOf(audioPermission)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             out.add(Manifest.permission.POST_NOTIFICATIONS)
         }

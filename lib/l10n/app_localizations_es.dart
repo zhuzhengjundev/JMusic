@@ -543,6 +543,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updaterCheckFailed => 'Error al buscar actualizaciones';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'La versión $version está disponible. ¿Actualizar ahora?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'No volver a avisar';
+
+  @override
+  String get updaterGoUpdate => 'Actualizar';
+
+  @override
+  String get updaterInstallFailed => 'Error al descargar o instalar';
+
+  @override
   String storageClearTitle(String size) {
     return '¿Borrar $size de caché?';
   }

@@ -181,6 +181,10 @@
   "aboutOpen": "Openen",
   "updaterNewVersion": "Nieuwe versie {version} beschikbaar",
   "updaterUpToDate": "Je gebruikt de nieuwste versie",
+  "updaterPromptTitle": "Versie {version} is beschikbaar. Nu bijwerken?",
+  "updaterSkipVersion": "Niet meer herinneren",
+  "updaterGoUpdate": "Bijwerken",
+  "updaterInstallFailed": "Downloaden of installeren mislukt",
   "updaterCheckFailed": "Controleren op updates mislukt",
 
   "storageClearTitle": "{size} cache wissen?",

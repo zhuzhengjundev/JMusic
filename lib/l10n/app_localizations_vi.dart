@@ -542,6 +542,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updaterCheckFailed => 'Kiểm tra cập nhật thất bại';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'Đã có phiên bản mới $version. Cập nhật ngay?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Không nhắc lại';
+
+  @override
+  String get updaterGoUpdate => 'Cập nhật';
+
+  @override
+  String get updaterInstallFailed => 'Tải xuống hoặc cài đặt thất bại';
+
+  @override
   String storageClearTitle(String size) {
     return 'Xóa $size bộ nhớ đệm?';
   }

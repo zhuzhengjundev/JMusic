@@ -180,6 +180,10 @@
   "aboutOpen": "開啟",
   "updaterNewVersion": "發現新版本 {version}",
   "updaterUpToDate": "目前已是最新版本",
+  "updaterPromptTitle": "發現新版本 {version}，是否前往更新？",
+  "updaterSkipVersion": "不再提示",
+  "updaterGoUpdate": "去更新",
+  "updaterInstallFailed": "下載或安裝失敗",
   "updaterCheckFailed": "檢查更新失敗",
 
   "storageClearTitle": "清除 {size} 快取？",

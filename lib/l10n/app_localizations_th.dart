@@ -539,6 +539,20 @@ class AppLocalizationsTh extends AppLocalizations {
   String get updaterCheckFailed => 'ตรวจหาอัปเดตไม่สำเร็จ';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'มีเวอร์ชันใหม่ $version อัปเดตเลยไหม';
+  }
+
+  @override
+  String get updaterSkipVersion => 'ไม่ต้องแจ้งอีก';
+
+  @override
+  String get updaterGoUpdate => 'อัปเดต';
+
+  @override
+  String get updaterInstallFailed => 'ดาวน์โหลดหรือติดตั้งไม่สำเร็จ';
+
+  @override
   String storageClearTitle(String size) {
     return 'ล้างแคช $size หรือไม่?';
   }

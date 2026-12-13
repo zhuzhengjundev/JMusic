@@ -537,6 +537,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updaterCheckFailed => 'アップデートの確認に失敗しました';
 
   @override
+  String updaterPromptTitle(String version) {
+    return '新しいバージョン $version があります。更新しますか？';
+  }
+
+  @override
+  String get updaterSkipVersion => 'このバージョンは通知しない';
+
+  @override
+  String get updaterGoUpdate => '更新する';
+
+  @override
+  String get updaterInstallFailed => 'ダウンロードまたはインストールに失敗しました';
+
+  @override
   String storageClearTitle(String size) {
     return '$size のキャッシュを消去しますか？';
   }

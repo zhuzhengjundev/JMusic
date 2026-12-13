@@ -180,6 +180,10 @@
   "aboutOpen": "Открыть",
   "updaterNewVersion": "Доступна новая версия {version}",
   "updaterUpToDate": "Установлена последняя версия",
+  "updaterPromptTitle": "Доступна версия {version}. Обновить сейчас?",
+  "updaterSkipVersion": "Больше не напоминать",
+  "updaterGoUpdate": "Обновить",
+  "updaterInstallFailed": "Не удалось скачать или установить",
   "updaterCheckFailed": "Не удалось проверить обновления",
 
   "storageClearTitle": "Очистить {size} кэша?",

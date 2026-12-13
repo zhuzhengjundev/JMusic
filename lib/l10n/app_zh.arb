@@ -267,6 +267,25 @@
   },
   "updaterUpToDate": "当前已是最新版本",
   "updaterCheckFailed": "检查更新失败",
+  "updaterPromptTitle": "发现新版本 {version}，是否去更新？",
+  "@updaterPromptTitle": {
+    "description": "Launch prompt offering the new version",
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "updaterSkipVersion": "不再提示",
+  "@updaterSkipVersion": {
+    "description": "Launch prompt button that stops reminding about this version only"
+  },
+  "updaterGoUpdate": "去更新",
+  "@updaterGoUpdate": {
+    "description": "Launch prompt button that opens About and starts the download"
+  },
+  "updaterInstallFailed": "下载或安装失败",
+  "@updaterInstallFailed": {
+    "description": "Toast when the update download or the system installer fails"
+  },
 
   "storageClearTitle": "清除 {size} 缓存？",
   "@storageClearTitle": {

@@ -181,6 +181,10 @@
   "aboutOpen": "เปิด",
   "updaterNewVersion": "พบเวอร์ชันใหม่ {version}",
   "updaterUpToDate": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+  "updaterPromptTitle": "มีเวอร์ชันใหม่ {version} อัปเดตเลยไหม",
+  "updaterSkipVersion": "ไม่ต้องแจ้งอีก",
+  "updaterGoUpdate": "อัปเดต",
+  "updaterInstallFailed": "ดาวน์โหลดหรือติดตั้งไม่สำเร็จ",
   "updaterCheckFailed": "ตรวจหาอัปเดตไม่สำเร็จ",
 
   "storageClearTitle": "ล้างแคช {size} หรือไม่?",

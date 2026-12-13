@@ -180,6 +180,10 @@
   "aboutOpen": "Open",
   "updaterNewVersion": "New version {version} available",
   "updaterUpToDate": "You are up to date",
+  "updaterPromptTitle": "New version {version} is available. Update now?",
+  "updaterSkipVersion": "Don't remind me",
+  "updaterGoUpdate": "Update",
+  "updaterInstallFailed": "Download or install failed",
   "updaterCheckFailed": "Failed to check for updates",
 
   "storageClearTitle": "Clear {size} of cache?",

@@ -542,6 +542,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updaterCheckFailed => 'Update-Prüfung fehlgeschlagen';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'Neue Version $version verfügbar. Jetzt aktualisieren?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Nicht mehr erinnern';
+
+  @override
+  String get updaterGoUpdate => 'Aktualisieren';
+
+  @override
+  String get updaterInstallFailed =>
+      'Download oder Installation fehlgeschlagen';
+
+  @override
   String storageClearTitle(String size) {
     return '$size Cache leeren?';
   }

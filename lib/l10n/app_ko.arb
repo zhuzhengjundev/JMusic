@@ -180,6 +180,10 @@
   "aboutOpen": "열기",
   "updaterNewVersion": "새 버전 {version} 사용 가능",
   "updaterUpToDate": "최신 버전입니다",
+  "updaterPromptTitle": "새 버전 {version}이(가) 있습니다. 업데이트할까요?",
+  "updaterSkipVersion": "이 버전은 알림 안 함",
+  "updaterGoUpdate": "업데이트",
+  "updaterInstallFailed": "다운로드 또는 설치 실패",
   "updaterCheckFailed": "업데이트 확인 실패",
 
   "storageClearTitle": "캐시 {size}를 지울까요?",

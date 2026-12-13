@@ -181,6 +181,10 @@
   "aboutOpen": "Mở",
   "updaterNewVersion": "Đã có phiên bản mới {version}",
   "updaterUpToDate": "Bạn đang dùng phiên bản mới nhất",
+  "updaterPromptTitle": "Đã có phiên bản mới {version}. Cập nhật ngay?",
+  "updaterSkipVersion": "Không nhắc lại",
+  "updaterGoUpdate": "Cập nhật",
+  "updaterInstallFailed": "Tải xuống hoặc cài đặt thất bại",
   "updaterCheckFailed": "Kiểm tra cập nhật thất bại",
 
   "storageClearTitle": "Xóa {size} bộ nhớ đệm?",

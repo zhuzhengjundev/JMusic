@@ -543,6 +543,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updaterCheckFailed => 'Güncellemeler denetlenemedi';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'Yeni sürüm $version mevcut. Şimdi güncellensin mi?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Bir daha hatırlatma';
+
+  @override
+  String get updaterGoUpdate => 'Güncelle';
+
+  @override
+  String get updaterInstallFailed => 'İndirme veya kurulum başarısız';
+
+  @override
   String storageClearTitle(String size) {
     return '$size önbellek temizlensin mi?';
   }

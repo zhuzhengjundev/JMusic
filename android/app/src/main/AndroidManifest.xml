@@ -14,6 +14,8 @@
          system Visualizer, which Android only allows with the microphone
          permission; without it the bars fall back to a simulated groove -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- In-app updates hand the downloaded APK to the system package installer -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="JMusic"
         android:name="${applicationName}"
@@ -51,6 +53,16 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON"/>
             </intent-filter>
         </service>
+        <!-- Exposes the downloaded update APK to the system installer -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

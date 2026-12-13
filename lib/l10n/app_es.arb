@@ -180,6 +180,10 @@
   "aboutOpen": "Abrir",
   "updaterNewVersion": "Nueva versión {version} disponible",
   "updaterUpToDate": "Tienes la última versión",
+  "updaterPromptTitle": "La versión {version} está disponible. ¿Actualizar ahora?",
+  "updaterSkipVersion": "No volver a avisar",
+  "updaterGoUpdate": "Actualizar",
+  "updaterInstallFailed": "Error al descargar o instalar",
   "updaterCheckFailed": "Error al buscar actualizaciones",
 
   "storageClearTitle": "¿Borrar {size} de caché?",

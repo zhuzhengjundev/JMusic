@@ -543,6 +543,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get updaterCheckFailed => 'Controleren op updates mislukt';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'Versie $version is beschikbaar. Nu bijwerken?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Niet meer herinneren';
+
+  @override
+  String get updaterGoUpdate => 'Bijwerken';
+
+  @override
+  String get updaterInstallFailed => 'Downloaden of installeren mislukt';
+
+  @override
   String storageClearTitle(String size) {
     return '$size cache wissen?';
   }

@@ -537,6 +537,20 @@ class AppLocalizationsKo extends AppLocalizations {
   String get updaterCheckFailed => '업데이트 확인 실패';
 
   @override
+  String updaterPromptTitle(String version) {
+    return '새 버전 $version이(가) 있습니다. 업데이트할까요?';
+  }
+
+  @override
+  String get updaterSkipVersion => '이 버전은 알림 안 함';
+
+  @override
+  String get updaterGoUpdate => '업데이트';
+
+  @override
+  String get updaterInstallFailed => '다운로드 또는 설치 실패';
+
+  @override
   String storageClearTitle(String size) {
     return '캐시 $size를 지울까요?';
   }

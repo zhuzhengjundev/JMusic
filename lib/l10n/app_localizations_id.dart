@@ -542,6 +542,20 @@ class AppLocalizationsId extends AppLocalizations {
   String get updaterCheckFailed => 'Gagal memeriksa pembaruan';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'Versi baru $version tersedia. Perbarui sekarang?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Jangan ingatkan lagi';
+
+  @override
+  String get updaterGoUpdate => 'Perbarui';
+
+  @override
+  String get updaterInstallFailed => 'Gagal mengunduh atau memasang';
+
+  @override
   String storageClearTitle(String size) {
     return 'Bersihkan cache $size?';
   }

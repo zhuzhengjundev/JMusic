@@ -542,6 +542,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updaterCheckFailed => 'Falha ao verificar atualizações';
 
   @override
+  String updaterPromptTitle(String version) {
+    return 'A versão $version está disponível. Atualizar agora?';
+  }
+
+  @override
+  String get updaterSkipVersion => 'Não lembrar';
+
+  @override
+  String get updaterGoUpdate => 'Atualizar';
+
+  @override
+  String get updaterInstallFailed => 'Falha ao baixar ou instalar';
+
+  @override
   String storageClearTitle(String size) {
     return 'Limpar $size de cache?';
   }

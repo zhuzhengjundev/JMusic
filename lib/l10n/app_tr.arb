@@ -181,6 +181,10 @@
   "aboutOpen": "Aç",
   "updaterNewVersion": "Yeni sürüm {version} mevcut",
   "updaterUpToDate": "Uygulama güncel",
+  "updaterPromptTitle": "Yeni sürüm {version} mevcut. Şimdi güncellensin mi?",
+  "updaterSkipVersion": "Bir daha hatırlatma",
+  "updaterGoUpdate": "Güncelle",
+  "updaterInstallFailed": "İndirme veya kurulum başarısız",
   "updaterCheckFailed": "Güncellemeler denetlenemedi",
 
   "storageClearTitle": "{size} önbellek temizlensin mi?",

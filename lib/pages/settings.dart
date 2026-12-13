@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import '../plugin/installer.dart';
 import '../plugin/manifest.dart';
 import '../plugin/plugin_source.dart';
 import '../storage_permission.dart';
+import '../updater.dart';
 import 'shortcuts_tab.dart';
 import '../state.dart';
 import '../system.dart';
@@ -1033,11 +1035,20 @@ class _About extends StatelessWidget {
         children: [
           _line(
             l.aboutVersion(appVersion),
-            Btn(
-              label: l.aboutCheckUpdate,
-              size: BtnSize.m,
-              kind: BtnKind.secondary,
-              onTap: () => showToast(l.updaterUpToDate),
+            ListenableBuilder(
+              listenable: Updater.instance,
+              builder: (context, _) {
+                final u = Updater.instance;
+                // Downloading turns the button into the progress ring
+                return u.downloading
+                    ? _UpdateRing(progress: u.progress)
+                    : Btn(
+                        label: l.aboutCheckUpdate,
+                        size: BtnSize.m,
+                        kind: BtnKind.secondary,
+                        onTap: () => _check(context),
+                      );
+              },
             ),
           ),
           _gap,
@@ -1069,6 +1080,87 @@ class _About extends StatelessWidget {
       ),
     );
   }
+
+  /// Manual check: a newer release downloads and installs right away, otherwise
+  /// only a toast reports the result.
+  Future<void> _check(BuildContext context) async {
+    final l = context.l10n;
+    final u = Updater.instance;
+    final found = await u.check(manual: true);
+    if (!context.mounted) return;
+    if (found == true) {
+      // A release without an APK asset falls back to the download page
+      if (u.latestApk == null) {
+        u.openDownload();
+        return;
+      }
+      final installed = await u.downloadAndInstall();
+      if (!installed && context.mounted) showToast(l.updaterInstallFailed);
+    } else if (!u.native) {
+      // A failed check reads as "up to date" to the user
+      showToast(l.updaterUpToDate);
+    }
+  }
+}
+
+/// Download progress of an update: a ring that starts at 12 o'clock and runs
+/// clockwise, with the percentage in the middle.
+class _UpdateRing extends StatelessWidget {
+  const _UpdateRing({required this.progress});
+
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: const Size.square(44),
+            painter: _UpdateRingPainter(progress: progress),
+          ),
+          tx('${(progress * 100).round()}%', 11, w: w700, tnum: true),
+        ],
+      ),
+    );
+  }
+}
+
+class _UpdateRingPainter extends CustomPainter {
+  const _UpdateRingPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = (size.shortestSide - 5) / 2;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(
+      center,
+      radius,
+      paint..color = P.dark ? wa(0.14) : ba(0.10),
+    );
+    final done = progress.clamp(0.0, 1.0);
+    if (done <= 0) return;
+    paint.color = accent;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * done,
+      false,
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_UpdateRingPainter old) => old.progress != progress;
 }
 
 String _mb(int bytes) => formatBytes(bytes, currentLocale);
