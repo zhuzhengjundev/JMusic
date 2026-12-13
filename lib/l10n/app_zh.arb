@@ -133,6 +133,8 @@
   "menuCreateAndAdd": "新建并添加",
   "menuPlaySimilar": "播放相似歌曲",
   "menuDislike": "不喜欢",
+  "menuDefaultTitle": "菜单",
+  "@menuDefaultTitle": {"description": "Heading of a bottom sheet that has no title of its own"},
   "menuRemoveFromPlaylist": "从歌单中删除",
   "menuRenamePlaylist": "重命名歌单",
   "menuDeletePlaylist": "删除歌单",

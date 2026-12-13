@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "Создать и добавить",
   "menuPlaySimilar": "Воспроизвести похожие",
   "menuDislike": "Не нравится",
+  "menuDefaultTitle": "Меню",
   "menuRemoveFromPlaylist": "Удалить из плейлиста",
   "menuRenamePlaylist": "Переименовать плейлист",
   "menuDeletePlaylist": "Удалить плейлист",

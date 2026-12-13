@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "สร้างและเพิ่ม",
   "menuPlaySimilar": "เล่นเพลงที่คล้ายกัน",
   "menuDislike": "ไม่ชอบ",
+  "menuDefaultTitle": "เมนู",
   "menuRemoveFromPlaylist": "ลบออกจากเพลย์ลิสต์",
   "menuRenamePlaylist": "เปลี่ยนชื่อเพลย์ลิสต์",
   "menuDeletePlaylist": "ลบเพลย์ลิสต์",

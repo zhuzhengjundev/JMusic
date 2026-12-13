@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "Oluştur ve Ekle",
   "menuPlaySimilar": "Benzer Parçaları Çal",
   "menuDislike": "Beğenme",
+  "menuDefaultTitle": "Menü",
   "menuRemoveFromPlaylist": "Çalma Listesinden Kaldır",
   "menuRenamePlaylist": "Çalma listesini yeniden adlandır",
   "menuDeletePlaylist": "Çalma listesini sil",

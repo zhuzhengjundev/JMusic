@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "建立並加入",
   "menuPlaySimilar": "播放相似歌曲",
   "menuDislike": "不喜歡",
+  "menuDefaultTitle": "選單",
   "menuRemoveFromPlaylist": "從歌單中移除",
   "menuRenamePlaylist": "重新命名歌單",
   "menuDeletePlaylist": "刪除歌單",

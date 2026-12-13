@@ -314,6 +314,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get menuDislike => '不喜欢';
 
   @override
+  String get menuDefaultTitle => '菜单';
+
+  @override
   String get menuRemoveFromPlaylist => '从歌单中删除';
 
   @override
@@ -2557,6 +2560,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get menuDislike => '不喜歡';
+
+  @override
+  String get menuDefaultTitle => '選單';
 
   @override
   String get menuRemoveFromPlaylist => '從歌單中移除';

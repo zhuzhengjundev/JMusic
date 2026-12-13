@@ -557,6 +557,7 @@ class _PluginSettingsState extends State<_PluginSettings> {
               onTap: () => menuBelow(
                 ctx,
                 MenuSpec(
+                  title: label,
                   groups: [
                     [
                       for (final o in s.options)

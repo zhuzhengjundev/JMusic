@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "Erstellen & hinzufügen",
   "menuPlaySimilar": "Ähnliche Titel abspielen",
   "menuDislike": "Gefällt mir nicht",
+  "menuDefaultTitle": "Menü",
   "menuRemoveFromPlaylist": "Aus Playlist entfernen",
   "menuRenamePlaylist": "Playlist umbenennen",
   "menuDeletePlaylist": "Playlist löschen",

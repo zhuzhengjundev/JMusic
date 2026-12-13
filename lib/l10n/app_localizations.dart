@@ -724,6 +724,12 @@ abstract class AppLocalizations {
   /// **'不喜欢'**
   String get menuDislike;
 
+  /// Heading of a bottom sheet that has no title of its own
+  ///
+  /// In zh, this message translates to:
+  /// **'菜单'**
+  String get menuDefaultTitle;
+
   /// No description provided for @menuRemoveFromPlaylist.
   ///
   /// In zh, this message translates to:

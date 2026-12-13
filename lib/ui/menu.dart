@@ -127,7 +127,9 @@ void _closeIfOutsidePanels(PointerDownEvent e) {
   closeMenu();
 }
 
-/// Android: the menu slides up from the bottom edge, full width, rounded top corners.
+/// Android: a full-width sheet that slides up from the bottom edge, dimming
+/// the page behind it with the same scrim as the centered dialogs. The sheet
+/// carries its own header (the menu's title) and a Cancel row at its foot.
 class _MenuSheet extends StatelessWidget {
   const _MenuSheet({required this.spec});
   final MenuSpec spec;
@@ -141,20 +143,88 @@ class _MenuSheet extends StatelessWidget {
           child: Listener(
             behavior: HitTestBehavior.opaque,
             onPointerDown: _closeIfOutsidePanels,
+            child: ColoredBox(color: ba(0.65)),
           ),
         ),
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: _MenuPanel(
-            spec: spec,
-            origin: Offset.zero,
-            maxHeight: size.height * 0.72,
-            sheet: true,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOutCubic,
+            builder: (_, t, child) => Transform.translate(
+              offset: Offset(0, (1 - t) * 48),
+              child: Opacity(opacity: t, child: child),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GlassSheet(
+                  radius: 22,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: P.dark
+                          ? const Color(0xF21C1C1F)
+                          : const Color(0xF2F7F7F7),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(22),
+                      ),
+                      border: Border(
+                        top: BorderSide(color: P.dark ? wa(0.16) : wa(0.9)),
+                      ),
+                    ),
+                    child: _MenuPanel(
+                      spec: spec,
+                      origin: Offset.zero,
+                      maxHeight: size.height * 0.7,
+                      sheet: true,
+                      embedded: true,
+                    ),
+                  ),
+                ),
+                // An opaque grey band, not the dark scrim showing through,
+                // separates the options from Cancel
+                ColoredBox(
+                  color: P.dark
+                      ? const Color(0xFF2A2A2E)
+                      : const Color(0xFFE3E3E6),
+                  child: const SizedBox(height: 8, width: double.infinity),
+                ),
+                const _SheetCancel(),
+              ],
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The sheet's Cancel block: its own flat pane below the grey band, square
+/// so the band never shows curved dark corners, and padded clear of the
+/// system gesture inset.
+class _SheetCancel extends StatelessWidget {
+  const _SheetCancel();
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final hoverTint = P.dark ? wa(0.10) : ba(0.07);
+    return ColoredBox(
+      color: P.dark ? const Color(0xF21C1C1F) : const Color(0xF2F7F7F7),
+      child: Tap(
+        onTap: closeMenu,
+        builder: (_, hover, _) => Container(
+          height: 54 + bottom,
+          padding: EdgeInsets.only(bottom: bottom),
+          alignment: Alignment.center,
+          color: hover ? hoverTint : null,
+          child: tx(context.l10n.actionCancel, 15, w: w700, f: F.semi),
+        ),
+      ),
     );
   }
 }
@@ -321,6 +391,7 @@ class _MenuPanel extends StatefulWidget {
     this.isSub = false,
     this.maxHeight,
     this.sheet = false,
+    this.embedded = false,
   });
   final MenuSpec spec;
   final Offset origin;
@@ -329,6 +400,10 @@ class _MenuPanel extends StatefulWidget {
 
   /// Bottom sheet layout (phones): full width, rounded top corners, touching rows.
   final bool sheet;
+
+  /// Laid inside a sheet that already supplies the frost, the tint and the
+  /// slide-in animation, so this panel draws only its rows.
+  final bool embedded;
 
   @override
   State<_MenuPanel> createState() => _MenuPanelState();
@@ -518,9 +593,8 @@ class _MenuPanelState extends State<_MenuPanel> {
     final spec = widget.spec;
     var idx = 0;
     final children = <Widget>[];
-    if (drilled) {
-      children.add(_sheetBackRow(_sheetLevels.last.label));
-    } else if (spec.title != null) {
+    final inlineTitle = !widget.sheet && spec.title != null;
+    if (inlineTitle) {
       children.add(
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
@@ -544,8 +618,34 @@ class _MenuPanelState extends State<_MenuPanel> {
         ),
       );
     }
+    // In a sheet the heading stays pinned above the options: only the rows
+    // scroll, and a menu without a title still says what it is
+    final sheetHeader = !widget.sheet
+        ? null
+        : drilled
+        ? _sheetBackRow(_sheetLevels.last.label)
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+            child: Row(
+              children: [
+                if (spec.cover != null) ...[
+                  Cover(spec.cover!, w: 34, h: 34, r: spec.round ? 17 : 6),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: tx(
+                    spec.title ?? context.l10n.menuDefaultTitle,
+                    15,
+                    w: w700,
+                    f: F.semi,
+                    align: spec.cover == null ? TextAlign.center : null,
+                  ),
+                ),
+              ],
+            ),
+          );
     for (var g = 0; g < groups.length; g++) {
-      if (g > 0 || spec.title != null) {
+      if (g > 0 || inlineTitle) {
         children.add(
           Container(
             height: 1,
@@ -575,6 +675,88 @@ class _MenuPanelState extends State<_MenuPanel> {
         );
       }
     }
+    final maxH =
+        (widget.maxHeight ?? MediaQuery.sizeOf(context).height - 16).clamp(
+          0.0,
+          double.infinity,
+        );
+    final rows = ScrollEdgeFade(
+      fadeSize: 16,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    );
+    final panel = MouseRegion(
+      opaque: false,
+      onHover: (e) {
+        if (_hasPending) _handlePendingMove(e.position);
+      },
+      child: _sheet(
+        Container(
+          width: widget.sheet ? double.infinity : 248,
+          constraints: BoxConstraints(maxHeight: maxH),
+          padding: widget.sheet
+              ? EdgeInsets.zero
+              : const EdgeInsets.symmetric(vertical: 6),
+          decoration: widget.sheet
+              ? (widget.embedded
+                    // The sheet around it already frosts and tints
+                    ? const BoxDecoration()
+                    : BoxDecoration(
+                        // Frosted by _sheet: the page shows through the blur while
+                        // the row labels keep their contrast
+                        color: P.dark
+                            ? const Color(0xF21C1C1F)
+                            : const Color(0xF2F7F7F7),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border(
+                          top: BorderSide(color: P.dark ? wa(0.16) : wa(0.9)),
+                        ),
+                      ))
+              : squircle(
+                  14,
+                  color: P.dark ? const Color(0xFF17171A) : white,
+                  side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
+                  shadows: [
+                    BoxShadow(
+                      color: ba(P.dark ? 0.5 : 0.18),
+                      blurRadius: 32,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+          child: sheetHeader == null
+              ? rows
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    sheetHeader,
+                    Container(
+                      height: 1,
+                      margin: const EdgeInsets.symmetric(horizontal: 12),
+                      color: P.line,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          // The header and divider sit above the scrolling part
+                          maxHeight: (maxH - 70).clamp(40.0, double.infinity),
+                        ),
+                        child: rows,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+    if (widget.embedded) return panel;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 160),
@@ -592,71 +774,15 @@ class _MenuPanelState extends State<_MenuPanel> {
                 child: child,
               ),
             ),
-      child: MouseRegion(
-        opaque: false,
-        onHover: (e) {
-          if (_hasPending) _handlePendingMove(e.position);
-        },
-        child: _sheet(
-          Container(
-            width: widget.sheet ? double.infinity : 248,
-            constraints: BoxConstraints(
-              maxHeight:
-                  (widget.maxHeight ?? MediaQuery.sizeOf(context).height - 16)
-                      .clamp(0.0, double.infinity),
-            ),
-            padding: widget.sheet
-                ? EdgeInsets.only(
-                    top: 6,
-                    bottom: 6 + MediaQuery.paddingOf(context).bottom,
-                  )
-                : const EdgeInsets.symmetric(vertical: 6),
-            decoration: widget.sheet
-                ? BoxDecoration(
-                    // Frosted by _sheet: the page shows through the blur while
-                    // the row labels keep their contrast
-                    color: P.dark
-                        ? const Color(0xC217171A)
-                        : const Color(0xC4FFFFFF),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(24),
-                    ),
-                    border: Border(
-                      top: BorderSide(color: P.dark ? wa(0.16) : wa(0.9)),
-                    ),
-                  )
-                : squircle(
-                    14,
-                    color: P.dark ? const Color(0xFF17171A) : white,
-                    side: BorderSide(color: P.dark ? wa(0.08) : ba(0.08)),
-                    shadows: [
-                      BoxShadow(
-                        color: ba(P.dark ? 0.5 : 0.18),
-                        blurRadius: 32,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
-                  ),
-            child: ScrollEdgeFade(
-              fadeSize: 16,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: panel,
     );
   }
 
   /// Frosts the bottom sheet so the page shows through it; inline menus keep
   /// their own popup surface.
-  Widget _sheet(Widget child) =>
-      widget.sheet ? GlassSheet(child: child) : child;
+  Widget _sheet(Widget child) => widget.sheet && !widget.embedded
+      ? GlassSheet(floating: true, child: child)
+      : child;
 
   /// Sheet mode: the back row that returns from a submenu to its parent.
   Widget _sheetBackRow(String label) => Tap(

@@ -2476,7 +2476,7 @@ class _QueueSheet extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onClose,
-            child: ColoredBox(color: ba(0.5)),
+            child: ColoredBox(color: ba(0.65)),
           ),
         ),
         Positioned(

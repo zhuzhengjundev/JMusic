@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "Tạo và thêm",
   "menuPlaySimilar": "Phát nhạc tương tự",
   "menuDislike": "Không thích",
+  "menuDefaultTitle": "Menu",
   "menuRemoveFromPlaylist": "Xóa khỏi danh sách phát",
   "menuRenamePlaylist": "Đổi tên danh sách phát",
   "menuDeletePlaylist": "Xóa danh sách phát",

@@ -492,6 +492,7 @@ class _Appearance extends StatelessWidget {
               'dark' => l.themeDark,
               _ => l.themeSystem,
             },
+            title: l.settingsTheme,
             items: [
               MenuItem(
                 '',
@@ -523,6 +524,7 @@ class _Appearance extends StatelessWidget {
               onTap: () => menuBelow(
                 ctx,
                 MenuSpec(
+                  title: l.settingsLanguage,
                   groups: [
                     [
                       for (final lang in AppLanguage.values)
@@ -570,6 +572,7 @@ class _Appearance extends StatelessWidget {
           l.settingsLibraryDefaultPage,
           _Pick(
             label: _libraryDefaultTabName(l, app.libraryDefaultTab),
+            title: l.settingsLibraryDefaultPage,
             items: [
               for (final tab in LibraryDefaultTab.values)
                 MenuItem(
@@ -609,15 +612,18 @@ String _eqPresetName(AppLocalizations l, EqPreset p) => switch (p) {
 /// Pill dropdown (styled like the language picker) that opens the [items] menu.
 /// Long names (German, Russian) are truncated.
 class _Pick extends StatelessWidget {
-  const _Pick({required this.label, required this.items});
+  const _Pick({required this.label, required this.items, this.title});
   final String label;
   final List<MenuItem> items;
+
+  /// What the menu picks (its sheet heading), e.g. "Language".
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
     return Builder(
       builder: (ctx) => Tap(
-        onTap: () => menuBelow(ctx, MenuSpec(groups: [items])),
+        onTap: () => menuBelow(ctx, MenuSpec(title: title, groups: [items])),
         builder: (_, h, _) => AnimatedContainer(
           duration: fast,
           width: 172,
@@ -662,6 +668,7 @@ class _Equalizer extends StatelessWidget {
             children: [
               _Pick(
                 label: _eqPresetName(l, eq.preset),
+                title: l.settingsEqualizer,
                 items: [
                   for (final p in EqPreset.values)
                     MenuItem(
@@ -1259,6 +1266,7 @@ class _StorageState extends State<_Storage> {
           l.storageCacheLimit,
           _Pick(
             label: _formatCacheLimit(l, limit),
+            title: l.storageCacheLimit,
             items: [
               for (final preset in AppState.cacheLimitPresets)
                 MenuItem(

@@ -314,6 +314,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get menuDislike => '관심 없음';
 
   @override
+  String get menuDefaultTitle => '메뉴';
+
+  @override
   String get menuRemoveFromPlaylist => '플레이리스트에서 삭제';
 
   @override

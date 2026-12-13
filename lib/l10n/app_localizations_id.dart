@@ -314,6 +314,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get menuDislike => 'Tidak suka';
 
   @override
+  String get menuDefaultTitle => 'Menu';
+
+  @override
   String get menuRemoveFromPlaylist => 'Hapus dari playlist';
 
   @override

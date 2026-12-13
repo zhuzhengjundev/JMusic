@@ -314,6 +314,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get menuDislike => 'Không thích';
 
   @override
+  String get menuDefaultTitle => 'Menu';
+
+  @override
   String get menuRemoveFromPlaylist => 'Xóa khỏi danh sách phát';
 
   @override

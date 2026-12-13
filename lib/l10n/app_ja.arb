@@ -105,6 +105,7 @@
   "menuCreateAndAdd": "作成して追加",
   "menuPlaySimilar": "類似曲を再生",
   "menuDislike": "興味なし",
+  "menuDefaultTitle": "メニュー",
   "menuRemoveFromPlaylist": "プレイリストから削除",
   "menuRenamePlaylist": "プレイリスト名を変更",
   "menuDeletePlaylist": "プレイリストを削除",

@@ -314,6 +314,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get menuDislike => 'ไม่ชอบ';
 
   @override
+  String get menuDefaultTitle => 'เมนู';
+
+  @override
   String get menuRemoveFromPlaylist => 'ลบออกจากเพลย์ลิสต์';
 
   @override
