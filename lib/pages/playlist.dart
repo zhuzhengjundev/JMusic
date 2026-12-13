@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
 
 import '../cover_color.dart';
@@ -446,6 +447,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
             _removed.add(row.track.key);
             _entriesRevision++;
           }),
+          scroll: _tracksScroll,
           reorderHandle: reorderable
               ? ReorderableDragStartListener(
                   index: i,
@@ -1676,6 +1678,7 @@ class _PlRowView extends StatelessWidget {
     this.playlist = '',
     this.onRemoved,
     this.reorderHandle,
+    this.scroll,
   });
   final int i;
   final Track track;
@@ -1684,6 +1687,10 @@ class _PlRowView extends StatelessWidget {
   final String playlist;
   final VoidCallback? onRemoved;
   final Widget? reorderHandle;
+
+  /// The list's controller; the playing row uses it to dim its fill as the row
+  /// slides up against the pinned search and sort strip.
+  final ScrollController? scroll;
 
   @override
   Widget build(BuildContext context) {
@@ -1702,15 +1709,8 @@ class _PlRowView extends StatelessWidget {
           p,
           trackMenu(context, track, playlist: playlist, onRemoved: onRemoved),
         ),
-        builder: (_, h, _) => AnimatedContainer(
-          duration: fast,
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: squircle(
-            12,
-            color: current ? P.surface : P.surface.withValues(alpha: 0),
-          ),
-          child: Row(
+        builder: (_, h, _) {
+          final body = Row(
             children: [
               RowIndex(
                 n: i + 1,
@@ -1744,8 +1744,24 @@ class _PlRowView extends StatelessWidget {
               const SizedBox(width: 10),
               tx(r.dur, 12, w: w600, c: P.faint, tnum: true),
             ],
-          ),
-        ),
+          );
+          final position = scroll?.hasClients == true ? scroll!.position : null;
+          return AnimatedBuilder(
+            // Only the playing row has a fill to fade, so it alone follows the
+            // scroll. The position is the listenable here: the controller itself
+            // only notifies when it attaches or detaches.
+            animation: current && position != null
+                ? position
+                : const AlwaysStoppedAnimation<double>(0),
+            child: body,
+            builder: (context, child) => Container(
+              height: 64,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: squircle(12, color: _highlight(context)),
+              child: child,
+            ),
+          );
+        },
       );
     }
     return Tap(
@@ -1821,6 +1837,35 @@ class _PlRowView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Fill of the playing row: the normal surface further down the list, a
+  /// dimmer tone once the row has slid up under the pinned strip, and the plain
+  /// surface again when the list scrolls back.
+  Color _highlight(BuildContext context) {
+    if (context.app.track.key != track.key) {
+      return P.surface.withValues(alpha: 0);
+    }
+    final dim = P.dark ? P.ground : Color.lerp(P.surface, P.ink, 0.14)!;
+    return Color.lerp(dim, P.surface, _openness(context))!;
+  }
+
+  /// 1 while the row sits in the open list, 0 once its top has reached the top
+  /// of the viewport (just under the pinned strip).
+  double _openness(BuildContext context) {
+    final scroll = this.scroll;
+    final box = context.findRenderObject() as RenderBox?;
+    if (scroll == null || !scroll.hasClients || box == null || !box.attached) {
+      return 1;
+    }
+    // The offset the list must scroll to to put this row's top at the top of
+    // the viewport; the difference with the current offset is how far below
+    // the pinned strip the row currently sits.
+    final target = RenderAbstractViewport.of(box)
+        .getOffsetToReveal(box, 0)
+        .offset;
+    final gap = target - scroll.offset;
+    return (gap / 200).clamp(0.0, 1.0);
   }
 }
 

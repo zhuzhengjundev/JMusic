@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -24,6 +25,7 @@ import 'pages/source_switcher.dart';
 import 'state.dart';
 import 'theme.dart';
 import 'ui.dart';
+import 'updater.dart';
 
 const _window = MethodChannel('yesplaymusic/window');
 
@@ -218,10 +220,70 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
     reverseDuration: const Duration(milliseconds: 420),
   );
 
+  /// The version already offered in this session, so a repeated check doesn't
+  /// open a second dialog.
+  String? _promptedVersion;
+
+  @override
+  void initState() {
+    super.initState();
+    Updater.instance.addListener(_maybePromptUpdate);
+  }
+
   @override
   void dispose() {
+    Updater.instance.removeListener(_maybePromptUpdate);
     _npController.dispose();
     super.dispose();
+  }
+
+  /// Offers a newer release once per version, unless the user asked not to be
+  /// reminded about exactly that version. The launch check finishes after the
+  /// first frame, so the dialog opens over a ready UI.
+  void _maybePromptUpdate() {
+    final u = Updater.instance;
+    final version = u.latest;
+    if (version == null || version == u.skipVersion) return;
+    if (version == _promptedVersion) return;
+    _promptedVersion = version;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final l = context.l10n;
+      final app = context.app;
+      showDialogCard(
+        context,
+        title: l.updaterPromptTitle(version),
+        body: (close) => Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Btn(
+              label: l.updaterSkipVersion,
+              size: BtnSize.m,
+              kind: BtnKind.secondary,
+              onTap: () {
+                close();
+                u.skipThisVersion();
+              },
+            ),
+            const SizedBox(width: 12),
+            Btn(
+              label: l.updaterGoUpdate,
+              size: BtnSize.m,
+              kind: BtnKind.primary,
+              onTap: () {
+                close();
+                openSettings(app, SettingsTab.about);
+                if (u.latestApk == null) {
+                  u.openDownload();
+                } else {
+                  u.downloadAndInstall();
+                }
+              },
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   @override
@@ -2270,6 +2332,7 @@ class MobileMiniPlayer extends StatelessWidget {
                                 builder: (context, _, _) => _CoverRing(
                                   cover: t.cover,
                                   progress: app.progress.clamp(0.0, 1.0),
+                                  playing: app.playing,
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -2310,27 +2373,80 @@ class MobileMiniPlayer extends StatelessWidget {
 
 // ───────────── Now Playing: rises from the bottom ─────────────
 
-/// Cover with the played part of the song as a ring hugging its edge.
-class _CoverRing extends StatelessWidget {
-  const _CoverRing({required this.cover, required this.progress});
+/// Cover with the played part of the song as a ring hugging its edge. The
+/// artwork turns like a record while the song plays.
+class _CoverRing extends StatefulWidget {
+  const _CoverRing({
+    required this.cover,
+    required this.progress,
+    required this.playing,
+  });
 
   final String cover;
   final double progress;
+  final bool playing;
 
   static const _side = 44.0;
   static const _ring = 4.0;
 
   @override
+  State<_CoverRing> createState() => _CoverRingState();
+}
+
+class _CoverRingState extends State<_CoverRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _spin = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 18),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.playing) _spin.repeat();
+  }
+
+  @override
+  void didUpdateWidget(_CoverRing old) {
+    super.didUpdateWidget(old);
+    if (widget.playing != old.playing) {
+      if (widget.playing) {
+        _spin.repeat();
+      } else {
+        _spin.stop();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: _side + _ring * 2,
-      height: _side + _ring * 2,
+      width: _CoverRing._side + _CoverRing._ring * 2,
+      height: _CoverRing._side + _CoverRing._ring * 2,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Cover(cover, w: _side, h: _side, r: 12),
+          ClipOval(
+            child: RotationTransition(
+              turns: _spin,
+              child: Cover(
+                widget.cover,
+                w: _CoverRing._side,
+                h: _CoverRing._side,
+                r: 0,
+              ),
+            ),
+          ),
           Positioned.fill(
-            child: CustomPaint(painter: _RingPainter(progress: progress)),
+            child: CustomPaint(
+              painter: _RingPainter(progress: widget.progress),
+            ),
           ),
         ],
       ),
@@ -2343,45 +2459,32 @@ class _RingPainter extends CustomPainter {
 
   final double progress;
 
-  /// Radius of the cover's corners, which the ring follows.
-  static const _radius = 12.0;
-
   @override
   void paint(Canvas canvas, Size size) {
     const stroke = 2.5;
-    // The cover fills the box minus [_CoverRing._ring] on every side; the ring
-    // straddles that edge so it hugs the artwork.
-    final ring = Rect.fromLTRB(
-      _CoverRing._ring,
-      _CoverRing._ring,
-      size.width - _CoverRing._ring,
-      size.height - _CoverRing._ring,
-    );
-    // Built by hand (rather than RRect) so the path starts at the middle of the
-    // cover's top edge and runs clockwise from there.
-    final r = Radius.circular(_radius);
-    final path = Path()
-      ..moveTo(ring.center.dx, ring.top)
-      ..lineTo(ring.right - _radius, ring.top)
-      ..arcToPoint(Offset(ring.right, ring.top + _radius), radius: r)
-      ..lineTo(ring.right, ring.bottom - _radius)
-      ..arcToPoint(Offset(ring.right - _radius, ring.bottom), radius: r)
-      ..lineTo(ring.left + _radius, ring.bottom)
-      ..arcToPoint(Offset(ring.left, ring.bottom - _radius), radius: r)
-      ..lineTo(ring.left, ring.top + _radius)
-      ..arcToPoint(Offset(ring.left + _radius, ring.top), radius: r)
-      ..close();
+    // The ring hugs the round cover, which fills the box minus [_CoverRing._ring]
+    final center = size.center(Offset.zero);
+    final radius = _CoverRing._side / 2;
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round;
     // Track: the whole way round, faint
-    canvas.drawPath(path, paint..color = P.dark ? wa(0.14) : ba(0.08));
+    canvas.drawCircle(
+      center,
+      radius,
+      paint..color = P.dark ? wa(0.14) : ba(0.08),
+    );
     final played = progress.clamp(0.0, 1.0);
     if (played <= 0) return;
-    final metric = path.computeMetrics().first;
     paint.color = accent;
-    canvas.drawPath(metric.extractPath(0, metric.length * played), paint);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * played,
+      false,
+      paint,
+    );
   }
 
   @override
