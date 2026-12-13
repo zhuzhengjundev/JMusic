@@ -31,11 +31,14 @@ This repository only supports Android.
 - **Playback**: libmpv under the hood, with gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer; dragging the progress bar previews the position and only seeks when you let go.
 - **Multiple sources**: local music and plugin-provided sources are separate; Home, Search and playlists follow the current source, and installed plugins are managed apart from the ones you can still add, with the active source marked as in use.
 - **Ready-made sources**: the repository also ships two community source plugins, both no-login: **All Music** uses the NetEase catalog and merges search across Migu, Qianqian, Kugou, QQ, Soda, Bilibili, StreetVoice, 5sing, Bodian and Kuwo, with each result playing from its own source; **MusicDock** keeps the NetEase catalog with automatic GD Music Station / Kuwo fallback, plus 5sing, Audius, ccMixter and Jamendo. Every stream is probed before playback, so expired links and error pages never reach the player.
+- **In-app updates**: the app checks GitHub Releases shortly after launch and once a day; when a newer version is out it offers "Update" or "Don't remind me", the skipped version stays quiet while a later release prompts again. Settings → About also checks on demand, downloads the new APK with a progress ring and hands it to the system installer, so you never have to hunt for a package.
 - **Looks**: three theme modes (follow the system, light, dark), album and Now Playing backgrounds taken from the cover's dominant color, 6 accent colors and 17 interface languages.
 
 ## Install
 
 Download the latest APK from [Releases](https://github.com/zhuzhengjundev/JMusic/releases), or build it from source (below). The current package is arm64 only and signed with a debug certificate.
+
+Once installed you never need to come back for a package: Settings → About checks for updates, downloads the new APK in the app and hands it to the system installer; a fresh release is also offered on launch, and you can skip that version and wait for the next one.
 
 The local library asks for `READ_MEDIA_AUDIO`, and for notification permission to show the media controls. On Android 11 and later, also grant "All files access" so folder covers and sidecar lyrics next to the audio files can be read.
 
@@ -66,7 +69,7 @@ Two ready-made source plugins install from their GitHub repository link (the sou
 - **All Music** ([zhuzhengjundev/jm-plugin-all-music](https://github.com/zhuzhengjundev/jm-plugin-all-music)): the NetEase catalog, with search merged across Migu, Qianqian, Kugou, QQ, Soda, Bilibili, StreetVoice, 5sing, Bodian and Kuwo, each result playing from its own source.
 - **MusicDock** ([zhuzhengjundev/ypm-plugin-musicdock](https://github.com/zhuzhengjundev/ypm-plugin-musicdock)): the NetEase catalog with GD Music Station / Kuwo audio and automatic fallback, plus 5sing, Audius, ccMixter and Jamendo in search.
 
-Installing a plugin means running someone else's code on your device, so only install what you trust; see [SECURITY.md](SECURITY.md) for what plugins may reach. The plugin development API is documented in the [plugin guide](docs/plugins.md).
+Installing a plugin means running someone else's code on your device, so only install what you trust; see [SECURITY.md](SECURITY.md) for what plugins may reach. Installed plugins can check for updates on their own, and with auto update on a new version installs in the background, while versions that need new permissions still ask first. The plugin development API is documented in the [plugin guide](docs/plugins.md).
 
 ## Support 🍺
 

@@ -2,7 +2,7 @@ export default {
   htmlLang: 'en',
   title: 'JMusic — an open-source Android music player with a local library and plugin sources',
   description:
-    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, floating glass chrome and a mini player, and a player you swipe between cover and lyrics. Background playback with like controls in the notification and on the lock screen, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, and light / dark / system themes.',
+    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, floating glass chrome and a mini player, and a player you swipe between cover and lyrics. Background playback with like controls in the notification and on the lock screen, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, in-app update checks that download and hand the new APK to the system installer, and light / dark / system themes.',
   keywords:
     'JMusic,Android music player,open-source music player,local music player,local library,online music source,plugin source,APK download,YesPlayMusic',
   nav: { download: 'Download APK' },
@@ -40,7 +40,7 @@ export default {
       },
       {
         title: 'Plugin sources',
-        body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically. The repository also ships two ready-made plugins: All Music and MusicDock search and play from NetEase, Migu, QQ, Kugou, Kuwo, Qianqian, Soda, Bilibili, StreetVoice, 5sing and Bodian with no login, plus indie sources such as Audius, ccMixter and Jamendo.',
+        body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically. Installed plugins can check for updates, and with auto update on a new version installs in the background, while versions that need new permissions still ask first. The repository also ships two ready-made plugins: All Music and MusicDock search and play from NetEase, Migu, QQ, Kugou, Kuwo, Qianqian, Soda, Bilibili, StreetVoice, 5sing and Bodian with no login, plus indie sources such as Audius, ccMixter and Jamendo.',
       },
       {
         title: 'Playlist import',
@@ -81,7 +81,7 @@ export default {
         label: 'Permissions',
         body: 'Local music asks for audio read permission, and notification permission drives the media controls. On Android 11 and newer, grant All files access so folder artwork and .lrc lyrics next to the audio can be read.',
       },
-      { label: 'The APK', body: 'arm64 only and debug-signed; the source is GPL-3.0, so you can build it yourself.' },
+      { label: 'The APK', body: 'arm64 only and debug-signed; the source is GPL-3.0, so you can build it yourself. Once installed, Settings → About checks for updates and downloads the new APK straight into the system installer; a fresh release is also offered on launch, and you can skip that version.' },
     ],
     download: 'Download the latest APK',
   },

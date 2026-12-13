@@ -50,11 +50,14 @@ JMusic 是一个面向 Android 手机的音乐播放器。它不内置任何在�
 - **桌面级的播放内核**：libmpv 后台渲染，无缝衔接、ReplayGain 音量归一、10 段均衡器、睡眠定时；拖动进度条先预览，松手才真正跳转。
 - **插件即音源**：在线音源全部来自插件，跑在 QuickJS 沙箱中，权限写在 manifest 里；官方插件一键安装，第三方插件粘链接或装本地包；已安装与去安装分开管理，启用的音源标出「正在使用」，多音源逐条校验直链并自动切换。
 - **现成的中文音源**：仓库附带两个社区音源插件，免登录即可搜索与播放：**全音源**把搜索合并到咪咕、千千、酷狗、QQ、汽水、哔哩哔哩、街声、5sing、波点与酷我，**音乐坞 MusicDock** 用 GD 音乐台与酷我双线路自动兜底，并接上 Audius、ccMixter、Jamendo 等独立音乐；每条直链播放前先探测，过期签名和错误页不会交给播放器。
+- **应用内更新**：启动后自动检查 GitHub Releases，一天一次；发现新版本时提示「去更新」或「不再提示」，跳过的版本不会被再次打扰，而更新的版本仍会提示。也可以随时在「设置 → 关于」里手动检查，新版 APK 直接在 App 内下载（关于页显示进度环）并交给系统安装器，不用自己找安装包。
 - **三种主题模式**：跟随系统、亮色、暗色，系统栏图标同步翻转；页面背景取自封面主色，6 种强调色、17 种界面语言。
 
 ## 安装
 
 直接下载最新安装包：[**app-release.apk**](https://github.com/zhuzhengjundev/JMusic/releases/latest/download/app-release.apk)，或到 [Releases](https://github.com/zhuzhengjundev/JMusic/releases) 页面查看历史版本。安装包只含 arm64，签名是调试证书。
+
+装好之后不必再回来找安装包：「设置 → 关于」里可以检查更新，新版 APK 直接在 App 内下载并交给系统安装器；启动时发现新版本也会提示，可以跳过当前版本，等下一个版本再提醒。
 
 首次使用本地音乐需要授权：`READ_MEDIA_AUDIO`（读取音频）、通知权限（媒体通知）；Android 11 以上建议额外开启「所有文件访问」，用于读取音频文件旁边的文件夹封面和同名歌词。
 
@@ -85,7 +88,7 @@ cd android
 - **全音源**：[zhuzhengjundev/jm-plugin-all-music](https://github.com/zhuzhengjundev/jm-plugin-all-music) —— 网易云做目录，搜索合并咪咕、千千、酷狗、QQ、汽水、哔哩哔哩、街声、5sing、波点与酷我，每个结果只从自己的音源播放。
 - **音乐坞 MusicDock**：[zhuzhengjundev/ypm-plugin-musicdock](https://github.com/zhuzhengjundev/ypm-plugin-musicdock) —— 网易云目录，音频走 GD 音乐台与酷我双线路并自动兜底，搜索另接 5sing、Audius、ccMixter、Jamendo。
 
-安装插件的本质是在设备上运行别人的代码，请只装你信任的来源；插件能访问什么，见 [SECURITY.md](SECURITY.md)。插件开发接口见[插件开发指南](docs/plugins.zh-CN.md)。
+安装插件的本质是在设备上运行别人的代码，请只装你信任的来源；插件能访问什么，见 [SECURITY.md](SECURITY.md)。已安装的插件可以单独检查更新，打开「自动更新」后新版本会在后台装好，需要新权限的版本仍会先向你确认。插件开发接口见[插件开发指南](docs/plugins.zh-CN.md)。
 
 ## 官网
 

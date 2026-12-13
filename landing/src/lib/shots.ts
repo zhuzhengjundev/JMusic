@@ -1,5 +1,5 @@
 // Screenshot slots, in the order the page renders them.
-// To update the screenshots, overwrite these ten files with the real phone captures,
+// To update the screenshots, overwrite these twelve files with the real phone captures,
 // keeping the file names — no markup or copy changes are needed.
 import home from '../assets/shots/home.jpg';
 import discover from '../assets/shots/discover.jpg';
