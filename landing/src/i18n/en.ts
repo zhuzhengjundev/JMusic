@@ -2,7 +2,7 @@ export default {
   htmlLang: 'en',
   title: 'JMusic — an open-source Android music player with a local library and plugin sources',
   description:
-    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, floating glass chrome and a mini player, and a player you swipe between cover and lyrics. Background playback, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, and light / dark / system themes.',
+    'JMusic is an open-source Android music player: a local library indexed automatically, online sources through a plugin sandbox, a discover feed with playlists and charts, a library with a year scrubber, floating glass chrome and a mini player, and a player you swipe between cover and lyrics. Background playback with like controls in the notification and on the lock screen, gapless transitions, ReplayGain, a 10-band equalizer, a sleep timer, and light / dark / system themes.',
   keywords:
     'JMusic,Android music player,open-source music player,local music player,local library,online music source,plugin source,APK download,YesPlayMusic',
   nav: { download: 'Download APK' },
@@ -28,7 +28,7 @@ export default {
       },
       {
         title: 'A phone-shaped interface',
-        body: 'Bottom navigation, the mini player and sheets float as glass capsules, with the content showing through underneath; the search box and sort strip on playlist pages stay pinned to the top, and a tap plays a track. Pick light, dark or follow-the-system, with system bar icons flipping along, six accent colors and seventeen interface languages.',
+        body: 'Bottom navigation, the mini player and buttons float as glass capsules, with the content showing through underneath; sheets open as full-width forms under the dialog scrim, with the title pinned above the scrolling options and Cancel on its own row. Scrolling a playlist folds its cover, title, owner and track count into a pinned three-line bar, while the search box and sort strip stay at the top and a tap plays a track. Pick light, dark or follow-the-system, with system bar icons flipping along, six accent colors and seventeen interface languages.',
       },
       {
         title: 'Player and lyrics',
@@ -36,11 +36,11 @@ export default {
       },
       {
         title: 'Playback that survives',
-        body: 'A foreground service with MediaSession keeps controls in the notification shade, on the lock screen and on Bluetooth headsets; playback continues when the app is backgrounded, locked or swiped away, and the queue picks up where you left it. The libmpv engine handles gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer.',
+        body: 'A foreground service with MediaSession keeps controls in the notification shade, on the lock screen and on Bluetooth headsets, and the shade and lock screen carry a heart that shows and toggles whether the track is saved; playback continues when the app is backgrounded, locked or swiped away, and the queue picks up where you left it. The libmpv engine handles gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer.',
       },
       {
         title: 'Plugin sources',
-        body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically.',
+        body: 'Online sources all come from plugins running in a QuickJS sandbox, with a manifest declaring the hosts, local channels and external programs each one may touch. Install official plugins in one tap, or paste a link / local package; installed and available plugins are managed separately, the active source is marked as in use, and multiple sources are verified link by link and swapped automatically. The repository also ships two ready-made plugins: All Music and MusicDock search and play from NetEase, Migu, QQ, Kugou, Kuwo, Qianqian, Soda, Bilibili, StreetVoice, 5sing and Bodian with no login, plus indie sources such as Audius, ccMixter and Jamendo.',
       },
       {
         title: 'Playlist import',

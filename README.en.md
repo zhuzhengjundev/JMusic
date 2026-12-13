@@ -26,10 +26,11 @@ This repository only supports Android.
 - **A library you can scan**: songs, albums, playlists and artists in four tabs, sorted by date added, title, artist or album, with a year scrubber on the right edge that jumps straight to the year you want.
 - **Discover and search**: a discover feed with playlist squares, listening history and charts, filterable by Chinese, Western, Japanese, pop, rock, folk and electronic styles; search keeps recent queries, recent results and hot searches, and leaves the keyboard down until you tap the field.
 - **Playlist import**: bring a playlist saved elsewhere into JMusic by pasting a list with one song per line, or picking a `.txt`, `.csv`, `.json` or `.m3u` file; list numbers and trailing durations are stripped, every line is searched against the current source, entries can be dropped from the match sheet, and the playlist is created in one tap, merging into an existing one of the same name if you choose.
-- **Background playback**: a foreground service and MediaSession keep the music going, with controls on the notification and the lock screen, and the queue resumes where you left it.
-- **Phone-first UI**: bottom navigation, the mini player and sheets float as glass capsules with the content showing through, and the search box and sort strip on playlist pages stay pinned. Swipe the player between cover and lyrics, with the previous, current and next line plus a waveform that moves with the beat.
+- **Background playback**: a foreground service and MediaSession keep the music going, with controls on the notification, the lock screen and Bluetooth headsets; the shade and lock screen also carry a heart that shows and toggles whether the current track is saved, so you never have to reopen the app. The queue resumes where you left it.
+- **Phone-first UI**: bottom navigation, the mini player and buttons float as glass capsules with the content showing through, and sheets open as full-width forms under the dialog scrim, with the title pinned above the scrolling options and Cancel on its own row. Scrolling a playlist folds its cover, title, owner and track count into a pinned three-line bar, with the search box and sort strip staying at the top. Swipe the player between cover and lyrics, with the previous, current and next line plus a waveform that moves with the beat.
 - **Playback**: libmpv under the hood, with gapless transitions, ReplayGain normalization, a 10-band equalizer and a sleep timer; dragging the progress bar previews the position and only seeks when you let go.
 - **Multiple sources**: local music and plugin-provided sources are separate; Home, Search and playlists follow the current source, and installed plugins are managed apart from the ones you can still add, with the active source marked as in use.
+- **Ready-made sources**: the repository also ships two community source plugins, both no-login: **All Music** uses the NetEase catalog and merges search across Migu, Qianqian, Kugou, QQ, Soda, Bilibili, StreetVoice, 5sing, Bodian and Kuwo, with each result playing from its own source; **MusicDock** keeps the NetEase catalog with automatic GD Music Station / Kuwo fallback, plus 5sing, Audius, ccMixter and Jamendo. Every stream is probed before playback, so expired links and error pages never reach the player.
 - **Looks**: three theme modes (follow the system, light, dark), album and Now Playing backgrounds taken from the cover's dominant color, 6 accent colors and 17 interface languages.
 
 ## Install
@@ -59,6 +60,11 @@ cd android
 ## Plugins
 
 Plugins add online sources (Emby, Jellyfin, Plex, Subsonic and WebDAV servers, plus Last.fm / ListenBrainz scrobbling). Install them in Settings → Plugins: official ones are one click, third-party ones take a GitHub repository, Release or .zip link, or a local file.
+
+Two ready-made source plugins install from their GitHub repository link (the source also lives in the [`plugins/`](plugins/) directory):
+
+- **All Music** ([zhuzhengjundev/jm-plugin-all-music](https://github.com/zhuzhengjundev/jm-plugin-all-music)): the NetEase catalog, with search merged across Migu, Qianqian, Kugou, QQ, Soda, Bilibili, StreetVoice, 5sing, Bodian and Kuwo, each result playing from its own source.
+- **MusicDock** ([zhuzhengjundev/ypm-plugin-musicdock](https://github.com/zhuzhengjundev/ypm-plugin-musicdock)): the NetEase catalog with GD Music Station / Kuwo audio and automatic fallback, plus 5sing, Audius, ccMixter and Jamendo in search.
 
 Installing a plugin means running someone else's code on your device, so only install what you trust; see [SECURITY.md](SECURITY.md) for what plugins may reach. The plugin development API is documented in the [plugin guide](docs/plugins.md).
 
