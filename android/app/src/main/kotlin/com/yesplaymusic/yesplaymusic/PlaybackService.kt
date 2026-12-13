@@ -13,13 +13,14 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import io.flutter.plugin.common.MethodChannel
 
 /**
  * Foreground service that keeps playback alive in the background and publishes a
- * MediaSession, so the system shows the current song (with play/pause, previous
- * and next) in the notification shade, on the lock screen and in the media
+ * MediaSession, so the system shows the current song (with play/pause, previous,
+ * next and like) in the notification shade, on the lock screen and in the media
  * carousel. All commands are forwarded to Dart over `yesplaymusic/media`.
  */
 class PlaybackService : Service() {
@@ -28,6 +29,7 @@ class PlaybackService : Service() {
         const val ACTION_PAUSE = "com.yesplaymusic.PAUSE"
         const val ACTION_NEXT = "com.yesplaymusic.NEXT"
         const val ACTION_PREVIOUS = "com.yesplaymusic.PREVIOUS"
+        const val ACTION_LIKE = "com.yesplaymusic.LIKE"
 
         private const val CHANNEL_ID = "yesplaymusic.playback"
         private const val NOTIFICATION_ID = 4711
@@ -63,6 +65,7 @@ class PlaybackService : Service() {
     private var artist = ""
     private var album = ""
     private var playing = false
+    private var liked = false
     private var durationMs = 0L
     private var positionMs = 0L
     private var art: Bitmap? = null
@@ -81,6 +84,12 @@ class PlaybackService : Service() {
             override fun onSkipToNext() = send("next")
             override fun onSkipToPrevious() = send("previous")
             override fun onSeekTo(pos: Long) = send("seek", pos / 1000.0)
+
+            // Custom action buttons (the like heart) arrive here, not as a
+            // notification action alone
+            override fun onCustomAction(action: String, extras: Bundle?) {
+                if (action == ACTION_LIKE) send("like")
+            }
         })
         session.setFlags(
             MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
@@ -102,6 +111,7 @@ class PlaybackService : Service() {
             ACTION_PAUSE -> send("pause")
             ACTION_NEXT -> send("next")
             ACTION_PREVIOUS -> send("previous")
+            ACTION_LIKE -> send("like")
         }
         return START_STICKY
     }
@@ -127,6 +137,7 @@ class PlaybackService : Service() {
         artist = state["artist"] as? String ?: ""
         album = state["album"] as? String ?: ""
         playing = state["playing"] as? Boolean ?: false
+        liked = state["liked"] as? Boolean ?: false
         durationMs = ((state["duration"] as? Number)?.toDouble() ?: 0.0).toLong() * 1000
         positionMs = ((state["position"] as? Number)?.toDouble() ?: 0.0).toLong() * 1000
 
@@ -142,6 +153,11 @@ class PlaybackService : Service() {
             .apply { art?.let { putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) } }
             .build()
         session.setMetadata(metadata)
+        val likeAction = PlaybackState.CustomAction.Builder(
+            ACTION_LIKE,
+            if (liked) "Unlike" else "Like",
+            if (liked) R.drawable.ic_liked else R.drawable.ic_like
+        ).build()
         session.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(
@@ -153,6 +169,7 @@ class PlaybackService : Service() {
                         PlaybackState.ACTION_SEEK_TO or
                         PlaybackState.ACTION_STOP
                 )
+                .addCustomAction(likeAction)
                 .setState(
                     if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     positionMs,
@@ -253,6 +270,13 @@ class PlaybackService : Service() {
             .addAction(action(android.R.drawable.ic_media_previous, "Previous", ACTION_PREVIOUS))
             .addAction(playPause)
             .addAction(action(android.R.drawable.ic_media_next, "Next", ACTION_NEXT))
+            .addAction(
+                action(
+                    if (liked) R.drawable.ic_liked else R.drawable.ic_like,
+                    if (liked) "Unlike" else "Like",
+                    ACTION_LIKE
+                )
+            )
             .setStyle(
                 Notification.MediaStyle()
                     .setMediaSession(session.sessionToken)

@@ -112,7 +112,7 @@ class MediaSession {
         app.dockArt == _dockArt &&
         app.shuffle == _shuffle &&
         app.repeatMode == _repeatMode &&
-        (!_isWindows || liked == _liked) &&
+        (!(_isWindows || _isAndroid) || liked == _liked) &&
         (!_isLinux || volume == _volume) &&
         duration == _duration &&
         (pos - expected).abs() < 1.5) {
@@ -148,7 +148,7 @@ class MediaSession {
       'dockArt': app.dockArt,
       if (_isLinux) 'key': t.key,
       if (_isLinux) 'volume': volume,
-      if (_isWindows) 'liked': liked,
+      if (_isWindows || _isAndroid) 'liked': liked,
       if (_isWindows) 'artworkChanged': artworkChanged,
       if ((_isMacOS && trackChanged) || (_isLinux && artworkChanged))
         'art': _art(t.cover),
