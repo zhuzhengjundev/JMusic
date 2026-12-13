@@ -146,11 +146,21 @@ class TextTabs extends StatelessWidget {
     required this.onChanged,
     this.gap = 20,
     this.variants,
+    this.color,
+    this.selectedColor,
+    this.indicatorColor,
   });
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
   final double gap;
+
+  /// Label colours; the unselected ones default to [P.faint] ([P.muted] on
+  /// hover) and the selected one to [P.ink].
+  final Color? color, selectedColor;
+
+  /// Colour of the underline under the selected tab, [P.ink] by default.
+  final Color? indicatorColor;
 
   /// Other texts a tab can show, such as the opposite sort direction. Each slot
   /// is then as wide as its widest variant, so switching tabs or flipping a
@@ -181,7 +191,9 @@ class TextTabs extends StatelessWidget {
                           13,
                           w: w700,
                           f: F.semi,
-                          c: i == selected ? P.ink : (h ? P.muted : P.faint),
+                          c: i == selected
+                              ? (selectedColor ?? P.ink)
+                              : (color ?? (h ? P.muted : P.faint)),
                         ),
                         child: CjkText(labels[i]),
                       ),
@@ -206,7 +218,7 @@ class TextTabs extends StatelessWidget {
                     opacity: i == selected ? 1 : 0,
                     child: Container(
                       height: 2,
-                      decoration: squircle(1, color: P.ink),
+                      decoration: squircle(1, color: indicatorColor ?? P.ink),
                     ),
                   ),
                 ],

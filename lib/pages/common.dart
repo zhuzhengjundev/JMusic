@@ -32,10 +32,14 @@ class RoundBtn extends StatelessWidget {
     this.on = false,
     this.onTap,
     this.onCover = false,
+    this.glass = false,
     this.size = 48,
   });
   final String icon, tip;
   final bool on, onCover;
+
+  /// Blurs what is behind the button and adds the sheen of glass.
+  final bool glass;
   final double size;
   final void Function(BuildContext context)? onTap;
 
@@ -54,17 +58,17 @@ class RoundBtn extends StatelessWidget {
         tip: tip,
         tipOnCover: onCover,
         onTap: () => onTap?.call(ctx),
-        builder: (_, h, p) => PressScale(
-          pressed: p,
-          down: 0.9,
-          child: AnimatedContainer(
+        builder: (_, h, p) {
+          final fill = p ? press : (h ? hover : bg);
+          Widget circle = AnimatedContainer(
             duration: fast,
             width: spec.height,
             height: spec.height,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: p ? press : (h ? hover : bg),
+              color: glass ? null : fill,
               shape: BoxShape.circle,
+              gradient: glass ? glassSheen(fill) : null,
             ),
             child: TweenAnimationBuilder<double>(
               key: ValueKey('$icon$on'),
@@ -74,8 +78,10 @@ class RoundBtn extends StatelessWidget {
               builder: (_, s, c) => Transform.scale(scale: s, child: c),
               child: Ico(icon, size: spec.icon, color: col),
             ),
-          ),
-        ),
+          );
+          if (glass) circle = Frosted(radius: spec.height / 2, child: circle);
+          return PressScale(pressed: p, down: 0.9, child: circle);
+        },
       ),
     );
   }
@@ -128,6 +134,7 @@ class InputBox extends StatefulWidget {
     this.onSubmitted,
     this.autofocus = false,
     this.color,
+    this.placeholderColor,
     this.maxLength,
     this.maxLines = 1,
     this.expands = false,
@@ -150,6 +157,9 @@ class InputBox extends StatefulWidget {
   final ValueChanged<String>? onChanged, onSubmitted;
   final bool autofocus;
   final Color? color;
+
+  /// Colour of the placeholder, [P.faint] by default.
+  final Color? placeholderColor;
 
   @override
   State<InputBox> createState() => _InputBoxState();
@@ -174,7 +184,7 @@ class _InputBoxState extends State<InputBox> {
                     widget.placeholder,
                     widget.size,
                     w: widget.weight,
-                    c: P.faint,
+                    c: widget.placeholderColor ?? P.faint,
                   ),
                 )
               : const SizedBox.shrink(),

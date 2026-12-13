@@ -1890,6 +1890,7 @@ class _SongsBodyState extends State<_SongsBody> {
               children: [
                 PlayPill(
                   height: 40,
+                  glass: true,
                   onTap: () =>
                       app.playList(playable, from: 'library', shuffled: false),
                 ),
@@ -1897,6 +1898,7 @@ class _SongsBodyState extends State<_SongsBody> {
                 SoftPill(
                   label: l.actionShuffle,
                   icon: 'shuffle',
+                  glass: true,
                   onTap: () =>
                       app.playList(playable, from: 'library', shuffled: true),
                 ),
@@ -2769,25 +2771,38 @@ class _PlaylistCardView extends StatelessWidget {
                           Tap(
                             tip: context.l10n.actionPlay,
                             onTap: onPlay,
-                            builder: (_, hh, pp) => PressScale(
-                              pressed: pp,
-                              hover: hh,
-                              up: 1.1,
-                              child: Container(
-                                width: mobileLayout ? 36 : 44,
-                                height: mobileLayout ? 36 : 44,
-                                decoration: BoxDecoration(
-                                  color: pal.darkText ? darkInk : white,
-                                  shape: BoxShape.circle,
+                            builder: (_, hh, pp) {
+                              // Same pane of glass as the playlist header's
+                              // buttons: a faint tint plus a top sheen, frosted
+                              // over the card
+                              final size = mobileLayout ? 36.0 : 44.0;
+                              final light = pal.darkText;
+                              final base = light ? ba(0.06) : wa(0.12);
+                              final fill = pp
+                                  ? (light ? ba(0.04) : wa(0.08))
+                                  : (hh
+                                        ? (light ? ba(0.10) : wa(0.18))
+                                        : base);
+                              return PressScale(
+                                pressed: pp,
+                                hover: hh,
+                                up: 1.1,
+                                child: Frosted(
+                                  radius: size / 2,
+                                  child: AnimatedContainer(
+                                    duration: fast,
+                                    width: size,
+                                    height: size,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: glassSheen(fill),
+                                    ),
+                                    child: Ico('play', size: 20, color: fg),
+                                  ),
                                 ),
-                                alignment: Alignment.center,
-                                child: Ico(
-                                  'play',
-                                  size: 20,
-                                  color: pal.darkText ? white : darkInk,
-                                ),
-                              ),
-                            ),
+                              );
+                            },
                           ),
                         ],
                       ),

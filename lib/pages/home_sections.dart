@@ -586,6 +586,7 @@ class _ModeRow extends StatelessWidget {
             IconBtn(
               on && app.playing ? 'pause' : 'play',
               size: BtnSize.s,
+              glass: true,
               tip: on && app.playing
                   ? context.l10n.actionPause
                   : context.l10n.actionPlay,

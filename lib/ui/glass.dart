@@ -37,6 +37,7 @@ class GlassSheet extends StatelessWidget {
     required this.child,
     this.radius = 24,
     this.sigma = 22,
+    this.floating = false,
   });
 
   final Widget child;
@@ -45,10 +46,16 @@ class GlassSheet extends StatelessWidget {
   /// Blur strength; larger reads as thicker glass and costs more.
   final double sigma;
 
+  /// Rounds all four corners (a sheet that floats above the bottom edge)
+  /// instead of only the top ones.
+  final bool floating;
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+      borderRadius: floating
+          ? BorderRadius.circular(radius)
+          : BorderRadius.vertical(top: Radius.circular(radius)),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(
           sigmaX: sigma,
@@ -59,6 +66,64 @@ class GlassSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Blurs whatever is painted behind [child], clipped to a squircle: small
+/// surfaces (buttons, chips) use it so they read as a pane of glass rather
+/// than a flat translucent fill.
+class Frosted extends StatelessWidget {
+  const Frosted({
+    super.key,
+    required this.child,
+    required this.radius,
+    this.sigma = 6,
+  });
+
+  final Widget child;
+  final double radius;
+  final double sigma;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipPath(
+      clipper: ShapeBorderClipper(
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: ui.TileMode.clamp,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// A top-down highlight that gives a button the gloss of glass: a white veil
+/// fading into [base]. The veil is composited into the fill's own alpha, so a
+/// faint tint stays faint instead of turning into a solid block.
+LinearGradient glassSheen(Color base) {
+  final s = P.dark ? 0.1 : 0.2;
+  final a = base.a;
+  final alpha = 1 - (1 - s) * (1 - a);
+  double channel(double c) =>
+      alpha == 0 ? 0 : ((s + (1 - s) * a * c) / alpha).clamp(0.0, 1.0);
+  final top = base.withValues(
+    alpha: alpha,
+    red: channel(base.r),
+    green: channel(base.g),
+    blue: channel(base.b),
+  );
+  return LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [top, base],
+    stops: const [0, 0.7],
+  );
 }
 
 /// A frosted panel: blurs whatever is painted beneath it, then tints it and

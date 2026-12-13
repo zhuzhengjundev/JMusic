@@ -1,31 +1,17 @@
 // Common widgets: buttons.
 
-import 'dart:ui' as ui;
-
 import 'package:flutter/widgets.dart';
 
 import '../l10n/l10n.dart';
 import '../theme.dart';
+import 'glass.dart';
 import 'icons.dart';
 import 'tap.dart';
 
 /// Frosts what is behind [child], clipped to a rounded rectangle: a button on
 /// artwork then reads as a pane of glass instead of a flat translucent chip.
-Widget _frost(Widget child, double radius) => ClipPath(
-  clipper: ShapeBorderClipper(
-    shape: RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.circular(radius),
-    ),
-  ),
-  child: BackdropFilter(
-    filter: ui.ImageFilter.blur(
-      sigmaX: 6,
-      sigmaY: 6,
-      tileMode: ui.TileMode.clamp,
-    ),
-    child: child,
-  ),
-);
+Widget _frost(Widget child, double radius) =>
+    Frosted(radius: radius, sigma: 6, child: child);
 
 // ───────────── Buttons (Sketch component spec: L 48 / M 40 / S 32 × primary / secondary) ─────────────
 
@@ -122,6 +108,7 @@ class Btn extends StatelessWidget {
     this.tip,
     this.tipOnCover = false,
     this.expand = false,
+    this.glass = false,
   });
 
   /// Fills the given width (two equal-width buttons in a dialog), content centered.
@@ -133,14 +120,18 @@ class Btn extends StatelessWidget {
   final BtnKind kind;
   final VoidCallback? onTap;
   final bool enabled, onCover, onLightCover, tipOnCover;
+
+  /// Blurs what is behind the button and adds the sheen of glass, keeping the
+  /// kind's colours (on plain pages, not only on artwork).
+  final bool glass;
   final String? tip;
 
   @override
   Widget build(BuildContext context) {
     final active = enabled && onTap != null;
     final c = _btnColors(kind, onCover: onCover, onLightCover: onLightCover);
-    // Buttons on artwork frost what is behind them instead of only tinting it;
-    // the rim says where the glass ends.
+    // Buttons on artwork frost what is behind them instead of only tinting it.
+    final frosted = onCover || glass;
     final rim = onLightCover ? ba(0.14) : wa(0.22);
     Widget w = Tap(
       onTap: active ? onTap : null,
@@ -148,13 +139,20 @@ class Btn extends StatelessWidget {
       tip: tip,
       tipOnCover: tipOnCover || onCover,
       builder: (_, h, p) {
+        final raw = active ? (p ? c.press : (h ? c.hover : c.bg)) : c.bg;
+        // A glass primary stays translucent, so the artwork tints the pill
+        // instead of being completely hidden behind it
+        final fill = glass && kind == BtnKind.primary
+            ? raw.withValues(alpha: 0.82)
+            : raw;
         Widget surface = AnimatedContainer(
           duration: fast,
           height: size.height,
           padding: EdgeInsets.symmetric(horizontal: size.padH),
           decoration: squircle(
             size.height / 2,
-            color: active ? (p ? c.press : (h ? c.hover : c.bg)) : c.bg,
+            color: glass ? null : fill,
+            gradient: glass ? glassSheen(fill) : null,
             side: onCover ? BorderSide(color: rim, width: 0.8) : null,
           ),
           child: Row(
@@ -183,7 +181,7 @@ class Btn extends StatelessWidget {
             ],
           ),
         );
-        if (onCover) surface = _frost(surface, size.height / 2);
+        if (frosted) surface = _frost(surface, size.height / 2);
         return PressScale(pressed: p && active, down: 0.95, child: surface);
       },
     );
@@ -206,6 +204,7 @@ class IconBtn extends StatelessWidget {
     this.fg,
     this.tip,
     this.tipOnCover = false,
+    this.glass = false,
   });
 
   final String icon;
@@ -213,6 +212,9 @@ class IconBtn extends StatelessWidget {
   final BtnKind kind;
   final VoidCallback? onTap;
   final bool enabled, onCover, onLightCover, tipOnCover;
+
+  /// Blurs what is behind the button and adds the sheen of glass.
+  final bool glass;
   final Color? fg;
   final String? tip;
 
@@ -227,6 +229,7 @@ class IconBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = enabled && onTap != null;
     final c = _btnColors(kind, onCover: onCover, onLightCover: onLightCover);
+    final frosted = onCover || glass;
     final rim = onLightCover ? ba(0.14) : wa(0.22);
     final dx = _opticalDx(icon);
     Widget ico = Ico(icon, size: size.icon, color: fg ?? c.fg);
@@ -237,19 +240,21 @@ class IconBtn extends StatelessWidget {
       tip: tip,
       tipOnCover: tipOnCover || onCover,
       builder: (_, h, p) {
+        final fill = active ? (p ? c.press : (h ? c.hover : c.bg)) : c.bg;
         Widget circle = AnimatedContainer(
           duration: fast,
           width: size.height,
           height: size.height,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: active ? (p ? c.press : (h ? c.hover : c.bg)) : c.bg,
+            color: glass ? null : fill,
             shape: BoxShape.circle,
+            gradient: glass ? glassSheen(fill) : null,
             border: onCover ? Border.all(color: rim, width: 0.8) : null,
           ),
           child: ico,
         );
-        if (onCover) circle = _frost(circle, size.height / 2);
+        if (frosted) circle = _frost(circle, size.height / 2);
         return PressScale(pressed: p && active, child: circle);
       },
     );
@@ -259,15 +264,59 @@ class IconBtn extends StatelessWidget {
 }
 
 class BackBtn extends StatelessWidget {
-  const BackBtn({super.key, required this.onTap});
+  const BackBtn({super.key, required this.onTap, this.onWash = false});
   final VoidCallback onTap;
+
+  /// True when the button floats straight on a dark cover wash: the frosted
+  /// disc from Now Playing's header (white icon, thin rim, drop shadow).
+  final bool onWash;
+
   @override
-  Widget build(BuildContext context) => IconBtn(
-    'chevron-left',
-    size: BtnSize.m,
-    onTap: onTap,
-    tip: context.l10n.actionBack,
-  );
+  Widget build(BuildContext context) {
+    if (!onWash) {
+      return IconBtn(
+        'chevron-left',
+        size: BtnSize.m,
+        onTap: onTap,
+        tip: context.l10n.actionBack,
+        glass: true,
+      );
+    }
+    const disc = 38.0;
+    return Tap(
+      onTap: onTap,
+      tip: context.l10n.actionBack,
+      tipOnCover: true,
+      builder: (_, h, p) => SizedBox(
+        width: 44,
+        height: 44,
+        child: Center(
+          child: PressScale(
+            pressed: p,
+            down: 0.86,
+            child: Container(
+              width: disc,
+              height: disc,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: wa(p ? 0.24 : (h ? 0.18 : 0.12)),
+                border: Border.all(color: wa(0.22), width: 0.8),
+                boxShadow: [
+                  BoxShadow(
+                    color: ba(0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Ico('chevron-left', size: 20, color: white),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Primary button: the spec's Primary capsule "▶ Play".
@@ -279,12 +328,14 @@ class PlayPill extends StatelessWidget {
     this.onTap,
     this.icon = 'play',
     this.onCover = false,
+    this.glass = false,
   });
   final String? label;
   final String icon;
   final double height;
   final VoidCallback? onTap;
   final bool onCover;
+  final bool glass;
 
   @override
   Widget build(BuildContext context) => Btn(
@@ -294,6 +345,7 @@ class PlayPill extends StatelessWidget {
     kind: BtnKind.primary,
     onTap: onTap,
     onCover: onCover,
+    glass: glass,
   );
 }
 
@@ -307,6 +359,7 @@ class SoftPill extends StatelessWidget {
     this.onTap,
     this.onCover = false,
     this.tip,
+    this.glass = false,
   });
   final String label;
   final String? icon;
@@ -314,6 +367,7 @@ class SoftPill extends StatelessWidget {
   final VoidCallback? onTap;
   final bool onCover;
   final String? tip;
+  final bool glass;
 
   @override
   Widget build(BuildContext context) => Btn(
@@ -324,5 +378,6 @@ class SoftPill extends StatelessWidget {
     onTap: onTap,
     onCover: onCover,
     tip: tip,
+    glass: glass,
   );
 }

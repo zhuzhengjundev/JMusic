@@ -384,12 +384,14 @@ class _AlbumPageState extends State<AlbumPage> {
                 Row(
                   children: [
                     PlayPill(
+                      glass: true,
                       onTap: () => app.playAlbum(al.id, shuffled: false),
                     ),
                     const SizedBox(width: 10),
                     RoundBtn(
                       icon: 'shuffle',
                       tip: l.actionShuffle,
+                      glass: true,
                       onTap: (_) => app.playAlbum(al.id, shuffled: true),
                     ),
                     const SizedBox(width: 10),
@@ -397,12 +399,14 @@ class _AlbumPageState extends State<AlbumPage> {
                       icon: saved ? 'heart-filled' : 'heart',
                       tip: saved ? l.actionUnsave : l.actionSaveAlbum,
                       on: saved,
+                      glass: true,
                       onTap: (_) => app.toggleSaveAlbum(al),
                     ),
                     const SizedBox(width: 10),
                     RoundBtn(
                       icon: 'more',
                       tip: l.actionMore,
+                      glass: true,
                       onTap: (ctx) => menuBelow(ctx, albumMenu(ctx, al)),
                     ),
                   ],
@@ -484,7 +488,7 @@ class _AlbumPageState extends State<AlbumPage> {
             ),
           ),
           Positioned.fill(child: IgnorePointer(child: _morph(al))),
-          Positioned(top: 8, left: 16, child: BackBtn(onTap: app.back)),
+          Positioned(top: 8, left: 16, child: BackBtn(onTap: app.back, onWash: true)),
         ],
       );
     }
