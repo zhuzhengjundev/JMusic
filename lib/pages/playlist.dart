@@ -665,6 +665,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   /// Size of the shrunken cover in the bar, and the font size the title ends at.
   static const _barArt = 34.0;
   static const _barTitle = 15.0;
+  static const _barMeta = 10.0;
   static const _barDesc = 11.0;
 
   /// Where the cover and title morph to, in page coordinates.
@@ -673,14 +674,15 @@ class _PlaylistPageState extends State<PlaylistPage> {
 
   final _coverKey = GlobalKey();
   final _titleKey = GlobalKey();
+  final _metaKey = GlobalKey();
   final _descKey = GlobalKey();
   final _pageKey = GlobalKey();
   final _toolsKey = GlobalKey();
 
-  /// Cover, title and description as laid out in the card, in scroll-content
-  /// coordinates. Cached because the card is unmounted once it scrolls far
-  /// away, while the morph still needs to know where it started.
-  Rect? _coverRect, _titleRect, _descRect;
+  /// Cover, title, owner line and description as laid out in the card, in
+  /// scroll-content coordinates. Cached because the card is unmounted once it
+  /// scrolls far away, while the morph still needs to know where it started.
+  Rect? _coverRect, _titleRect, _metaRect, _descRect;
 
   /// Height of the pinned search box and sort tabs strip, measured so its
   /// sliver is exactly as tall as it lays out.
@@ -716,21 +718,27 @@ class _PlaylistPageState extends State<PlaylistPage> {
       final off = _tracksScroll.hasClients ? _tracksScroll.offset : 0.0;
       final cover = _coverRect;
       final title = _titleRect;
+      final meta = _metaRect;
       final desc = _descRect;
       final c = _measureCover(off);
       final t = _measure(_titleKey, off);
+      final m = _measure(_metaKey, off);
       final s = _measure(_descKey, off);
       final tools = _measureTools();
       final moved =
           c != null &&
           t != null &&
-          !(_sameRect(c, cover) && _sameRect(t, title) && _sameRect(s, desc));
+          !(_sameRect(c, cover) &&
+              _sameRect(t, title) &&
+              _sameRect(m, meta) &&
+              _sameRect(s, desc));
       final sized = tools != null && (tools - _toolsH).abs() >= 0.5;
       if (!moved && !sized) return;
       setState(() {
         if (c != null && t != null) {
           _coverRect = c;
           _titleRect = t;
+          _metaRect = m;
           _descRect = s;
         }
         if (tools != null) _toolsH = tools;
@@ -754,6 +762,23 @@ class _PlaylistPageState extends State<PlaylistPage> {
     final box = _toolsKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
     return box.size.height;
+  }
+
+  /// 0 while the tools strip is still below the bar, 1 once it is pinned under
+  /// it. The strip's text and the bar's subtitle fade from their page colours
+  /// to white along this, so they turn on the way up instead of snapping when
+  /// they stick.
+  double _stripBlend() {
+    final strip = _toolsKey.currentContext?.findRenderObject();
+    final page = _pageKey.currentContext?.findRenderObject();
+    if (strip is! RenderBox ||
+        page is! RenderBox ||
+        !strip.attached ||
+        !page.attached) {
+      return 0;
+    }
+    final y = page.globalToLocal(strip.localToGlobal(Offset.zero)).dy;
+    return ((_barH + _stripBlendDist - y) / _stripBlendDist).clamp(0.0, 1.0);
   }
 
   static bool _sameRect(Rect? a, Rect? b) {
@@ -844,15 +869,19 @@ class _PlaylistPageState extends State<PlaylistPage> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    tx(
-                      [
-                        if (d.owner.isNotEmpty) d.owner,
-                        l.countTracks(d.total),
-                      ].join(' · '),
-                      12,
-                      w: w700,
-                      f: F.semi,
-                      c: P.muted,
+                    Opacity(
+                      opacity: morphing ? 0 : 1,
+                      child: tx(
+                        [
+                          if (d.owner.isNotEmpty) d.owner,
+                          l.countTracks(d.total),
+                        ].join(' · '),
+                        12,
+                        key: _metaKey,
+                        w: w700,
+                        f: F.semi,
+                        c: P.muted,
+                      ),
                     ),
                     if (d.description.isNotEmpty) ...[
                       const SizedBox(height: 12),
@@ -905,14 +934,18 @@ class _PlaylistPageState extends State<PlaylistPage> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
-                        PlayPill(onTap: () => _play(null, shuffled: false)),
+                        PlayPill(
+                          glass: true,
+                          onTap: () => _play(null, shuffled: false),
+                        ),
                         const SizedBox(width: 10),
                         RoundBtn(
                           icon: 'shuffle',
                           tip: l.actionShuffle,
+                          glass: true,
                           onTap: (_) => _play(null, shuffled: true),
                         ),
                         if (d.onToggleSave != null) ...[
@@ -923,6 +956,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                                 ? l.actionUnsave
                                 : l.actionSavePlaylist,
                             on: d.saved,
+                            glass: true,
                             onTap: (_) => d.onToggleSave!(),
                           ),
                         ],
@@ -930,6 +964,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                         RoundBtn(
                           icon: 'more',
                           tip: l.actionMore,
+                          glass: true,
                           onTap: (ctx) => menuBelow(
                             ctx,
                             playlistMenu(
@@ -983,37 +1018,44 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   child: _phoneTools(context, l),
                 ),
               ),
+              // Cut the rows off at the strip's lower edge: nothing scrolls
+              // visibly behind the search box and tabs, and nothing there can
+              // be tapped either
               if (rows.isEmpty)
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    16,
-                    20,
-                    160 + phoneChromeHeight(context),
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: tx(
-                      _filter.text.isEmpty
-                          ? l.playlistEmpty
-                          : l.playlistNoMatch(_filter.text),
-                      14,
-                      w: w600,
-                      c: P.faint,
+                SliverClipRect(
+                  sliver: SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      16,
+                      20,
+                      160 + phoneChromeHeight(context),
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: tx(
+                        _filter.text.isEmpty
+                            ? l.playlistEmpty
+                            : l.playlistNoMatch(_filter.text),
+                        14,
+                        w: w600,
+                        c: P.faint,
+                      ),
                     ),
                   ),
                 )
               else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    0,
-                    20,
-                    160 + phoneChromeHeight(context),
-                  ),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (_, i) => _row(rows, i, reorderable: false),
-                      childCount: rows.length,
+                SliverClipRect(
+                  sliver: SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      0,
+                      20,
+                      160 + phoneChromeHeight(context),
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (_, i) => _row(rows, i, reorderable: false),
+                        childCount: rows.length,
+                      ),
                     ),
                   ),
                 ),
@@ -1024,22 +1066,28 @@ class _PlaylistPageState extends State<PlaylistPage> {
         // title and description shrink into it as they scroll up. It has no
         // background of its own, so the page wash shows through.
         Positioned.fill(child: IgnorePointer(child: _phoneMorph(d, width))),
-        Positioned(top: 8, left: 16, child: BackBtn(onTap: app.back)),
+        Positioned(
+          top: 8,
+          left: 16,
+          child: BackBtn(onTap: app.back, onWash: true),
+        ),
       ],
     );
   }
 
-  /// Shrinks the header's cover, title and description into the bar as the
-  /// page scrolls up, and back out again when scrolling down: a scroll-driven
-  /// scale, no fading.
+  /// Shrinks the header's cover, title, owner line and description into the
+  /// bar as the page scrolls up, and back out again when scrolling down: a
+  /// scroll-driven scale, no fading.
   Widget _phoneMorph(PlaylistData d, double width) {
     final titleSize = _phoneTitleSizeFor(d.name);
+    final l = context.l10n;
     return ListenableBuilder(
       listenable: _tracksScroll,
       builder: (context, _) {
         final off = _tracksScroll.hasClients ? _tracksScroll.offset : 0.0;
         final cover = _coverRect;
         final title = _titleRect;
+        final meta = _metaRect;
         final desc = _descRect;
         // Leaving the page disposes the header's boxes: remounted mid-list the
         // page draws the bar with its own geometry instead, already collapsed
@@ -1050,9 +1098,9 @@ class _PlaylistPageState extends State<PlaylistPage> {
         if (lost) _measureHeader();
         final double p;
         if (cover != null && title != null) {
-          // Starts as the cover reaches the bar's edge, and ends once the line
-          // below the title has scrolled past too.
-          final below = desc ?? title;
+          // Starts as the cover reaches the bar's edge, and ends once the last
+          // line below the title has scrolled past too.
+          final below = desc ?? meta ?? title;
           final span = (below.top + below.height - cover.top).clamp(
             120.0,
             double.infinity,
@@ -1063,6 +1111,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
         } else {
           p = 1;
         }
+        final blend = _stripBlend();
         // Source art width, so the shadow and radius keep the header's scale
         final artW = cover?.width ?? _barArt;
         final art = Rect.lerp(
@@ -1072,29 +1121,30 @@ class _PlaylistPageState extends State<PlaylistPage> {
         )!;
         final artScale = art.width / artW;
         final titleScale = lerpDouble(1, _barTitle / titleSize, p)!;
-        // Without a measurement, count the bar's lines so they still centre
-        final titleH = title != null
-            ? title.height * (_barTitle / titleSize)
-            : _barTitle *
-                  1.05 *
-                  _lines(
-                    d.name,
-                    ts(_barTitle, w: w900, f: F.wide, h: 1.05),
-                    width * _barTitle / titleSize,
-                    2,
-                  );
-        // Second line in the bar: the playlist's description, which travels up
-        // with the title instead of fading in
+        // Bar slots: title (one line, ellipsised), owner line, description
+        const titleH = _barTitle * 1.05;
+        const metaH = _barMeta * 1.4;
+        final metaLine = [
+          if (d.owner.isNotEmpty) d.owner,
+          l.countTracks(d.total),
+        ].join(' · ');
         final line = d.description.split('\n').first.trim();
-        final descH = line.isEmpty ? 0.0 : _barDesc * (22 / 14) + 2;
-        final top = (_barH - titleH - descH) / 2;
+        final descH = line.isEmpty ? 0.0 : _barDesc * (22 / 14);
+        final top = (_barH - titleH - metaH - descH) / 2;
         final titleTo = Offset(_barTitleLeft, top);
         final titlePos = Offset.lerp(
           title == null ? titleTo : Offset(title.left, title.top - off),
           titleTo,
           p,
         )!;
-        final descTo = Offset(_barTitleLeft, top + titleH + 2);
+        final metaTo = Offset(_barTitleLeft, top + titleH + 1);
+        final metaPos = Offset.lerp(
+          meta == null ? metaTo : Offset(meta.left, meta.top - off),
+          metaTo,
+          p,
+        )!;
+        final metaScale = lerpDouble(1, _barMeta / 12, p)!;
+        final descTo = Offset(_barTitleLeft, top + titleH + metaH + 1);
         final descPos = Offset.lerp(
           desc == null ? descTo : Offset(desc.left, desc.top - off),
           descTo,
@@ -1140,11 +1190,42 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 alignment: Alignment.topLeft,
                 child: SizedBox(
                   width: title?.width ?? width,
+                  // The card lets the title wrap; the bar keeps it on one line
+                  // with an ellipsis, once the morph is nearly done
                   child: CjkText(
                     d.name,
-                    maxLines: 2,
+                    maxLines: p > 0.85 ? 1 : 2,
                     overflow: TextOverflow.ellipsis,
-                    style: ts(titleSize, w: w900, f: F.wide, h: 1.05),
+                    style: ts(
+                      titleSize,
+                      w: w900,
+                      f: F.wide,
+                      h: 1.05,
+                      c: Color.lerp(P.ink, wa(0.9), blend),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: metaPos.dx,
+              top: metaPos.dy,
+              child: Transform.scale(
+                scale: metaScale,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: meta?.width ?? width,
+                  child: CjkText(
+                    metaLine,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(
+                      12,
+                      w: w700,
+                      f: F.semi,
+                      c: Color.lerp(P.muted, wa(0.75), blend),
+                      h: 1.4,
+                    ),
                   ),
                 ),
               ),
@@ -1162,7 +1243,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
                       line,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ts(14, w: w500, c: P.muted, h: 22 / 14),
+                      style: ts(
+                        14,
+                        w: w500,
+                        c: Color.lerp(P.muted, wa(0.75), blend),
+                        h: 22 / 14,
+                      ),
                     ),
                   ),
                 ),
@@ -1175,64 +1261,91 @@ class _PlaylistPageState extends State<PlaylistPage> {
 
   /// Search box and sort tabs above the track list; they live in a pinned
   /// sliver so they stay under the bar while the rows scroll behind them.
-  Widget _phoneTools(BuildContext context, AppLocalizations l) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 20, _stripFade),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          onTap: _focus.requestFocus,
-          child: AnimatedContainer(
-            duration: fast,
-            height: 42,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: squircle(
-              21,
-              color: P.dark
-                  ? (_focus.hasFocus ? wa(0.12) : wa(0.08))
-                  : (_focus.hasFocus ? ba(0.10) : ba(0.06)),
-            ),
-            child: Row(
-              children: [
-                Ico('search', size: 16, color: P.faint),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: InputBox(
-                    controller: _filter,
-                    focusNode: _focus,
-                    placeholder: l.playlistSearchPlaceholder,
-                    onChanged: (_) => setState(() {}),
-                  ),
+  Widget _phoneTools(
+    BuildContext context,
+    AppLocalizations l,
+  ) => ListenableBuilder(
+    listenable: _tracksScroll,
+    builder: (context, _) {
+      // At rest the strip keeps the page's own colours; as it rises to its
+      // pinned place it fades to white so it stays legible on the wash
+      final blend = _stripBlend();
+      final faint = Color.lerp(P.faint, white, blend)!;
+      final ink = Color.lerp(P.ink, white, blend)!;
+      final muted = Color.lerp(P.muted, white, blend)!;
+      // Unselected tabs stay one step dimmer than the selected one when white
+      final tab = Color.lerp(P.faint, wa(0.7), blend)!;
+      final fill = Color.lerp(
+        P.dark
+            ? (_focus.hasFocus ? wa(0.12) : wa(0.08))
+            : (_focus.hasFocus ? ba(0.10) : ba(0.06)),
+        ba(_focus.hasFocus ? 0.32 : 0.20),
+        blend,
+      )!;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, _stripFade),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: _focus.requestFocus,
+              child: AnimatedContainer(
+                duration: fast,
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: squircle(21, color: fill),
+                child: Row(
+                  children: [
+                    Ico('search', size: 16, color: faint),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: InputBox(
+                        controller: _filter,
+                        focusNode: _focus,
+                        placeholder: l.playlistSearchPlaceholder,
+                        color: ink,
+                        placeholderColor: faint,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    if (_filter.text.isNotEmpty)
+                      Tap(
+                        onTap: () => setState(_filter.clear),
+                        builder: (_, h, _) =>
+                            Ico('close', size: 16, color: h ? muted : faint),
+                      ),
+                  ],
                 ),
-                if (_filter.text.isNotEmpty)
-                  Tap(
-                    onTap: () => setState(_filter.clear),
-                    builder: (_, h, _) =>
-                        Ico('close', size: 16, color: h ? P.ink : P.faint),
-                  ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: 14),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: TextTabs(
+                labels: _sortLabels(l),
+                variants: _sortVariants(l),
+                selected: _sort,
+                onChanged: _chooseSort,
+                gap: 24,
+                color: tab,
+                selectedColor: ink,
+                indicatorColor: ink,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 14),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: TextTabs(
-            labels: _sortLabels(l),
-            variants: _sortVariants(l),
-            selected: _sort,
-            onChanged: _chooseSort,
-            gap: 24,
-          ),
-        ),
-      ],
-    ),
+      );
+    },
   );
 }
 
 /// Fade at the bottom of the pinned tools strip, so rows about to slide under
 /// it dissolve instead of being cut off.
 const _stripFade = 10.0;
+
+/// How far below its pinned spot the tools strip starts fading its text to
+/// white.
+const _stripBlendDist = 220.0;
 
 /// Pins the search box and sort tabs under the phone's floating bar.
 class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
@@ -1264,14 +1377,6 @@ class _PhoneToolsHeader extends SliverPersistentHeaderDelegate {
   ) {
     return Stack(
       children: [
-        // White strip behind the tools: hides the rows that scroll under it
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 0,
-          child: const ColoredBox(color: Color(0x00FFFFFF)),
-        ),
         Positioned(
           left: 0,
           right: 0,
@@ -1533,28 +1638,31 @@ class _Description extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = ts(14, w: w500, c: color ?? wa(0.75), h: 22 / 14);
+    // Sources often end descriptions with blank lines; they would otherwise
+    // render as empty lines and push the play button far below the text
+    final body = text.trimRight();
     final tp = TextPainter(
-      text: cjkSpan(text, style),
+      text: cjkSpan(body, style),
       textDirection: TextDirection.ltr,
       maxLines: lines,
     )..layout(maxWidth: width);
     final cut = tp.didExceedMaxLines;
     tp.dispose();
-    Widget body(bool h) => SizedBox(
+    Widget view(bool h) => SizedBox(
       width: width,
       child: CjkText(
-        text,
+        body,
         key: textKey,
         maxLines: lines,
         overflow: TextOverflow.ellipsis,
         style: cut && h ? style.copyWith(color: color ?? white) : style,
       ),
     );
-    if (!cut) return body(false);
+    if (!cut) return view(false);
     return Tap(
       tip: context.l10n.actionViewFullText,
       onTap: () => showTextDialog(context, title, text),
-      builder: (_, h, _) => body(h),
+      builder: (_, h, _) => view(h),
     );
   }
 }
